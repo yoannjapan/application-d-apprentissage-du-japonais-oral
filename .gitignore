@@ -1,6 +1,7 @@
 node_modules/
 src-fonts/
 hanaso-github/
+hanaso-site/
 chars.txt
 captures/
 *.zip

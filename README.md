@@ -63,3 +63,11 @@ Test : `node tests/profs.cjs captures`, après `./build.sh`. Avant de vendre l'a
 
 © 2026 YoannJapan. Tous droits réservés. Copie, modification et réutilisation interdites sans accord écrit : voir `LICENSE`.
 Les outils et polices de tiers gardent leurs licences : voir `LICENCES-TIERCES.txt`.
+
+## Le site de présentation
+
+- Texte et style : `site/modele.html`. Dessins, captures et sons viennent de l'app.
+- Le fabriquer : `./build.sh`, puis `node site/faire.cjs`. Résultat dans `hanaso-site/`.
+- Le vérifier : `node tests/site.cjs captures`.
+- Inscriptions : mettre l'adresse du formulaire Brevo dans `INSCRIPTION`. Tant qu'elle est vide, l'inscription est fermée.
+- Il lui faut sa propre adresse : le mode hors ligne de l'app s'étend à tout son dossier.
