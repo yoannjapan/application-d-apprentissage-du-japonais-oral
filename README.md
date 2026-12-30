@@ -74,4 +74,4 @@ Les outils et polices de tiers gardent leurs licences : voir `LICENCES-TIERCES.t
 
 ## La vidéo de présentation
 
-`video/hanaso-30s.mp4` : 30 secondes, verticale. Pour la refaire : `./build.sh`, `node site/faire.cjs`, `python video/voix.py <dossier contenant ko/>`, puis `node video/faire.cjs`. La musique est fabriquée par `video/voix.py`.
+`video/hanaso-30s.mp4` : 30 secondes, verticale. Pour la refaire : `./build.sh`, `node site/faire.cjs`, `python video/voix.py <dossier contenant ko/>` (musique), `python video/voix2.py` (voix française, Supertonic 3), puis `node video/faire.cjs <travail> - <dossier de la voix> <vidéo>`.
