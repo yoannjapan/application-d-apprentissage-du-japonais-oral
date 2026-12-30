@@ -19,7 +19,7 @@ const map = { 'react.production': 'react/umd/react.production.min.js', 'react-do
     for (const r of [...HIRA, ...KATA].flat()) if (r) { const [c, , tip] = r.split('/'); add(toKata(c).replace('ヲ', 'オ')); frParts(tip || '').filter(y => y[1] === 'ja').forEach(y => add(y[0])); }
     PAIRS.forEach(q => { walk(q.tip); q.k.forEach(k => { add(toKata(k[0])); walk(k[3]); }); });
     [...VOICED, ...YOON].flatMap(r => r.split(' ')).forEach(x => add(toKata(x.split('/')[0])));
-    add('こんにちは'); return Object.values(all);
+    add('こんにちは'); [HUMEUR.q, ...HUMEUR.l].forEach(h => j(h[0])); return Object.values(all);
   }, src);
   fs.writeFileSync(process.argv[2], JSON.stringify(out, null, 1)); await b.close();
   console.log(out.length, 'textes,', out.filter(x => x.who === 'Ken').length, 'pour Ken,', out.filter(x => /[一-龯]/.test(x.t) && !x.r).map(x => x.t).join(' '));
