@@ -15,6 +15,7 @@ const map = { 'react.production': 'react/umd/react.production.min.js', 'react-do
     ['Inconnus, travail, commerces, personnes plus âgées. Dans le doute, choisis le poli.', 'Amis, famille, enfants. Attends que l’autre commence, ou demande.'].forEach(t => add(t));
     for (const l of LESSONS) { l.why.forEach(t => add(t, 1)); add(l.oral, 1); add(l.casual.fr); l.ex.forEach(x => add(x.fr)); l.words.forEach(w => { add(w[2]); add(w[3]); }); l.dia.forEach(d => add(d[1].fr)); }
     for (const c of SCENES) { add(c.sub); for (const t of c.turns) { add(t.q.fr); add(t.alt[2]); if (t.build) add(t.build.fr); add(t.note, 1); (t.opts || []).forEach(o => { add(o[2]); add(o[4], 1); add('« ' + o[2] + ' ». ' + o[4]); }); } }
+    Object.values(MOTS).flat().forEach(m => { add(m[2]); add(m[3]); add(m[4]); });
     EXPR.forEach(e => { add(e[2]); add(e[3]); }); REG.forEach(r => add(r[5])); KANJI.forEach(k => { add(k[3]); add(k[6]); });
     [...HIRA, ...KATA].flat().forEach(r => r && add(r.split('/').slice(2).join('/')));
     Object.values(DICO).forEach(d => add(d[1])); [...NEWS.neuf, ...NEWS.maj, NEWS.tous, ...AIDE.map(a => a[2]), ...Object.values(MIC), ...Object.values(AVIS), ...Object.values(TEST), NOUV.intro, ...NOUV.l.map(x => x[1])].forEach(x => add(x));

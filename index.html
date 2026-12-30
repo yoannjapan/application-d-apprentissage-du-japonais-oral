@@ -536,7 +536,7 @@ const SOFT = BTN + 'bg-soft text-ink hover:bg-line ';
 const CARD = 'bg-card border-2 border-line rounded-3xl p-5 sm:p-7 ';
 
 /* *son* devient un son coloré, sans majuscules */
-const M = ({ t }) => t.split('*').map((x, i) => i % 2 ? html`<b key=${i} className="text-hi underline decoration-2 underline-offset-4">${x}</b>` : x);
+const M = ({ t }) => t.replace(/« /g, '«\u00a0').replace(/( ?[?!…]?) »/g, (x, a) => a.replace(' ', '\u00a0') + '\u00a0»').split('*').map((x, i) => i % 2 ? html`<b key=${i} className="text-hi underline decoration-2 underline-offset-4">${x}</b>` : x);
 /* Texte français avec son bouton d'écoute rond */
 const FrBtn = ({ t, part }) => { const a = useA(), on = a.key === 'fr' + t; return html`<button type="button" onClick=${() => sayFr(t, part)} aria-label=${on ? 'Arrêter' : 'Écouter en français'} title="Écouter en français" className=${'w-12 h-12 shrink-0 rounded-full border-2 border-ink grid place-items-center ' + (on ? 'on bg-ink text-bg' : 'bg-card text-ink hover:bg-soft')}><${Ic} n=${on ? 'Square' : 'Ear'} s=${22}/></button>`; };
 const Fr = ({ t, c = '', part, say }) => { const a = useA(), k = say || t; return html`<div className="flex items-start gap-3"><${FrBtn} t=${k} part=${part}/><p className=${'pt-2.5 rounded-lg max-w-[60ch] ' + (a.key === 'fr' + k ? 'bg-sun text-sunink px-2 ' : '') + c}><${M} t=${t}/></p></div>`; };
@@ -793,8 +793,8 @@ const sonDe = (l, n, p) => n === 0 ? (p === 1 ? text(l.ex[0]) : p === 2 && text(
 function Lesson() {
   const s = useS(), foc = s.focus; const todo = LESSONS.findIndex(l => !s.done[l.id]); const [first] = useState(Math.max(0, todo)); const [li] = useUi('lesson', first); const [step] = useUi('step', 0); const [part0] = useUi('part', 0); const [run] = useUi('run', false);
   const l = LESSONS[li], part = foc ? Math.min(part0, PARTS[step] - 1) : null, top = useRef(); const ui = o => set(p => ({ ui: { ...p.ui, lesson: li, ...o } }));
-  const pick = i => { stop(); setFerme(false); ui({ lesson: i, step: 0, part: 0, run: false }); if (foc) scrollTo(0, 0); };
-  const go = (n, p = 0) => { stop(); active(); ui({ step: n, part: p, run: true }); monte(top); ecoute(sonDe(l, n, foc ? p : null)); };
+  const pick = i => { stop(); setFerme(false); ui({ lesson: i, step: 0, part: 0, run: false, mots: false }); if (foc) scrollTo(0, 0); };
+  const go = (n, p = 0) => { stop(); active(); ui({ step: n, part: p, run: true, mots: false }); monte(top); ecoute(sonDe(l, n, foc ? p : null)); };
   const next = () => foc && part + 1 < PARTS[step] ? go(step, part + 1) : go(step + 1), back = () => foc && part > 0 ? go(step, part - 1) : go(step - 1, PARTS[step - 1] - 1);
   const fini = step === 4 && s.done[l.id], ouvert = i => !i || i === li || s.done[LESSONS[i].id] || s.done[LESSONS[i - 1].id], [ferme, setFerme] = useState(false);
   const home = !foc || !run, body = !foc || run, P = { l, part, key: l.id + step + (step ? '' : part) };
@@ -809,7 +809,7 @@ function Lesson() {
       <ol className="grid grid-cols-5 list-none p-0">${STEPS.map((n, i) => html`<li key=${n} className="relative">${i > 0 && html`<span className=${'absolute h-1.5 top-[1.35rem] right-1/2 w-full ' + (i <= step ? 'bg-red' : 'bg-line')}></span>`}<button type="button" onClick=${() => go(i)} aria-current=${i === step ? 'step' : null} className="relative z-10 w-full flex flex-col items-center gap-1"><span className=${'w-12 h-12 rounded-full border-4 grid place-items-center font-bold ' + (i === step ? 'bg-sun border-sunink text-sunink' : i < step ? 'bg-red border-red text-[#FFFDF9]' : 'bg-card border-line')}>${i + 1}</span><span className=${'text-[.95rem] ' + (i === step ? 'font-semibold' : 'text-mute')}>${n}</span></button></li>`)}</ol>
       ${foc && PARTS[step] > 1 && html`<div className="flex gap-2 justify-center" role="img" aria-label=${`Partie ${part + 1} sur ${PARTS[step]}`}>${[...Array(PARTS[step])].map((_, i) => html`<span key=${i} className=${'h-3 rounded-full ' + (i === part ? 'w-9 bg-red' : i < part ? 'w-3 bg-red' : 'w-3 bg-line')}></span>`)}</div>`}
       ${step === 0 ? html`<${StepPhrase} ...${P}/>` : step === 1 ? html`<${StepWords} ...${P}/>` : step === 2 ? html`<${StepDia} ...${P}/>` : step === 3 ? html`<${StepYou} ...${P} onDone=${active}/>` : html`<${StepTest} ...${P} revoir=${() => go(0)} dernier=${li === LESSONS.length - 1} onDone=${n => { set(p => ({ test: { ...p.test, [l.id]: Math.max(n, p.test[l.id] || 0) }, ...(n >= 4 ? { done: { ...p.done, [l.id]: p.done[l.id] || day() } } : {}) })); active(); if (n >= 4) { bravo(); cheer('fin'); } if (n === 5) dispatchEvent(new Event('petales')); }}/>`}
-      <div className="flex justify-between gap-3">${step > 0 || part > 0 ? html`<button type="button" className=${SOFT + 'min-h-14'} onClick=${back}><${Ic} n="ArrowLeft"/>Retour</button>` : html`<span/>`}
+      <div className=${step === 4 && s.ui.mots ? 'hidden' : 'flex justify-between gap-3'}>${step > 0 || part > 0 ? html`<button type="button" className=${SOFT + 'min-h-14'} onClick=${back}><${Ic} n="ArrowLeft"/>Retour</button>` : html`<span/>`}
         ${step < 4 ? html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${next}>${foc ? 'Suivant' : STEPS[step + 1]}<${Ic} n="ArrowRight"/></button>` : li < LESSONS.length - 1 && s.done[l.id] && html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${() => pick(li + 1)}>Leçon suivante<${Ic} n="ArrowRight"/></button>`}</div>
     </section>`}</div>`;
 }
@@ -852,18 +852,72 @@ function questions(l) {
   const [p1, p2] = phr.filter(x => x.t !== text(ex[0]) && !mots.slice(0, 2).some(m => m.t === x.t));   // aucune question ne souffle la réponse d'une autre
   return [choix('sens', mots[0], shuffle(mots)), choix('sens', p1, shuffle(phr)), choix('mot', mots[1], shuffle(mots)), choix('sens', p2, shuffle(phr)), { k: 'blocs', bon: ph(ex[0]), tiles: shuffle([...ex[0].t, piege]) }];
 }
-const StepTest = ({ l, onDone, dernier, revoir }) => { const { trad } = useS(), [qs, setQs] = useState(null), [q, setQ] = useState(0), [ans, setAns] = useState(null), [picked, setPicked] = useState([]), [rate, setRate] = useState([]), haut = useRef();
+/* Fiches de fin de test : [mot, romaji, sens, explication, astuce mémoire (ou ''), découpage (ou rien)]. Les quatre mots de la leçon d'abord, puis ceux des phrases. */
+const MOTS = {
+l1: [
+['はじめまして','hajimemashite','Enchanté(e)','Se dit une seule fois par personne : à la première rencontre, juste avant ton prénom.','Ce mot cache le mot « début ». Pense : c’est le début de notre histoire.'],
+['お名前[なまえ]は？','o-namae wa?','Votre nom ?','Mot à mot : « Et votre nom ? ». La suite de la question n’est pas dite. Tout le monde comprend.','Écoute le milieu : N, puis M. Comme dans « nom ».','お/o/respect | 名前[なまえ]/namae/nom | は/wa/thème'],
+['趣味[しゅみ]','shumi','Un loisir, un hobby','C’est ce que tu aimes faire pendant ton temps libre.','On entend « chou », puis « mi ». Imagine un chou qui chante la note mi : c’est son loisir !'],
+['そうなんですか','sō nan desu ka','Ah bon ?','Tu montres que tu écoutes. Ce n’est pas vraiment une question.','Pense à « Ah, c’est comme ça ! ». Hoche la tête en le disant.'],
+['私[わたし]','watashi','Moi, je','À l’oral, on l’enlève souvent, car c’est évident.','Montre ton nez en le disant. C’est le geste des Japonais pour dire « moi ».'],
+['フランス人[じん]','furansu-jin','Français(e)','Pour dire ta nationalité : le pays, puis « personne ».','Garde la fin et change le pays. Tu peux dire toutes les nationalités !','フランス/furansu/France | 人[じん]/jin/personne'],
+['会社員[かいしゃいん]','kaishain','Employé(e)','On dit qu’on travaille dans une entreprise, sans donner son métier exact. C’est très courant au Japon.','Mot à mot : « membre de l’entreprise ».','会社[かいしゃ]/kaisha/entreprise | 員[いん]/in/membre'],
+['料理[りょうり]','ryōri','La cuisine','Les plats qu’on prépare. Ce n’est pas la pièce de la maison.','À la fin, on entend presque « riz ». Et le riz, ça se cuisine !']],
+l2: [
+['毎日[まいにち]','mainichi','Tous les jours','Se met souvent au début de la phrase. Tu n’ajoutes rien après.','Le premier bloc veut dire « chaque ». Il sert aussi pour chaque semaine et chaque mois.','毎[まい]/mai/chaque | 日[にち]/nichi/jour'],
+['朝[あさ]ごはん','asa-gohan','Le petit-déjeuner','Pour midi et pour le soir, la fin reste la même. Seul le début change.','Le deuxième bloc veut dire « repas », mais aussi « riz cuit ». Le matin, imagine un bol de riz.','朝[あさ]/asa/matin | ごはん/gohan/repas'],
+['よく','yoku','Souvent','Se place avant le verbe. Il peut aussi vouloir dire « bien ».','Imagine un yoyo autour de ton cou. Tu y joues souvent !'],
+['一緒[いっしょ]に','issho ni','Ensemble','Pour faire quelque chose avec quelqu’un. Parfait pour inviter.','Le premier signe est un seul trait : il veut dire « un ». Ensemble, on ne fait qu’un.'],
+['コーヒー','kōhī','Le café','La boisson. Tiens bien les deux sons longs.','Le trait veut dire : allonge le son. Compte deux temps à chaque fois.'],
+['飲[の]みます','nomimasu','Boire','La forme polie. On l’utilise aussi pour les médicaments.','Le début ressemble à « Noémie ». Imagine Noémie qui boit un café.'],
+['音楽[おんがく]','ongaku','La musique','La musique qu’on écoute, ou celle qu’on joue.','Un son qui fait plaisir : c’est la musique.','音[おん]/on/son | 楽[がく]/gaku/plaisir'],
+['聞[き]きます','kikimasu','Écouter','La forme polie. Il veut aussi dire « demander ».','Dans le signe, il y a une oreille au milieu d’une porte. On écoute à la porte !'],
+['日本語[にほんご]','nihongo','Le japonais (la langue)','Le nom du pays, puis « langue ».','Garde la fin et change le pays. Tu peux dire beaucoup d’autres langues.','日本[にほん]/nihon/Japon | 語[ご]/go/langue'],
+['勉強[べんきょう]します','benkyō shimasu','Étudier','Mot à mot : « faire des études ».','Retiens le bloc « faire ». Une activité, puis « faire », et tu as souvent un verbe.','勉強[べんきょう]/benkyō/étude | します/shimasu/faire']],
+l3: [
+['大好[だいす]き','daisuki','J’adore','Plus fort que « aimer ». Pour une chose, un animal ou une personne.','Aimer en grand, c’est adorer.','大[だい]/dai/grand | 好[す]き/suki/aimer'],
+['どんな','donna','Quel genre de…','Pour demander des détails. Il se met juste avant un nom.','On dirait « donne ». Pense : donne-moi des détails !'],
+['一番[いちばん]','ichiban','Le plus, numéro un','Ce que tu mets tout en haut : le plus aimé, le plus grand, le plus rapide.','Le numéro un, c’est le premier. Donc « le plus ».','一[いち]/ichi/un | 番[ばん]/ban/numéro'],
+['うれしい','ureshii','Content(e)','Dit ta joie sur le moment : une bonne nouvelle, un cadeau.','Le mot finit par un long « i ». Il te fait sourire en le disant !'],
+['好[す]きです','suki desu','Aimer','La chose que tu aimes vient avant.','On entend presque « ski ». Pense : j’aime le ski !'],
+['映画[えいが]','eiga','Un film, le cinéma','Le film, ou le cinéma en général. Ce n’est pas la salle.','Des images projetées : c’est un film.','映[えい]/ei/projeter | 画[が]/ga/image'],
+['猫[ねこ]','neko','Un chat','Le mot ne change pas au pluriel : un chat, des chats.','Tu connais le petit chat porte-bonheur qui lève la patte ? Son nom japonais finit par ce mot.'],
+['夏[なつ]','natsu','L’été','Au Japon, l’été est chaud et humide. C’est la saison des feux d’artifice.','Le début ressemble à « natte ». Imagine ta natte de plage, en été.']],
+l4: [
+['週末[しゅうまつ]','shūmatsu','Le week-end','Le samedi et le dimanche.','Mot à mot : « la fin de la semaine ».','週[しゅう]/shū/semaine | 末[まつ]/matsu/fin'],
+['今度[こんど]','kondo','La prochaine fois','Attention : si personne ne propose de date, c’est parfois un refus poli.','Pense à « la fois qui arrive ».','今[こん]/kon/maintenant | 度[ど]/do/fois'],
+['行[い]きましょう','ikimashō','Allons-y !','Tu proposes, et tu viens aussi.','La fin veut dire « faisons ensemble ». Tu peux la mettre sur d’autres verbes : mangeons, buvons !','行[い]き/iki/aller | ましょう/mashō/ensemble'],
+['楽[たの]しみです','tanoshimi desu','J’ai hâte !','À dire quand un rendez-vous est fixé.','Son premier signe veut dire « plaisir ». Il est aussi dans le mot « musique ».'],
+['海[うみ]','umi','La mer','La mer. Souvent aussi la plage, quand on parle d’une sortie.','À gauche du signe, il y a trois gouttes d’eau.'],
+['日本[にほん]','Nihon','Le Japon','C’est la façon la plus courante de dire « Japon ».','L’origine du soleil : le pays du soleil levant.','日[に]/ni/soleil | 本[ほん]/hon/origine'],
+['行[い]きたいです','ikitai desu','J’ai envie d’aller','Dit ton envie à toi. Le lieu vient avant.','Retiens le bloc « envie ». Il se colle aussi à d’autres verbes.','行[い]き/iki/aller | たい/tai/envie | です/desu/poli'],
+['ラーメン','rāmen','Des ramen','Des nouilles dans un bouillon chaud. Au Japon, on peut faire du bruit en les mangeant.','Le trait allonge le premier son. Tiens-le deux temps.'],
+['食[た]べたいです','tabetai desu','J’ai envie de manger','Le même modèle : manger, puis l’envie.','Le début ressemble à « table ». On mange à table !','食[た]べ/tabe/manger | たい/tai/envie | です/desu/poli'],
+['友達[ともだち]','tomodachi','Un ami, une amie','Un ami ou des amis : c’est le même mot.','Ça commence comme « Tom ». Imagine que Tom est ton ami.'],
+['話[はな]したいです','hanashitai desu','J’ai envie de parler','Le même modèle : parler, puis l’envie.','Le nom de cette application vient de ce verbe. Il veut dire : parlons !','話[はな]し/hanashi/parler | たい/tai/envie | です/desu/poli']] };
+/* Les fiches des mots : une à la fois en mode calme, sinon toutes */
+const Mots = ({ l, fin, debut = 0 }) => { const { focus } = useS(), L = MOTS[l.id], [i, setI] = useState(debut), haut = useRef(), va = n => { stop(); setI(n); monte(haut); ecoute(plain(L[n][0])); };
+  useEffect(() => { monte(haut); if (focus) ecoute(plain(L[debut][0])); }, []);
+  const fiche = ([j, ro, fr, e, m, b]) => html`<li key=${j} data-fiche className=${CARD + 'space-y-5'}><div><${J} s=${j} c="text-4xl sm:text-5xl font-bold"/><${Ro} c="text-lg mt-1">${ro}<//></div><${Listen} t=${plain(j)}/><${Fr} t=${fr} c="text-xl font-semibold"/>
+    ${b && html`<div className="flex flex-wrap items-center gap-2" aria-label="Le mot découpé">${b.split(' | ').map((x, k) => { const [a, r, f] = x.split('/'); return html`<span key=${k} className="inline-flex items-center gap-2">${k > 0 && html`<span className="text-mute text-xl" aria-hidden="true">+</span>`}<span className="rounded-2xl border-2 border-line px-3 py-2 text-center"><${J} s=${a} c="text-2xl font-bold"/><${Ro}>${r}<//><span className="block font-medium">${f}</span></span></span>`; })}</div>`}
+    <${Fr} t=${e}/>${m && html`<div className="rounded-2xl bg-soft p-4 space-y-2"><b className="font-semibold flex items-center gap-2"><${Ic} n="Lightbulb"/>Pour t’en souvenir</b><${Fr} t=${m}/></div>`}</li>`;
+  return html`<div ref=${haut} className="space-y-5 scroll-mt-28"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">Les mots de la leçon</h2>${focus && html`<span className="text-mute">${i + 1} sur ${L.length}</span>`}</div>${focus && html`<${Bar} v=${(i + 1) / L.length}/>`}
+    <ul className=${'list-none p-0 grid gap-4 ' + (focus ? '' : 'md:grid-cols-2')}>${focus ? fiche(L[i]) : L.map(fiche)}</ul>
+    <div className="flex flex-wrap items-center gap-3">${focus && i > 0 && html`<button type="button" aria-label="Mot précédent" className=${SOFT + 'min-h-14'} onClick=${() => va(i - 1)}><${Ic} n="ArrowLeft"/></button>`}${focus && i < L.length - 1 ? html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${() => va(i + 1)}>Mot suivant<${Ic} n="ArrowRight"/></button><button type="button" className=${SOFT + 'min-h-14'} onClick=${fin}><${Ic} n="X"/>Fermer</button>` : html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${fin}><${Ic} n="Check"/>J’ai tout vu</button>`}</div></div>`; };
+const StepTest = ({ l, onDone, dernier, revoir }) => { const { trad } = useS(), [qs, setQs] = useState(null), [q, setQ] = useState(0), [ans, setAns] = useState(null), [picked, setPicked] = useState([]), [rate, setRate] = useState([]), [mots, setMots] = useUi('mots', false), haut = useRef(), appris = useS().done[l.id];
   const lance = () => { stop(); setQs(questions(l)); setQ(0); setAns(null); setPicked([]); setRate([]); monte(haut); };
   const x = qs?.[q]; useEffect(() => { if (x?.k === 'sens') ecoute(x.bon.t); }, [qs, q]); const ok = ans !== null && (x.k === 'blocs' ? ans === 'ok' : x.opts[ans] === x.bon);
   const repond = (a, juste) => { setAns(a); if (juste) bravo(() => say(x.bon.t)); else { setRate([...rate, x.bon]); oups(() => say(x.bon.t)); } };
   const suite = () => { stop(); if (q === 4) onDone(5 - rate.length); setQ(q + 1); setAns(null); setPicked([]); monte(haut); };
   const Rep = ({ r }) => html`<div className="space-y-3"><div><${J} s=${r.j} c="text-3xl font-bold"/><${Ro} c="text-lg">${r.ro}<//></div><${Fr} t=${r.fr} c="text-lg font-medium"/><${Listen} small t=${r.t}/></div>`;
   const box = b => html`<div ref=${haut} className=${CARD + 'space-y-5 scroll-mt-28'}>${b}</div>`;
-  if (!qs) return box(html`<h2 className="text-2xl font-bold">Test : ${l.name}</h2><${Fr} t=${TEST.ouvre}/><button type="button" className=${MAIN + 'min-h-16 text-xl px-7'} onClick=${lance}><${Ic} n="Play"/>Commencer le test</button>`);
+  const voir = c => html`<button type="button" className=${c + 'min-h-14 text-lg'} onClick=${() => { stop(); setMots(true); }}><${Ic} n="Lightbulb"/>Comprendre les mots</button>`;
+  if (mots) return html`<${Mots} l=${l} fin=${() => { stop(); setMots(false); monte(haut); }}/>`;
+  if (!qs) return box(html`<h2 className="text-2xl font-bold">Test : ${l.name}</h2><${Fr} t=${TEST.ouvre}/><button type="button" className=${MAIN + 'min-h-16 text-xl px-7'} onClick=${lance}><${Ic} n="Play"/>Commencer le test</button>${appris && html`<div>${voir(SOFT)}</div>`}`);
   if (!x) { const n = 5 - rate.length, gagne = n >= 4; return box(html`<h2 className="text-2xl font-bold">${n} sur 5</h2><${Sakura} n=${n} cls="w-40 h-40" label=${n + ' pétales sur 5'}/>
-    <${Fr} t=${gagne ? (dernier ? TEST.fin : TEST.oui) : TEST.non} c="text-xl font-semibold"/>
+    <${Fr} t=${gagne ? (dernier ? TEST.fin : TEST.oui) : TEST.non} c="text-xl font-semibold"/>${gagne && html`<div>${voir(MAIN)}</div>`}
     ${rate.length > 0 && html`<h3 className="text-lg font-semibold">À réécouter</h3><ul className="list-none p-0 space-y-4">${rate.map((r, i) => html`<li key=${i} className="rounded-2xl border-2 border-line p-4"><${Rep} r=${r}/></li>`)}</ul>`}
-    <div className="flex flex-wrap gap-3"><button type="button" className=${(gagne ? SOFT : MAIN) + 'min-h-14'} onClick=${lance}><${Ic} n="RotateCcw"/>Refaire le test</button>${!gagne && html`<button type="button" className=${SOFT + 'min-h-14'} onClick=${revoir}><${Ic} n="BookOpen"/>Revoir la leçon</button>`}</div>`); }
+    <div className="flex flex-wrap gap-3"><button type="button" className=${(gagne ? SOFT : MAIN) + 'min-h-14'} onClick=${lance}><${Ic} n="RotateCcw"/>Refaire le test</button>${!gagne && html`<button type="button" className=${SOFT + 'min-h-14'} onClick=${revoir}><${Ic} n="BookOpen"/>Revoir la leçon</button>${voir(SOFT)}`}</div>`); }
   const col = i => ans === null ? 'border-line hover:bg-soft' : x.opts[i] === x.bon ? 'bg-goodbg border-good text-good font-semibold' : i === ans ? 'bg-warnbg border-warn text-warn' : 'border-line opacity-60';
   const mark = i => ans !== null && (x.opts[i] === x.bon ? html`<${Ic} n="Check"/>` : i === ans && html`<${Ic} n="X"/>`);
   return box(html`<div className="flex items-center justify-between gap-3"><h2 className="text-xl font-semibold">${{ sens: 'Écoute. Que veut dire ce son ?', mot: 'Comment dire en japonais ?', blocs: 'Remets les blocs dans l’ordre' }[x.k]}</h2><span className="text-mute shrink-0">${q + 1} sur 5</span></div><${Bar} v=${q / 5}/>
@@ -1004,15 +1058,23 @@ const Petales = () => { const { deco } = useS(), [k, setK] = useState(0); useEff
 
 /* Suivi de l'élève : tout vient de ce que l'app garde déjà sur l'appareil */
 const openSuivi = () => dispatchEvent(new Event('suivi'));
-function Suivi() { const s = useS(), n = streakNow(s), faits = new Set(joursFaits(s)), lun = -((new Date().getDay() + 6) % 7), sem = [...'LMMJVSD'].map((x, i) => [x, day(lun + i), ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][i]]);
+/* Le lexique d'une leçon : la liste, puis la fiche du mot touché */
+const Lexique = ({ l, quit }) => { const [m, setM] = useState(null), haut = useRef(); useEffect(() => monte(haut), []);
+  if (m !== null) return html`<${Mots} l=${l} debut=${m} fin=${() => { stop(); setM(null); monte(haut); }}/>`;
+  return html`<div ref=${haut} className="space-y-5 scroll-mt-28"><button type="button" className=${SOFT} onClick=${() => { stop(); quit(); }}><${Ic} n="ArrowLeft"/>Mes progrès</button><h2 className="text-2xl font-bold">Lexique : ${l.name}</h2><${Fr} t="Touche un mot pour voir son explication."/>
+    <ul className="list-none p-0 grid sm:grid-cols-2 gap-3">${MOTS[l.id].map(([j, ro, fr], i) => html`<li key=${j} data-mot className="flex items-center gap-3"><button type="button" aria-label=${'Écouter : ' + reading(j)} onClick=${() => say(plain(j))} className="w-12 h-12 shrink-0 rounded-full border-2 border-ink bg-card text-ink grid place-items-center hover:bg-soft"><${Ic} n="Volume2"/></button><button type="button" data-ouvre onClick=${() => { stop(); setM(i); }} className="flex-1 min-w-0 rounded-2xl border-2 border-line bg-card px-4 py-3 text-left flex items-center justify-between gap-2 hover:bg-soft"><span className="min-w-0"><${J} s=${j} c="text-2xl font-bold"/><${Ro}>${ro}<//><span className="block text-lg">${fr}</span></span><${Ic} n="ChevronRight"/></button></li>`)}</ul></div>`; };
+function Suivi() { const [lex, setLex] = useState(null); const s = useS(), n = streakNow(s), faits = new Set(joursFaits(s)), lun = -((new Date().getDay() + 6) % 7), sem = [...'LMMJVSD'].map((x, i) => [x, day(lun + i), ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][i]]);
   const w = acquired(s), nl = LESSONS.filter(l => s.done[l.id]).length, todo = LESSONS.findIndex(l => !s.done[l.id]), ouvre = o => { stop(); set(p => ({ tab: 'parcours', ui: { ...p.ui, run: false, part: 0, ...o } })); scrollTo(0, 0); };
   const Titre = ({ t, a, b }) => html`<div className="space-y-3"><h2 className="text-2xl font-bold">${t}</h2><p className="text-lg"><b>${a}</b> sur ${b}</p><${Bar} v=${a / b}/></div>`;
+  if (lex) return html`<${Lexique} l=${lex} quit=${() => { setLex(null); setTimeout(() => document.getElementById('lexique')?.scrollIntoView({ block: 'start' })); }}/>`;
   return html`<div className="space-y-7"><${Head} k="parcours" t="Mes progrès">Chaque petit pas compte. Tes progrès restent sur ton appareil.<//>
     <section className=${CARD + 'space-y-5'}><h2 className="text-2xl font-bold">Cette semaine</h2>
       <ol className="grid grid-cols-7 gap-1 list-none p-0">${sem.map(([x, d, nom]) => html`<li key=${d} aria-label=${nom + (faits.has(d) ? ' : travaillé' : '')} className="flex flex-col items-center gap-1"><${Sakura} n=${faits.has(d) ? 5 : 0} cls="w-full max-w-14"/><span aria-hidden="true" className=${'w-8 h-8 grid place-items-center rounded-full font-semibold ' + (d === day() ? 'bg-ink text-bg' : 'text-mute')}>${x}</span></li>`)}</ol>
       <p className="text-lg flex items-center gap-2"><${Ic} n="Flame" color="var(--v)" fill="var(--sun)"/><span><b>${n}</b> jour${n > 1 ? 's' : ''} d’affilée. Record : <b>${Math.max(s.best, n)}</b></span></p></section>
     <section className=${CARD + 'space-y-5'}><${Titre} t="Mes leçons" a=${nl} b=${LESSONS.length}/>
       <ul className="grid sm:grid-cols-2 gap-3 list-none p-0">${LESSONS.map(l => { const k = s.test[l.id]; return html`<li key=${l.id} className="flex items-center gap-3 rounded-2xl border-2 border-line p-3"><${Sakura} n=${k || 0} cls="w-16 h-16 shrink-0"/><span><b className="block font-semibold text-lg leading-snug">${l.name}</b><span className="text-mute">${k != null ? k + (k > 1 ? ' pétales' : ' pétale') + ' sur 5' : s.done[l.id] ? 'Terminée. Test à essayer' : 'Pas encore'}</span></span></li>`; })}</ul></section>
+    <section id="lexique" className=${CARD + 'space-y-5 scroll-mt-28'}><h2 className="text-2xl font-bold">Mon lexique</h2><${Fr} t="Tous les mots de tes leçons réussies, avec leurs explications."/>
+      <ul className="grid sm:grid-cols-2 gap-3 list-none p-0">${LESSONS.map(l => { const o = s.done[l.id]; return html`<li key=${l.id}><button type="button" disabled=${!o} onClick=${() => { stop(); setLex(l); }} className=${'w-full min-h-16 rounded-2xl border-2 border-line p-4 text-left flex items-center justify-between gap-3 ' + (o ? 'bg-card hover:bg-soft' : 'text-mute')}><span><b className="block font-semibold text-lg leading-snug">${l.name}</b><span className="text-mute">${o ? MOTS[l.id].length + ' mots' : 'S’ouvre après le test'}</span></span><${Ic} n=${o ? 'ChevronRight' : 'Lock'}/></button></li>`; })}</ul></section>
     <section className=${CARD + 'space-y-5'}><${Titre} t="Ma mémoire" a=${w} b=${CARDS.length}/><p className="text-mute">Cartes acquises dans l’onglet Écouter.</p></section>
     <section className=${CARD + 'space-y-4'}><h2 className="text-2xl font-bold">Mes conversations</h2><ul className="space-y-3 list-none p-0">${SCENES.map(x => html`<li key=${x.id} className="flex items-center justify-between gap-3 text-lg"><span>${x.name}</span><span className=${s.scenes[x.id] != null ? 'font-semibold shrink-0' : 'text-mute shrink-0'}>${s.scenes[x.id] != null ? s.scenes[x.id] + ' sur ' + x.turns.length : 'Pas encore'}</span></li>`)}</ul></section>
     <button type="button" className=${MAIN + 'min-h-16 text-xl px-7'} onClick=${() => ouvre(todo < 0 || todo === s.ui.lesson ? {} : { lesson: todo, step: 0 })}><${Ic} n="Play"/>${todo < 0 ? 'Revoir mes leçons' : 'Continuer ma leçon'}</button></div>`; }
