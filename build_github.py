@@ -52,8 +52,8 @@ for n in ('LICENSE','LICENCES-TIERCES.txt'): (G/n).write_text(open(n).read())
 import shutil
 (G/'voix').mkdir(exist_ok=True)
 for p in (G/'voix').iterdir(): p.unlink()
-for p in [pathlib.Path('voix/voix.json'),*pathlib.Path('voix').glob('voix-*.mp3')]: shutil.copy(p,G/'voix')
-files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest','.json','.mp3') and p.name!='sw.js')
+for p in [pathlib.Path('voix/voix.json'),pathlib.Path('voix/profs.json'),*pathlib.Path('voix').glob('*.mp3')]: shutil.copy(p,G/'voix')
+files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest','.json','.mp3') and p.name!='sw.js' and not p.name.startswith('prof-'))   # voix des professeurs : téléchargées au choix
 v=hashlib.sha256(b''.join((G/f).read_bytes() for f in files)).hexdigest()[:10]
 (G/'sw.js').write_text(f'''/* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
@@ -89,7 +89,7 @@ Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branch
 ## Bon à savoir
 
 - La progression reste sur l'appareil. Rien n'est envoyé.
-- Les voix japonaises sont enregistrées dans l'app (VOICEVOX:冥鳴ひまり et VOICEVOX:玄野武宏). La voix française est celle du téléphone. La reconnaissance vocale, elle, peut passer par le service du navigateur.
+- Les voix japonaises sont enregistrées dans l'app (VOICEVOX:冥鳴ひまり et VOICEVOX:玄野武宏). Les voix françaises aussi : Siwis (Kokoro, corpus SIWIS), Jessica et Pierre (Piper, corpus UPMC). Seule la voix choisie est téléchargée. La reconnaissance vocale, elle, peut passer par le service du navigateur.
 - Cette branche est fabriquée par `build.sh`, dans la branche `main`. Ne la modifie pas à la main.
 
 ## Droits d'auteur

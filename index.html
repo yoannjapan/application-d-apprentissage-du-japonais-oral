@@ -207,7 +207,7 @@ const HIRA = [
 ['わ/wa/Un gros ventre rond : « *wa*ouh ! » Rien ne sort en bas.',null,null,null,'を/o/Il se prononce « o ». On l’écrit seulement comme particule d’objet.'],
 ['ん/n/Un « n » écrit à la main, tout simplement.',null,null,null,null]];
 const KATA = [
-['ア/a/Une hAche avec son manche courbé.','イ/i/Un chevalet de peintre, vu de profil : Image.','ウ/u/Un toit avec une cheminée, et un côté qui descend : « Où est la maison ? »','エ/e/Une poutre d’acier, ou un *e*scabeau de profil.','オ/o/Un chanteur d’*o*péra, les bras ouverts.'],
+['ア/a/Une *ha*che avec son manche courbé.','イ/i/Un chevalet de peintre, vu de profil : Image.','ウ/u/Un toit avec une cheminée, et un côté qui descend : « Où est la maison ? »','エ/e/Une poutre d’acier, ou un *e*scabeau de profil.','オ/o/Un chanteur d’*o*péra, les bras ouverts.'],
 ['カ/ka/Le même que か, sans le petit trait.','キ/ki/Le même que き, sans le bas : juste la clé.','ク/ku/Un long chapeau de *cu*isinier penché.','ケ/ke/Un K qui a basculé. On voit encore sa barre.','コ/ko/Deux *co*ins : une boîte ouverte à gauche.'],
 ['サ/sa/Une *sa*lade avec deux fourchettes plantées.','シ/shi/Un visage couché. Les petits traits s’alignent à gauche.','ス/su/Un cintre pour *su*spendre ta veste.','セ/se/Le même que せ, avec un trait en moins.','ソ/so/Une seule aiguille pour coudre. Le grand trait tombe du haut.'],
 ['タ/ta/Un ク avec un trait dedans : une *ta*rtine beurrée.','チ/chi/Une pom-pom girl, les bras levés : « *ch*eerleader ».','ツ/tsu/Les gouttes d’un *tsu*nami tombent du haut.','テ/te/Un poteau *té*léphonique avec ses fils.','ト/to/Un *to*tem avec une seule branche.'],
@@ -266,7 +266,7 @@ const day = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); r
 
 /* Petit magasin d'état partagé, sauvegardé dans localStorage */
 const KEY = 'hanaso-v1';
-const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, scenes:{}, ui:{} };
+const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, scenes:{}, ui:{} };
 let S; try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = { ...DEF }; }
 const subs = new Set();
 const set = p => { S = { ...S, ...(typeof p === 'function' ? p(S) : p) }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} subs.forEach(f => f()); };
@@ -289,16 +289,43 @@ try { window.claude?.use?.('tts').then(t => { if (t) aSet({ tts: t }); }).catch(
    Un texte absent, ou un fichier pas encore chargé, passe à la voix du téléphone. */
 const V = { ix: null, buf: null, el: null, url: '' };
 if (/^http/.test(location.protocol)) fetch('voix/voix.json').then(r => r.ok ? r.json() : Promise.reject()).then(x => fetch('voix/' + x.f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { V.buf = b; V.ix = x; aSet({ rec: true }); })).catch(() => {});
-function playRec(txt, rate, id) {
+function playClip(buf, at, n, id, begin) {
   return new Promise((res, bad) => {
-    const [o, n, m, times] = V.ix.t[txt], slow = rate <= .8, at = slow ? o + n : o, k = slow ? V.ix.lent : 1; const el = V.el ||= new Audio(); let over = false;
-    if (V.url) URL.revokeObjectURL(V.url); el.src = V.url = URL.createObjectURL(new Blob([V.buf.slice(at, at + (slow ? m : n))], { type: 'audio/mpeg' }));
+    const el = V.el ||= new Audio(); let over = false;
+    if (V.url) URL.revokeObjectURL(V.url); el.src = V.url = URL.createObjectURL(new Blob([buf.slice(at, at + n)], { type: 'audio/mpeg' }));
     const end = f => { if (over) return; over = true; if (id === A.seq) dark(); f(); };
-    el.onplaying = () => { if (over || id !== A.seq) return; timers.forEach(clearTimeout); timers = []; if (A.msg) aSet({ msg: '' }); aSet({ now: txt, tok: times ? 0 : -1 }); const p = el.currentTime * 1000; (times || []).forEach((t, i) => { if (i) timers.push(setTimeout(() => aSet({ tok: i }), Math.max(0, t * k - p))); }); };
+    el.onplaying = () => { if (over || id !== A.seq) return; if (A.msg) aSet({ msg: '' }); begin?.(el.currentTime * 1000); };
     el.onended = () => end(res); el.onpause = () => { if (id !== A.seq) end(res); }; el.onerror = () => id === A.seq ? end(bad) : end(res);
     el.play().catch(() => id === A.seq ? end(bad) : end(res));
   });
 }
+function playRec(txt, rate, id) {
+  const [o, n, m, times] = V.ix.t[txt], slow = rate <= .8, k = slow ? V.ix.lent : 1;
+  return playClip(V.buf, slow ? o + n : o, slow ? m : n, id, p => { timers.forEach(clearTimeout); timers = []; aSet({ now: txt, tok: times ? 0 : -1 }); (times || []).forEach((t, i) => { if (i) timers.push(setTimeout(() => aSet({ tok: i }), Math.max(0, t * k - p))); }); });
+}
+
+/* Professeurs : leur voix lit le français. Seul le fichier de la voix choisie est téléchargé, puis gardé sur le téléphone. */
+const PROFS = [
+  { id: 'siwis', name: 'Siwis', who: 'Une voix de femme', c: { skin: '#F2C39B', hair: '#C9501E', cut: 'chignon', top: '#2F8F4E', face: 'lunettes', extra: 'rien' } },
+  { id: 'jessica', name: 'Jessica', who: 'Une voix de femme', c: { skin: '#A86E45', hair: '#2B2430', cut: 'boucle', top: '#FF4F93', face: 'rien', extra: 'fleur' } },
+  { id: 'pierre', name: 'Pierre', who: 'Une voix d’homme', c: { skin: '#FBDDC4', hair: '#8A5530', cut: 'raie', top: '#2430A0', face: 'barbe', extra: 'rien' } }];
+const F = { ix: null, essai: null, id: '', buf: null, at: null };
+async function loadProf() {
+  const id = S.prof, p = F.ix?.[id]; if (!p) { F.id = ''; F.buf = null; aSet({ prof: F.ix ? 'pret' : '' }); return; }
+  if (F.id === id) return aSet({ prof: 'pret' });
+  aSet({ prof: 'charge' });
+  try {
+    const u = new URL('voix/' + p.f, location.href).href; let c = null, r = null; try { c = await caches.open('voix-profs'); r = await c.match(u); } catch {}
+    if (!r) { r = await fetch(u); if (!r.ok) throw 0; try { await c?.put(u, r.clone()); } catch {} }
+    const buf = await r.arrayBuffer(); if (S.prof !== id) return;
+    const at = new Map(); let o = 0; F.ix.textes.forEach((t, i) => { at.set(t, [o, p.n[i]]); o += p.n[i]; }); Object.assign(F, { id, buf, at }); aSet({ prof: 'pret' });
+    try { const ok = PROFS.map(x => new URL('voix/' + F.ix[x.id].f, location.href).href); for (const q of await c.keys()) if (!ok.includes(q.url)) await c.delete(q); } catch {}
+  } catch { if (S.prof === id) aSet({ prof: 'rate' }); }
+}
+const setProf = id => { set({ prof: id }); loadProf(); };
+if (/^http/.test(location.protocol)) fetch('voix/profs.json').then(r => r.ok ? r.json() : Promise.reject()).then(x => fetch('voix/' + x.essai).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { F.ix = x; F.essai = b; loadProf(); })).catch(() => {});
+addEventListener('online', () => A.prof === 'rate' && loadProf());
+const essai = id => { const k = 'essai' + id, on = A.key === k; stop(); if (on) return; const q = A.seq; aSet({ key: k }); playClip(F.essai, ...F.ix[id].e, q).catch(() => {}).then(() => { if (q === A.seq) aSet({ key: '' }); }); };
 const NOVOICE = 'Aucune voix japonaise n’a répondu. Ouvre l’aide « Confort » pour l’installer.';
 const NOFR = 'Aucune voix française n’a répondu. Vérifie les voix de ton appareil dans « Confort ».';
 let timers = [];
@@ -316,6 +343,7 @@ function follow(txt, rate) {
 }
 function speakOne(txt, rate, id, lang = 'ja', dev) {
   if (lang === 'ja' && !dev && S.rec && V.ix && Object.hasOwn(V.ix.t, txt)) return playRec(txt, rate, id).catch(() => speakOne(txt, rate, id, lang, true));
+  if (lang === 'fr' && !dev && F.buf && F.id === S.prof && F.at.has(txt)) return playClip(F.buf, ...F.at.get(txt), id).catch(() => speakOne(txt, rate, id, lang, true));
   return new Promise(res => {
     const ja = lang === 'ja', list = ja ? A.voices : A.fr, none = ja ? NOVOICE : NOFR; let fo;
     const done = () => { if (id === A.seq) dark(); res(); };
@@ -451,6 +479,15 @@ function ChibiMaker({ close }) { const s = useS(), c = s.chibi || CH0; const put
   return html`<section aria-label="Mon chibi" className=${CARD + '!border-ink space-y-5'}><div className="flex items-center justify-between gap-3"><h2 className="text-2xl font-bold">Mon chibi</h2><button type="button" className=${MAIN} onClick=${ok}><${Ic} n="Check"/>C’est moi !</button></div>
     <div className="grid md:grid-cols-[15rem_1fr] gap-6"><div className="sticky top-20 self-start z-10 rounded-2xl border-3 border-ink overflow-hidden bg-[#41D3E3] flex justify-center pt-3"><${Chibi} c=${c} pose="bras" cls="h-40 md:h-64"/></div>
     <div className="space-y-5">${Object.entries(CH).map(([k, [n, opts]]) => html`<div key=${k} className="space-y-2"><b className="font-semibold block">${n}</b>${Array.isArray(opts[0]) ? html`<${Seg} label=${n} v=${c[k]} on=${v => put(k, v)} items=${opts}/>` : html`<div role="group" aria-label=${n} className="flex flex-wrap gap-2.5">${opts.map((v, i) => html`<button type="button" key=${v} aria-label=${n + ' ' + (i + 1)} aria-pressed=${c[k] === v} onClick=${() => put(k, v)} style=${{ background: v }} className=${'w-12 h-12 rounded-full border-2 border-ink ' + (c[k] === v ? 'ring-4 ring-red ring-offset-2 ring-offset-card' : '')}></button>`)}</div>`}</div>`)}<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${ok}><${Ic} n="Check"/>C’est moi !</button></div></div></section>`; }
+const openProf = () => dispatchEvent(new Event('prof'));
+function ProfPicker({ close }) { const s = useS(), a = useA(); const pick = id => { stop(); setProf(id); close(); };
+  return html`<section aria-label="Choisis ton professeur" className="space-y-6"><div className="space-y-2"><h1 className="text-3xl sm:text-4xl font-bold leading-tight">Choisis ton professeur</h1><p className="text-lg">Sa voix lira les explications en français. Écoute, puis choisis.</p></div>
+    <div className="grid md:grid-cols-3 gap-5">${PROFS.map((p, i) => { const on = a.key === 'essai' + p.id, mine = s.prof === p.id; return html`<article key=${p.id} className=${'bg-card border-3 border-ink rounded-3xl overflow-hidden flex md:flex-col ' + (mine ? 'shadow-[6px_6px_0_var(--red)]' : '')}>
+      <div className=${'w-32 md:w-auto shrink-0 flex items-end justify-center pt-3 ' + ['bg-[#FFD11A]', 'bg-[#41D3E3]', 'bg-[#FF9CC4]'][i]}><${Chibi} c=${p.c} joy=${on} pose=${on ? 'bras' : 'poing'} cls="w-28 md:w-auto md:h-48"/></div>
+      <div className="p-4 space-y-3 flex-1"><div><h2 className="text-2xl font-bold">${p.name}</h2><p className="text-mute">${p.who}</p></div>
+        <button type="button" aria-label=${(on ? 'Arrêter ' : 'Écouter ') + p.name} className=${SOFT + 'w-full'} onClick=${() => essai(p.id)}><${Ic} n=${on ? 'Square' : 'Volume2'}/>${on ? 'Arrêter' : 'Écouter'}</button>
+        <button type="button" aria-label=${'Choisir ' + p.name} aria-pressed=${mine} className=${MAIN + 'w-full'} onClick=${() => pick(p.id)}><${Ic} n="Check"/>${mine ? 'Mon professeur' : 'Choisir'}</button></div></article>`; })}</div>
+    <div className="space-y-2"><button type="button" className=${SOFT} onClick=${() => pick('tel')}><${Ic} n="Smartphone"/>Garder la voix du téléphone</button><p className="text-mute">Tu pourras changer dans les réglages, en haut à droite.</p></div></section>`; }
 /* Petites vagues qui s'enroulent, répétées sur toute la largeur */
 const curls = (y, w, x0 = 0, end = 1260) => { const k = w / 120; let d = `M${x0 - w} 400V${y + 40 * k}`; for (let x = x0 - w; x < end; x += w) { const p = (a, b) => `${(x + a * k).toFixed(1)} ${(y + b * k).toFixed(1)}`; d += `L${p(0, 40)}C${p(34, 40)} ${p(42, 0)} ${p(80, 0)}C${p(106, 0)} ${p(112, 22)} ${p(97, 29)}C${p(97, 17)} ${p(83, 13)} ${p(77, 22)}C${p(70, 34)} ${p(92, 42)} ${p(120, 40)}`; } return d + `V400Z`; };
 const Curl = ({ y, w, x, fill }) => html`<path d=${curls(y, w, x)} fill=${fill} stroke="var(--foam)" strokeWidth=${w / 17} strokeLinejoin="round"/>`;
@@ -667,14 +704,17 @@ function Comfort() { const s = useS(), a = useA();
     <div className="space-y-2"><b className="font-semibold">Espacement</b><${Seg} label="Espacement" v=${s.wide} on=${v => set({ wide: v })} items=${[[false, 'Aéré'], [true, 'Très aéré']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Fond</b><${Seg} label="Fond" v=${s.mode} on=${v => set({ mode: v })} items=${[['auto', 'Automatique'], ['clair', 'Crème'], ['sombre', 'Sombre doux']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Décor</b><${Seg} label="Décor" v=${s.deco} on=${v => set({ deco: v })} items=${[[true, 'Estampe'], [false, 'Calme']]}/></div>
+    ${a.prof && html`<div className="space-y-2"><b className="font-semibold block">Mon professeur</b><button type="button" className=${SOFT} onClick=${openProf}><${Ic} n="GraduationCap"/>${PROFS.find(p => p.id === s.prof)?.name || 'Voix du téléphone'} : changer</button>${s.prof !== 'tel' && a.prof === 'charge' && html`<p role="status">Je télécharge sa voix…</p>`}${a.prof === 'rate' && html`<p role="status" className="text-warn">Sa voix n’a pas pu être téléchargée. Vérifie ta connexion internet.</p><button type="button" className=${SOFT} onClick=${loadProf}><${Ic} n="RefreshCw"/>Réessayer</button>`}</div>`}
     <div className="space-y-2"><b className="font-semibold">Voix japonaise</b>${a.rec && html`<${Seg} label="Type de voix" v=${s.rec} on=${v => { set({ rec: v }); say('はじめまして'); }} items=${[[true, 'Yumi et Ken'], [false, 'Voix du téléphone']]}/>`}${a.rec && s.rec ? html`<p>Des voix naturelles, déjà dans l’app.</p>` : a.voices.length ? html`<select id="voix" aria-label="Voix japonaise" value=${s.voice} onChange=${e => { set({ voice: e.target.value }); say('こんにちは'); }} className="block w-full min-h-12 rounded-2xl border-2 border-line bg-card px-3 text-ink"><option value="">Choix automatique</option>${a.voices.map(v => html`<option key=${v.voiceURI} value=${v.voiceURI}>${v.name}</option>`)}</select>` : html`<p>Ton appareil n’annonce pas de voix japonaise. Tu peux en ajouter une :</p>`}
       <details className="text-[.95rem]"><summary className="cursor-pointer min-h-11 py-2 font-medium">Installer une voix</summary><ul className="pl-5 list-disc space-y-1"><li>iPhone, iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Japonais.</li><li>Mac : Réglages Système, Accessibilité, Contenu énoncé, Voix système.</li><li>Android : Paramètres, Synthèse vocale, installer le japonais.</li><li>Windows : Paramètres, Heure et langue, Voix, ajouter le japonais.</li><li>Puis recharge la page.</li></ul></details></div><${Update}/></section>`; }
 function App() {
-  const s = useS(), a = useA(); const [cf, setCf] = useState(false); const [mk, setMk] = useState(false);
-  useEffect(() => { const h = () => { stop(); setCf(false); setMk(true); scrollTo(0, 0); }; addEventListener('chibi', h); return () => removeEventListener('chibi', h); }, []);
+  const s = useS(), a = useA(); const [cf, setCf] = useState(false); const [mk, setMk] = useState(false); const [pf, setPf] = useState(false);
+  const ask = pf || (s.prof === null && a.prof && s.tab === 'parcours' && !s.ui.run && !mk);
+  useEffect(() => { const h = () => { stop(); setCf(false); setMk(false); setPf(true); scrollTo(0, 0); }; addEventListener('prof', h); return () => removeEventListener('prof', h); }, []);
+  useEffect(() => { const h = () => { stop(); setCf(false); setPf(false); setMk(true); scrollTo(0, 0); }; addEventListener('chibi', h); return () => removeEventListener('chibi', h); }, []);
   useEffect(() => { const h = () => { const t = location.hash.slice(1); if (TABS.some(x => x[0] === t)) set({ tab: t }); }; h(); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
   useEffect(() => { const r = document.documentElement; r.style.fontSize = s.size * 100 + '%'; r.classList.toggle('wide', s.wide); if (s.mode === 'auto') delete r.dataset.mode; else r.dataset.mode = s.mode; }, [s.size, s.wide, s.mode]);
-  const go = t => { stop(); setMk(false); set({ tab: t }); try { history.replaceState(null, '', '#' + t); } catch {} scrollTo(0, 0); };
+  const go = t => { stop(); setMk(false); setPf(false); set({ tab: t }); try { history.replaceState(null, '', '#' + t); } catch {} scrollTo(0, 0); };
   const V = (TABS.find(t => t[0] === s.tab) || TABS[0])[3]; const n = streakNow(s), w = acquired(s);
   return html`<div className="pb-[4.6rem] md:pb-0">
     <header className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2"><p className="text-xl font-bold flex items-center gap-2.5"><span lang="ja" className="jp bg-red text-[#FFFDF9] rounded-lg px-2.5 py-0.5 font-extrabold -rotate-3">話そう</span>Hanasō</p>
@@ -683,7 +723,7 @@ function App() {
     <div className="sticky top-0 z-20 bg-bg border-b-3 border-ink mb-7"><div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <nav aria-label="Onglets" className="fixed md:static inset-x-0 bottom-0 z-30 bg-card md:bg-transparent border-t md:border-0 border-line grid grid-cols-4 md:flex md:gap-1.5 p-1.5 md:p-0">${TABS.map(([k, t, ic]) => html`<button type="button" key=${k} onClick=${() => go(k)} aria-current=${s.tab === k ? 'page' : null} className=${'min-h-14 md:min-h-12 rounded-2xl px-1 md:px-4 flex flex-col md:flex-row items-center justify-center md:gap-2 font-medium text-[15px] tracking-normal ' + (s.tab === k ? 'bg-red text-[#FFFDF9]' : 'hover:bg-soft')}><${Ic} n=${ic}/>${t}</button>`)}</nav>
       <div className="flex flex-wrap gap-2 w-full md:w-auto"><${Tog} k="furi" n="Furigana"/><${Tog} k="ro" n="Romaji"/><button type="button" aria-expanded=${cf} aria-label="Confort" title="Confort" onClick=${() => { setCf(!cf); scrollTo(0, 0); }} className=${'min-h-12 w-12 shrink-0 ml-auto rounded-2xl grid place-items-center ' + (cf ? 'bg-ink text-bg' : 'bg-soft')}><${Ic} n="Settings2"/></button></div></div></div>
-    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}${mk ? html`<${ChibiMaker} close=${() => { setMk(false); scrollTo(0, 0); }}/>` : html`<${V}/>`}</main><footer className="max-w-5xl mx-auto px-4 sm:px-6 mt-12 text-[.95rem] text-mute"><p>© 2026 <b className="font-semibold text-ink">YoannJapan</b>. Tous droits réservés.</p><p className="mt-1">Voix japonaises : <span lang="ja">VOICEVOX:冥鳴ひまり</span> (Yumi), <span lang="ja">VOICEVOX:玄野武宏</span> (Ken).</p></footer><${Foot}/><${Bubble}/></div>`;
+    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}${ask ? html`<${ProfPicker} close=${() => { setPf(false); scrollTo(0, 0); }}/>` : mk ? html`<${ChibiMaker} close=${() => { setMk(false); scrollTo(0, 0); }}/>` : html`<${V}/>`}</main><footer className="max-w-5xl mx-auto px-4 sm:px-6 mt-12 text-[.95rem] text-mute"><p>© 2026 <b className="font-semibold text-ink">YoannJapan</b>. Tous droits réservés.</p><p className="mt-1">Voix japonaises : <span lang="ja">VOICEVOX:冥鳴ひまり</span> (Yumi), <span lang="ja">VOICEVOX:玄野武宏</span> (Ken).</p><p className="mt-1">Voix françaises : Siwis (Kokoro, corpus SIWIS), Jessica et Pierre (Piper, corpus UPMC).</p></footer><${Foot}/><${Bubble}/></div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 </script>

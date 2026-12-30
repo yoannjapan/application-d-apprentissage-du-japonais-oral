@@ -48,6 +48,17 @@ Un texte sans enregistrement est lu par la voix du téléphone. Après un change
 
 `voix/corrections.json` impose une lecture, `voix/accents.json` impose une mélodie. Test : `node tests/voix.cjs captures`, après `./build.sh`.
 
+### Les professeurs (voix françaises)
+
+Au premier lancement, on choisit **Siwis**, **Jessica**, **Pierre** ou la voix du téléphone. Seule la voix choisie est téléchargée.
+
+1. `node voix/liste-fr.cjs liste-fr.json` dresse la liste des phrases.
+2. `python voix/profs.py <dossier> liste-fr.json siwis` (puis `jessica`, `pierre`) fabrique les sons.
+3. La même commande suivie d'un nombre de secondes les fait écouter par Whisper et refait les phrases peu claires.
+4. `python voix/profs.py <dossier> liste-fr.json assembler` crée les fichiers de l'app.
+
+Test : `node tests/profs.cjs captures`, après `./build.sh`. Avant de vendre l'app, lire la note sur Jessica et Pierre dans `LICENCES-TIERCES.txt`.
+
 ## Droits d'auteur
 
 © 2026 YoannJapan. Tous droits réservés. Copie, modification et réutilisation interdites sans accord écrit : voir `LICENSE`.

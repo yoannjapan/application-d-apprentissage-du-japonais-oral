@@ -505,3 +505,16 @@ Toute personne qui réutilise ces sons doit citer les mêmes crédits et
 respecter les règles de VOICEVOX et de chaque voix. Il est notamment
 interdit de les utiliser pour entraîner une voix artificielle, ou pour un
 contenu contraire à l'ordre public.
+
+======================================================================
+Voix françaises enregistrées (voix/prof-*.mp3, voix/essai-*.mp3)
+======================================================================
+Siwis : modèle Kokoro-82M (Apache 2.0), voix issue du corpus SIWIS
+  (CC BY 4.0) https://datashare.is.ed.ac.uk/handle/10283/2353
+Jessica et Pierre : Piper, modèle fr_FR-upmc-medium, corpus UPMC
+  (CC BY-SA 4.0) https://github.com/marytts/upmc-pierre-data
+  Ce modèle a été affiné à partir d'une voix anglaise (lessac) dont le
+  corpus semble exclure l'usage commercial : à retirer ou à vérifier
+  avant toute vente de l'application.
+
+Ces voix n'appartiennent pas à YoannJapan.
