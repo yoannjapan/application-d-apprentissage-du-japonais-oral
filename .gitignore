@@ -1,0 +1,8 @@
+node_modules/
+src-fonts/
+hanaso-github/
+chars.txt
+captures/
+*.zip
+.env*
+.DS_Store

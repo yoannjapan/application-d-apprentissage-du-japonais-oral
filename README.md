@@ -1,1 +1,34 @@
 # application-d-apprentissage-du-japonais-oral
+
+**Hanasō (話そう)** : une application pour apprendre le japonais oral, en français, avec une lecture facilitée.
+
+## Les fichiers
+
+- `index.html` : toute l'application (React, Tailwind, Lucide). Un double-clic suffit pour l'ouvrir, avec internet.
+- `build.sh` : fabrique la version installable sur téléphone, dans `hanaso-github/`.
+- `build_github.py` et `icon.cjs` : utilisés par `build.sh`.
+- `tests/` : les tests automatiques.
+- `versions/` : les deux versions précédentes.
+
+## Fabriquer la version téléphone
+
+```sh
+./build.sh
+```
+
+Le dossier `hanaso-github/` contient alors le site complet. Il s'ouvre sans internet après la première visite.
+
+## Lancer les tests
+
+À lancer depuis ce dossier, après `npm ci`. Il faut Playwright avec Chromium.
+
+```sh
+mkdir -p captures
+for i in 1 2 3 4 5 6; do node tests/test.cjs captures $i; done
+node tests/persist.cjs
+node tests/pwa.cjs captures   # après ./build.sh
+```
+
+## Prévu pour la prochaine mise à jour
+
+- Tracer les kana au doigt.

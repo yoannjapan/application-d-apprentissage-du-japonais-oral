@@ -1,0 +1,10 @@
+const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const T={'.html':'text/html','.js':'text/javascript','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+(async()=>{const srv=http.createServer((q,r)=>{let u=decodeURI(q.url.split('?')[0]);if(!u.startsWith('/hanaso/')){r.statusCode=404;return r.end()}u=u.slice(8)||'index.html';const f=path.join('hanaso-github',u);if(!fs.existsSync(f)){console.log('404',u);r.statusCode=404;return r.end()}r.setHeader('content-type',T[path.extname(f)]||'text/plain');r.end(fs.readFileSync(f))}).listen(0);
+const url=`http://localhost:${srv.address().port}/hanaso/`;const b=await chromium.launch();const {defaultBrowserType,...d}=devices['iPhone 13'];const c=await b.newContext(d);const p=await c.newPage();p.setDefaultTimeout(8000);
+p.on('pageerror',e=>console.log('ERR',e.message));p.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('data:'))console.log('EXTERNE',r.url())});
+await p.goto(url);await p.waitForSelector('main h1');await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>navigator.serviceWorker.controller);
+await p.evaluate(()=>set({streak:3,last:day()}));srv.closeAllConnections();await new Promise(r=>srv.close(r));
+await p.goto(url+'#parcours');await p.reload();await p.waitForSelector('main h1');await p.waitForTimeout(700);
+console.log('hors ligne:',await p.locator('main h1').innerText(),'|',(await p.locator('header').first().innerText()).replace(/\n+/g,' '),'| polices',await p.evaluate(()=>[...document.fonts].filter(f=>f.status=='loaded').map(f=>f.family+f.weight).join()),'| icônes',await p.locator('nav svg').count());
+await p.screenshot({path:process.argv[2]+'/pwa.png'});await p.click('text=Commencer la leçon');await p.waitForTimeout(300);console.log('leçon:',await p.locator('text=Le modèle').count());await b.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

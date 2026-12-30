@@ -1,0 +1,65 @@
+import re,subprocess,hashlib,pathlib,json
+G=pathlib.Path('hanaso-github'); s=open('index.html').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+# polices : seulement les signes utiles
+ch=set(s)|{chr(c) for c in range(0x3040,0x3100)}|{chr(c) for c in range(0x20,0x7f)}|set('、。！？ー〜「」…')
+open('chars.txt','w').write(''.join(sorted(c for c in ch if c>=' ')))
+ps=[subprocess.Popen(['pyftsubset',f'src-fonts/{n}.ttf','--text-file=chars.txt','--flavor=woff2','--layout-features=*',f'--output-file={G}/fonts/{o}.woff2']) for n,o in [('Regular','mplus-400'),('Medium','mplus-500'),('Bold','mplus-700'),('ExtraBold','mplus-800')]]
+ps.append(subprocess.Popen(['pyftsubset','src-fonts/Lexend.ttf','--unicodes=U+0020-024F,U+2000-206F,U+20AC','--flavor=woff2',f'--output-file={G}/fonts/lexend.woff2']))
+assert all(p.wait()==0 for p in ps)
+faces="@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(fonts/lexend.woff2) format('woff2')}\n"+''.join(f"@font-face{{font-family:'M PLUS Rounded 1c';font-weight:{w};font-display:swap;src:url(fonts/mplus-{w}.woff2) format('woff2')}}\n" for w in (400,500,700,800))
+s=re.sub(r'<meta name="claude:search" content="[^"]*">','<meta name="description" content="Hanasō : apprendre le japonais oral, en français, avec une lecture facilitée.">',s)
+s=re.sub(r'<link rel="stylesheet" href="https://fonts[^>]*>','''<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hanasō"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211F26" media="(prefers-color-scheme: dark)">''',s)
+r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,viewport-fit=cover"')
+r('<style>\n/* Couleurs','<style>\n'+faces+'/* Encoche et barre du bas de l’iPhone */\nbody{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}\n@media(max-width:767px){nav[aria-label=Onglets]{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}#root>div{padding-bottom:calc(4.6rem + env(safe-area-inset-bottom))!important}}\nbutton{-webkit-tap-highlight-color:transparent;touch-action:manipulation}\n/* Couleurs')
+s=re.sub(r'https://cdn[^"]*/([^/"]+\.js)',lambda m:'vendor/'+('tailwind.js' if m.group(1)=='index.global.js' else m.group(1)),s)
+r('</body>',"<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>\n</body>")
+assert 'https://' not in re.sub(r'http://www.w3.org\S*','',s),re.findall(r'https://\S{0,60}',s)
+(G/'index.html').write_text(s)
+(G/'manifest.webmanifest').write_text(json.dumps({"name":"Hanasō, japonais oral","short_name":"Hanasō","description":"Apprendre le japonais oral, avec une lecture facilitée.","lang":"fr","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#FAF8F5","theme_color":"#FAF8F5","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False,indent=2))
+(G/'.nojekyll').write_text('')
+files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest') and p.name!='sw.js')
+v=hashlib.sha256(b''.join((G/f).read_bytes() for f in files)).hexdigest()[:10]
+(G/'sw.js').write_text(f'''/* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
+   La version change à chaque mise à jour des fichiers. */
+const V = 'hanaso-{v}';
+const FILES = {json.dumps(['./']+files,indent=2)};
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {{ cache: 'reload' }})))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('hanaso-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {{
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(V).then(c => c.match(e.request.mode === 'navigate' ? './' : e.request, {{ ignoreSearch: true }})).then(r => r || fetch(e.request)));
+}});
+''')
+(G/'README.md').write_text('''# Hanasō 話そう
+
+Une application pour apprendre le **japonais oral**, en français, avec une lecture facilitée.
+
+## L'installer sur iPhone
+
+1. Ouvre l'adresse du site dans **Safari**.
+2. Touche **Partager**, puis **Sur l'écran d'accueil**.
+3. Touche **Ajouter**.
+
+Après la première ouverture, elle marche sans internet.
+
+## La mettre en ligne
+
+Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branche `main`, dossier `/ (root)`.
+
+## Bon à savoir
+
+- La progression reste sur l'appareil. Rien n'est envoyé.
+- Les voix sont celles du téléphone. La reconnaissance vocale, elle, peut passer par le service du navigateur.
+- Après un changement de fichier, change la version `V` en haut de `sw.js`.
+
+## Licences
+
+React, Lucide, Tailwind CSS et htm gardent leurs licences libres. Polices Lexend et M PLUS Rounded 1c : licence OFL, dans `fonts/`.
+''')

@@ -1,0 +1,9 @@
+// La progression survit-elle au rechargement ? mode "init" = ancien test qui écrit au chargement ; "propre" = aucune écriture par le test
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http');
+const map={'react.production':'react/umd/react.production.min.js','react-dom':'react-dom/umd/react-dom.production.min.js','lucide':'lucide-react/dist/umd/lucide-react.min.js','htm.umd':'htm/dist/htm.umd.js','@tailwindcss':'@tailwindcss/browser/dist/index.global.js'};
+(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync('index.html'))}).listen(0);const port=srv.address().port;const b=await chromium.launch();
+const one=async(url,init)=>{const c=await b.newContext();const p=await c.newPage();p.setDefaultTimeout(8000);await p.route(/cdnjs|jsdelivr/,r=>{const k=Object.keys(map).find(k=>r.request().url().includes(k));r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/'+map[k])})});await p.route(/googleapis|gstatic/,r=>r.abort());
+if(init)await p.addInitScript(()=>{if(!localStorage['hanaso-v1'])localStorage['hanaso-v1']='{"focus":false}'});
+await p.goto(url);await p.waitForSelector('main h1');await p.evaluate(()=>{set({streak:7,last:day()})});await p.reload();await p.waitForSelector('main h1');const ok=(await p.locator('header').first().innerText()).includes('7 jours');await c.close();return ok};
+for(const [n,u,i] of [['http propre',`http://localhost:${port}/`,0],['fichier propre','file://'+process.cwd()+'/index.html',0],['fichier + test','file://'+process.cwd()+'/index.html',1]]){let k=0;for(let j=0;j<4;j++)k+=(await Promise.all([one(u,i),one(u,i),one(u,i)])).filter(Boolean).length;console.log(n,k+'/12')}
+await b.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

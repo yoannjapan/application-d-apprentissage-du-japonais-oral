@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hanasō japonais oral</title>
+<meta name="claude:search" content="Hanasō est un professeur de japonais oral pour francophones, pensé pour la dyslexie. On y suit des leçons courtes, on joue des dialogues, on révise des cartes à l'écoute et on décode kana et kanji. Chaque mot s'écoute à vitesse normale ou lente, avec un code couleur grammatical, dans un décor d’estampe japonaise pop : vagues, mont Fuji, lanternes, carpe koï et torii. Textes sur fond crème ou sombre doux. Application de langue, flashcards, tableau hiragana et katakana.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>
+/* Couleurs : clair (crème) et sombre doux. Jamais de blanc ni de noir purs. */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAF8F5,#211F26);--card:light-dark(#FFFDF9,#2B2932);--soft:light-dark(#F0EBE2,#37343F);
+--line:light-dark(#DDD5C8,#4A4653);--ink:light-dark(#2B2730,#EFEAE2);--mute:light-dark(#5D5763,#C0B8C6);
+--sun:#FFD11A;--red:#E0123C;--sea:light-dark(#00A9BD,#087C93);--deep:light-dark(#2430A0,#1B2272);--foam:light-dark(#FFFDF9,#EFEAE2);--sunink:#2B2730;
+--s:light-dark(#1A5A9E,#9CCAF8);--sb:light-dark(#E1EDF9,#263A50);
+--o:light-dark(#1C6A34,#97DBA7);--ob:light-dark(#E0F1E2,#23402C);
+--v:light-dark(#A83A08,#FFB48A);--vb:light-dark(#FCE6D8,#4D2F20);
+--p:light-dark(#673A9C,#D2B8F8);--pb:light-dark(#EDE4F8,#3D3053);
+--x:light-dark(#4A444F,#DDD6CC);--xb:light-dark(#EFEAE1,#3B3843)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=clair]{color-scheme:light}:root[data-mode=sombre]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;font-family:Lexend,Verdana,"Trebuchet MS",sans-serif;font-size:1.0625rem;line-height:1.75;letter-spacing:.01em;word-spacing:.1em}
+.wide body{letter-spacing:.05em;word-spacing:.24em;line-height:2}
+.jp{font-family:"M PLUS Rounded 1c","Noto Sans JP","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;letter-spacing:.03em;word-spacing:0;line-height:1.35}
+ruby{ruby-align:center}rt{font-size:.46em;font-weight:500;letter-spacing:0;line-height:1.3}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.boot{padding:20vh 20px;text-align:center;font-size:1.5rem}
+@keyframes pulse2{50%{transform:scale(1.12)}}.on svg{animation:pulse2 .8s infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style type="text/tailwindcss">
+@theme{--color-bg:var(--bg);--color-card:var(--card);--color-soft:var(--soft);--color-line:var(--line);--color-ink:var(--ink);--color-mute:var(--mute);--color-sun:var(--sun);--color-red:var(--red);--color-sea:var(--sea);--color-sunink:var(--sunink);--color-good:var(--o);--color-goodbg:var(--ob);--color-warn:var(--v);--color-warnbg:var(--vb)}
+@layer base{button{cursor:pointer}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js"></script>
+</head>
+<body>
+<div id="root"><p class="boot">Hanasō se prépare…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>window.react = window.React;/* nom attendu par lucide-react */</script>
+<script src="https://cdn.jsdelivr.net/npm/lucide-react@0.460.0/dist/umd/lucide-react.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+
+<script>
+/* ============================ CONTENU ============================
+   Écriture d'une phrase : « rôle:japonais/romaji/sens | … »
+   Rôles : s = thème ou sujet, o = objet, v = verbe, p = particule, x = autre
+   Furigana entre crochets, juste après le kanji : 飲[の]みます            */
+const parse = d => d.split('|').map(t => { t = t.trim(); const [j, ro = '', g = ''] = t.slice(2).split('/'); return { c: t[0], j, ro, g }; });
+const L = (d, fr) => ({ t: parse(d), fr });
+
+const LESSONS = [
+{ id:'l1', name:'Se présenter', sign:'はじめまして', ro:'hajimemashite', sub:'Dire qui on est',
+  pattern:'s:Thème | p:は/wa | x:Info | v:です/desu',
+  why:['は se prononce « wa ». Il annonce : « je parle de ça ».','です veut dire « c’est » ou « je suis ». On entend « dèss ».'],
+  oral:'À l’oral, on enlève souvent 私は. Dire juste « フランス人です » est plus naturel.',
+  casual:L('x:フランス人[じん]/furansu-jin/Français | v:だよ/da yo/être','Entre amis : je suis français(e).'),
+  ex:[L('s:私[わたし]/watashi/moi | p:は/wa/thème | x:フランス人[じん]/furansu-jin/Français | v:です/desu/être','Je suis français(e).'),
+      L('s:私[わたし]/watashi/moi | p:は/wa/thème | x:会社員[かいしゃいん]/kaishain/employé | v:です/desu/être','Je travaille en entreprise.'),
+      L('s:趣味[しゅみ]/shumi/loisir | p:は/wa/thème | x:料理[りょうり]/ryōri/cuisine | v:です/desu/être','Mon loisir, c’est la cuisine.')],
+  words:[['はじめまして','hajimemashite','Enchanté(e)','La toute première fois qu’on se rencontre.'],
+         ['お名前[なまえ]は？','o-namae wa?','Votre nom ?','Le お du début rend la question polie.'],
+         ['趣味[しゅみ]','shumi','Un loisir, un hobby','Très utile pour lancer la discussion.'],
+         ['そうなんですか','sō nan desu ka','Ah bon ?','Montre que tu écoutes et que ça t’intéresse.']],
+  dia:[['Yumi',L('x:はじめまして。/hajimemashite | s:ユミ/Yumi | v:です。/desu','Enchantée. Je suis Yumi.')],
+       ['Léo',L('x:はじめまして。/hajimemashite | s:レオ/Reo | v:です。/desu','Enchanté. Je suis Léo.')],
+       ['Yumi',L('s:お国[くに]/o-kuni | p:は/wa | x:どちら/dochira | v:ですか。/desu ka','Vous venez de quel pays ?')],
+       ['Léo',L('x:フランス/Furansu | v:です。/desu | x:よろしく/yoroshiku | v:お願[ねが]いします。/onegai shimasu','De France. Ravi de vous connaître.')]] },
+{ id:'l2', name:'Raconter sa journée', sign:'まいにち', ro:'mainichi', sub:'Dire ce qu’on fait',
+  pattern:'o:Objet | p:を/o | v:Verbe + ます/masu',
+  why:['を se prononce « o ». Il montre ce que l’action touche.','Le verbe arrive toujours à la fin. Écoute la fin de la phrase !'],
+  oral:'Entre amis, を disparaît souvent : « コーヒー、飲む？ »',
+  casual:L('o:コーヒー、/kōhī/café | v:飲[の]む？/nomu/boire','Entre amis : tu bois un café ?'),
+  ex:[L('o:コーヒー/kōhī/café | p:を/o/objet | v:飲[の]みます/nomimasu/boire','Je bois du café.'),
+      L('o:音楽[おんがく]/ongaku/musique | p:を/o/objet | v:聞[き]きます/kikimasu/écouter','J’écoute de la musique.'),
+      L('o:日本語[にほんご]/nihongo/japonais | p:を/o/objet | v:勉強[べんきょう]します/benkyō shimasu/étudier','J’étudie le japonais.')],
+  words:[['毎日[まいにち]','mainichi','Tous les jours','毎 = chaque, 日 = jour.'],
+         ['朝[あさ]ごはん','asa-gohan','Le petit-déjeuner','朝 = matin, ごはん = repas.'],
+         ['よく','yoku','Souvent','Se place avant le verbe.'],
+         ['一緒[いっしょ]に','issho ni','Ensemble','Parfait pour inviter quelqu’un.']],
+  dia:[['Yumi',L('x:朝[あさ]ごはん、/asa-gohan | o:何[なに]/nani | p:を/o | v:食[た]べますか。/tabemasu ka','Vous mangez quoi au petit-déjeuner ?')],
+       ['Léo',L('o:パン/pan | p:を/o | v:食[た]べます。/tabemasu','Je mange du pain.')],
+       ['Yumi',L('o:コーヒー/kōhī | p:も/mo | v:飲[の]みますか。/nomimasu ka','Vous buvez aussi du café ?')],
+       ['Léo',L('x:はい、/hai | x:毎日[まいにち]/mainichi | v:飲[の]みます。/nomimasu','Oui, j’en bois tous les jours.')]] },
+{ id:'l3', name:'Dire ce qu’on aime', sign:'だいすき', ro:'daisuki', sub:'Partager ses goûts',
+  pattern:'s:Chose aimée | p:が/ga | v:好[す]きです/suki desu',
+  why:['が pointe la chose aimée.','En japonais, on dit : « la chose est aimée ». La chose est donc le sujet, en bleu.'],
+  oral:'好き ressemble à « ski » : le « u » est presque muet.',
+  casual:L('s:猫[ねこ]、/neko/chat | v:好[す]き！/suki/aimer','Entre amis : j’aime les chats !'),
+  ex:[L('s:映画[えいが]/eiga/cinéma | p:が/ga/sujet | v:好[す]きです/suki desu/aimer','J’aime le cinéma.'),
+      L('s:猫[ねこ]/neko/chat | p:が/ga/sujet | v:好[す]きです/suki desu/aimer','J’aime les chats.'),
+      L('s:夏[なつ]/natsu/été | p:が/ga/sujet | v:好[す]きです/suki desu/aimer','J’aime l’été.')],
+  words:[['大好[だいす]き','daisuki','J’adore','大 = grand. « Grand aimer » = adorer.'],
+         ['どんな','donna','Quel genre de…','Se place avant un nom : どんな音楽.'],
+         ['一番[いちばん]','ichiban','Le plus, numéro un','一番好き = ce que je préfère.'],
+         ['うれしい','ureshii','Content(e)','Pour réagir à une bonne nouvelle.']],
+  dia:[['Yumi',L('x:どんな/donna | s:音楽[おんがく]/ongaku | p:が/ga | v:好[す]きですか。/suki desu ka','Vous aimez quel genre de musique ?')],
+       ['Léo',L('s:ロック/rokku | p:が/ga | v:好[す]きです。/suki desu','J’aime le rock.')],
+       ['Yumi',L('x:いいですね！/ii desu ne | s:私[わたし]/watashi | p:も/mo | v:大好[だいす]きです。/daisuki desu','Super ! Moi aussi, j’adore.')],
+       ['Léo',L('x:本当[ほんとう]ですか？/hontō desu ka | x:うれしいです。/ureshii desu','C’est vrai ? Ça me fait plaisir.')]] },
+{ id:'l4', name:'Dire ses envies', sign:'いきたい', ro:'ikitai', sub:'Proposer une sortie',
+  pattern:'x:Lieu | p:に/ni | v:Verbe + たいです/tai desu',
+  why:['たい veut dire « avoir envie de ».','On enlève ます et on ajoute たい : 行きます → 行きたい.'],
+  oral:'たい parle de TES envies. Pour inviter, dis plutôt : « 行きませんか » (on y va ?).',
+  casual:L('x:海[うみ]、/umi/mer | v:行[い]きたい！/ikitai/envie d’aller','Entre amis : j’ai envie d’aller à la mer !'),
+  ex:[L('x:日本[にほん]/Nihon/Japon | p:に/ni/vers | v:行[い]きたいです/ikitai desu/envie d’aller','J’ai envie d’aller au Japon.'),
+      L('o:ラーメン/rāmen/ramen | p:を/o/objet | v:食[た]べたいです/tabetai desu/envie de manger','J’ai envie de manger des ramen.'),
+      L('x:友達[ともだち]/tomodachi/ami | p:と/to/avec | v:話[はな]したいです/hanashitai desu/envie de parler','J’ai envie de parler avec un ami.')],
+  words:[['週末[しゅうまつ]','shūmatsu','Le week-end','週 = semaine, 末 = fin.'],
+         ['今度[こんど]','kondo','La prochaine fois','Aussi : « un de ces jours ».'],
+         ['行[い]きましょう','ikimashō','Allons-y !','La fin ましょう = « faisons ensemble ».'],
+         ['楽[たの]しみです','tanoshimi desu','J’ai hâte !','À dire après avoir fixé un rendez-vous.']],
+  dia:[['Yumi',L('x:週末[しゅうまつ]、/shūmatsu | o:何[なに]/nani | p:が/ga | v:したいですか。/shitai desu ka','Vous avez envie de faire quoi ce week-end ?')],
+       ['Léo',L('x:海[うみ]/umi | p:に/ni | v:行[い]きたいです。/ikitai desu','J’ai envie d’aller à la mer.')],
+       ['Yumi',L('x:いいですね。/ii desu ne | x:一緒[いっしょ]に/issho ni | v:行[い]きましょう！/ikimashō','Bonne idée. Allons-y ensemble !')],
+       ['Léo',L('x:はい！/hai | v:楽[たの]しみです。/tanoshimi desu','Oui ! J’ai hâte.')]] }
+];
+
+/* 15 expressions : japonais, romaji, sens, quand l'utiliser, version familière */
+const EXPR = [
+['すみません','sumimasen','Pardon / Excusez-moi','Pour s’excuser, appeler un serveur, ou remercier pour un petit service.','ごめん (gomen), seulement pour s’excuser'],
+['ありがとうございます','arigatō gozaimasu','Merci beaucoup','Avec tout le monde.','ありがとう (arigatō)'],
+['大丈夫[だいじょうぶ]です','daijōbu desu','Ça va / Pas de souci','Attention : devant une offre, cela veut dire « non merci ».','大丈夫 (daijōbu)'],
+['そうですね','sō desu ne','C’est vrai / Voyons…','Pour être d’accord, ou pour gagner du temps.','そうだね (sō da ne)'],
+['なるほど','naruhodo','Ah, je comprends !','Quand une explication devient claire. Évite-le avec ton chef.','Se dit aussi tel quel entre amis'],
+['本当[ほんとう]ですか？','hontō desu ka?','C’est vrai ?','Pour montrer sa surprise.','本当？ (hontō?) ou マジで？ (maji de?)'],
+['もう一度[いちど]お願[ねが]いします','mō ichido onegai shimasu','Encore une fois, s’il vous plaît','Ta phrase de secours quand tu n’as pas compris.','もう一回言って (mō ikkai itte)'],
+['ゆっくり話[はな]してください','yukkuri hanashite kudasai','Parlez lentement, s’il vous plaît','N’hésite jamais à la dire.','ゆっくり話して (yukkuri hanashite)'],
+['これは何[なん]ですか？','kore wa nan desu ka?','Qu’est-ce que c’est ?','Montre l’objet du doigt et pose la question.','これ、何？ (kore, nani?)'],
+['わかりません','wakarimasen','Je ne comprends pas','Aussi : « je ne sais pas ».','わからない (wakaranai)'],
+['いいですね','ii desu ne','Super / Bonne idée','Pour réagir ou accepter une proposition.','いいね (ii ne)'],
+['ちょっと…','chotto…','Euh, c’est un peu…','Pour refuser en douceur, sans dire non. Laisse traîner la fin.','Se dit aussi tel quel entre amis'],
+['お疲[つか]れさまです','otsukaresama desu','Merci pour ton travail','Entre collègues, pour se saluer ou se quitter.','お疲れ (otsukare)'],
+['よろしくお願[ねが]いします','yoroshiku onegai shimasu','Ravi(e) / Je compte sur vous','Après s’être présenté, ou après avoir demandé un service.','よろしくね (yoroshiku ne)'],
+['えっと…','etto…','Euh…','Pour réfléchir à voix haute. Bien plus naturel qu’un silence !','えーと (ēto)']
+];
+
+/* Conversations. mode choix : opts [japonais, romaji, sens, juste ?, explication]
+   mode assembler : build = phrase, extra = tuile piège. alt = la même idée dans l'autre registre */
+const SCENES = [
+{ id:'c1', name:'Une rencontre au café', who:'Yumi', reg:'Poli', sub:'Une inconnue s’assoit près de toi. On reste poli : です et ます.',
+ turns:[
+ { q:L('x:すみません。/sumimasen | s:ここ、/koko | v:いいですか。/ii desu ka','Excusez-moi. Je peux m’asseoir ici ?'),
+   opts:[['どうぞ','dōzo','Je vous en prie',1,'Un seul mot, simple et parfait.'],['ごちそうさまでした','gochisōsama deshita','Merci pour le repas',0,'Cela se dit à la fin d’un repas.'],['いってきます','ittekimasu','J’y vais, à plus tard',0,'Cela se dit en quittant sa maison.']],
+   alt:['いいよ','ii yo','OK, vas-y'] },
+ { q:L('x:ありがとうございます。/arigatō gozaimasu | x:よく/yoku | x:ここ/koko | p:に/ni | v:来[き]ますか。/kimasu ka','Merci. Vous venez souvent ici ?'),
+   build:L('x:はい、/hai | x:よく/yoku | v:来[き]ます/kimasu','Oui, je viens souvent.'), extra:'p:を/o',
+   note:'よく vient avant le verbe. Le verbe finit la phrase.', alt:['うん、よく来[く]るよ','un, yoku kuru yo','Ouais, je viens souvent'] },
+ { q:L('s:私[わたし]/watashi | p:は/wa | x:ユミ/Yumi | v:です。/desu | s:お名前[なまえ]/o-namae | p:は？/wa','Je suis Yumi. Et vous ?'),
+   opts:[['レオさんです','Reo-san desu','Je suis monsieur Léo',0,'On ne met jamais さん après son propre nom.'],['レオです。よろしくお願[ねが]いします','Reo desu. Yoroshiku onegai shimasu','Je suis Léo. Ravi de vous connaître',1,'Le duo parfait : ton nom, puis よろしく.'],['俺[おれ]、レオ','ore, Reo','Moi, c’est Léo',0,'俺 est très familier et masculin. Trop direct ici.']],
+   alt:['レオだよ。よろしくね','Reo da yo. Yoroshiku ne','Moi c’est Léo. Enchanté !'] },
+ { q:L('s:日本語[にほんご]、/nihongo | v:上手[じょうず]ですね！/jōzu desu ne','Vous parlez bien japonais !'),
+   opts:[['はい、上手[じょうず]です','hai, jōzu desu','Oui, je suis doué',0,'Au Japon, cela sonne vantard.'],['いただきます','itadakimasu','Bon appétit (pour soi)',0,'Cela se dit juste avant de manger.'],['いえいえ、まだまだです','ie ie, mada mada desu','Non non, j’ai encore à apprendre',1,'La réponse modeste. C’est le réflexe attendu.']],
+   alt:['いやいや、まだまだだよ','iya iya, mada mada da yo','Mais non, loin de là'] },
+ { q:L('s:コーヒー/kōhī | p:が/ga | v:好[す]きですか。/suki desu ka','Vous aimez le café ?'),
+   build:L('x:はい、/hai | s:コーヒー/kōhī | p:が/ga | v:大好[だいす]きです/daisuki desu','Oui, j’adore le café.'), extra:'p:を/o',
+   note:'Avec 好き, on utilise が. Pas を.', alt:['うん、大好[だいす]き！','un, daisuki!','Ouais, j’adore !'] },
+ { q:L('x:今度[こんど]、/kondo | x:一緒[いっしょ]に/issho ni | o:コーヒー/kōhī | p:を/o | v:飲[の]みませんか。/nomimasen ka','Un de ces jours, on boit un café ensemble ?'),
+   opts:[['いいですね。ぜひ！','ii desu ne. zehi!','Bonne idée. Avec plaisir !',1,'ぜひ montre une vraie envie.'],['飲[の]みません','nomimasen','Je ne bois pas',0,'Très sec. ～ませんか était une invitation, pas une vraie question négative.'],['ちょっと…','chotto…','Euh, c’est un peu…',0,'C’est un refus poli. Ici, on veut dire oui !']],
+   alt:['いいね。行[い]こう！','ii ne. ikō!','Cool. On y va !'] }]},
+{ id:'c2', name:'Un film entre amis', who:'Ken', reg:'Familier', sub:'Ken est ton ami. On oublie です et ます : les phrases raccourcissent.',
+ turns:[
+ { q:L('x:ねえ、/nē | x:週末[しゅうまつ]、/shūmatsu | v:ひま？/hima','Dis, tu es libre ce week-end ?'),
+   opts:[['はい、ひまでございます','hai, hima de gozaimasu','Oui, je suis à votre disposition',0,'Bien trop formel. Ken va rire !'],['うん、ひまだよ','un, hima da yo','Ouais, je suis libre',1,'うん = はい entre amis. だよ = です entre amis.'],['ただいま','tadaima','Je suis rentré',0,'Cela se dit en rentrant à la maison.']],
+   alt:['はい、ひまです','hai, hima desu','Oui, je suis libre'] },
+ { q:L('o:映画[えいが]、/eiga | v:見[み]に行[い]かない？/mi ni ikanai','On va voir un film ?'),
+   build:L('x:いいね！/ii ne | o:映画[えいが]、/eiga | v:見[み]たい/mitai','Cool ! J’ai envie de voir un film.'), extra:'v:見[み]ます/mimasu',
+   note:'たい = avoir envie. を disparaît entre amis.', alt:['いいですね。映画[えいが]を見[み]たいです','ii desu ne. eiga o mitai desu','Bonne idée. J’ai envie de voir un film'] },
+ { q:L('x:アニメ/anime | p:と/to | x:ホラー、/horā | s:どっち/dotchi | p:が/ga | v:いい？/ii','Animé ou horreur, tu préfères quoi ?'),
+   opts:[['アニメのほうがいいな','anime no hō ga ii na','Je préfère un animé',1,'のほうがいい = « je préfère ». な adoucit ton avis.'],['お疲[つか]れさま','otsukaresama','Bon travail',0,'Cela se dit après le travail.'],['ホラーはちょっと…','horā wa chotto…','L’horreur, bof…',1,'Très naturel ! Tu dis non sans dire non.']],
+   alt:['アニメのほうがいいです','anime no hō ga ii desu','Je préfère un animé'] },
+ { q:L('x:新[あたら]しい/atarashii | s:アニメ、/anime | v:やばいよ！/yabai yo','Le nouvel animé est dingue !'),
+   opts:[['かしこまりました','kashikomarimashita','Bien, monsieur',0,'C’est le langage d’un serveur avec un client.'],['危[あぶ]ないですね','abunai desu ne','C’est dangereux, n’est-ce pas',0,'やばい peut vouloir dire « dangereux ». Mais ici : « génial » !'],['マジで？見[み]たい！','maji de? mitai!','Sérieux ? Je veux le voir !',1,'マジで est très courant, mais réservé aux amis.']],
+   alt:['本当[ほんとう]ですか？見[み]たいです','hontō desu ka? mitai desu','C’est vrai ? J’ai envie de le voir'] },
+ { q:L('x:じゃあ、/jā | s:土曜日[どようび]の三時[さんじ]/doyōbi no sanji | p:は？/wa','Alors, samedi à trois heures ?'),
+   build:L('x:うん、/un | x:三時[さんじ]/sanji | p:で/de | v:大丈夫[だいじょうぶ]/daijōbu','Oui, trois heures, ça me va.'), extra:'p:を/o',
+   note:'で fixe le choix : « avec trois heures, ça va ».', alt:['はい、三時[さんじ]で大丈夫[だいじょうぶ]です','hai, sanji de daijōbu desu','Oui, trois heures, cela me convient'] },
+ { q:L('x:オッケー！/okkē | x:じゃ、/ja | x:またね！/mata ne','OK ! Allez, à plus !'),
+   opts:[['さようなら','sayōnara','Au revoir',0,'Entre amis, cela sonne comme un adieu.'],['うん、またね！','un, mata ne!','Ouais, à plus !',1,'また = « encore ». On se reverra !'],['失礼[しつれい]いたします','shitsurei itashimasu','Je prends congé',0,'Réservé au travail, très formel.']],
+   alt:['はい、また今度[こんど]','hai, mata kondo','Oui, à la prochaine'] }]}
+];
+const REG = [ /* poli, romaji, familier, romaji, sens, astuce */
+['食[た]べます','tabemasu','食[た]べる','taberu','Je mange','La fin ます disparaît.'],
+['行[い]きますか？','ikimasu ka?','行[い]く？','iku?','Tu y vas ?','Plus de か : la voix monte.'],
+['好[す]きです','suki desu','好[す]きだよ','suki da yo','J’aime','です devient だよ.'],
+['わかりません','wakarimasen','わからない','wakaranai','Je ne sais pas','ません devient ない.'],
+['行[い]きましょう','ikimashō','行[い]こう','ikō','Allons-y','ましょう devient un « ō » long.'],
+['はい','hai','うん','un','Oui','Un petit « oun », bouche fermée.']];
+
+/* Kana : un tableau par rangée, avec l'astuce visuelle */
+const HIRA = [
+['あ/a/Un poisson pris dans un filet : « Aaah ! » Le crochet du haut est une croix.','い/i/Deux traits debout, comme deux « i » côte à côte.','う/u/Une oreille, avec un petit trait dessus : « Où ? J’écoute. »','え/e/Un coureur penché en avant : « Eh, attends ! »','お/o/Comme あ, avec une goutte d’eau en haut à droite : « Oh, de l’eau ! »'],
+['か/ka/Un karatéka lève la jambe. Le petit trait à droite, c’est l’éclat du coup.','き/ki/Une clé (« key » en anglais) avec ses deux dents en haut.','く/ku/Le bec ouvert d’un coucou : « coucou ! »','け/ke/Un tonneau vu de côté, bien plein : « Quelle cave ! »','こ/ko/Deux petites carpes koï qui nagent l’une sous l’autre.'],
+['さ/sa/Comme き, mais avec une seule barre. Une SAcoche, c’est plus simple qu’une clé.','し/shi/Un hameçon de pêche. « Chi… chut, le poisson arrive. »','す/su/Une balançoire avec une boucle : elle SUspend le nœud.','せ/se/Une bouche avec une dent qui parle : « C’est moi ! »','そ/so/Un zigzag, comme le fil d’une couturière qui coud un « so ».'],
+['た/ta/On lit presque « t » et « a » : une croix, puis un petit こ.','ち/chi/Comme un « 5 » au ventre rond. Il sourit : « Cheese ! »','つ/tsu/Une grande vague : TSUnami.','て/te/Une main tendue vers toi. て veut aussi dire « main » (手).','と/to/Un orteil (« toe » en anglais) avec une épine plantée.'],
+['な/na/Un nœud avec une boucle en bas : NAtte bien nouée.','に/ni/Une aiguille et du fil, prêts pour un NId.','ぬ/nu/Des NOUilles : la boucle à la fin est le bout qui s’enroule.','ね/ne/Un chat (NEko) avec la queue enroulée en bas à droite.','の/no/Le panneau « interdit », sans son cercle : NO !'],
+['は/ha/Une barre seule en haut, et une boucle en bas. « Ha ! une seule. »','ひ/hi/Un large sourire : « Hi hi hi ! »','ふ/fu/Le mont FUji avec des nuages autour.','へ/he/Une petite colline. On monte, on descend : « Hé hop ! »','ほ/ho/Comme は, mais avec deux barres : « Ho ho ! deux fois. »'],
+['ま/ma/Deux barres et une boucle : le mât d’une MArionnette.','み/mi/Le chiffre 21, très stylé. MI-temps à 21 points.','む/mu/Une vache qui fait « Meuh », avec sa corne à droite.','め/me/Un œil. め veut dire « œil » (目). Aucune boucle à la fin.','も/mo/Un hameçon し avec deux vers : il en faut plus, « more » !'],
+['や/ya/Une tête de YAck avec ses cornes.',null,'ゆ/yu/Un poisson YUnique qui fait une boucle.',null,'よ/yo/Un YO-yo pendu à un doigt.'],
+['ら/ra/Un RAt assis, avec une oreille au-dessus de la tête.','り/ri/Deux roseaux au bord de la RIvière. Le droit est plus long.','る/ru/Une ROUte qui tourne et finit par un rond-point.','れ/re/Le pied file vers l’extérieur, à droite : il REpart.','ろ/ro/Comme る sans rond-point : la ROute reste ouverte.'],
+['わ/wa/Un gros ventre rond : « WAouh ! » Rien ne sort en bas.',null,null,null,'を/o/Il se prononce « o ». On l’écrit seulement comme particule d’objet.'],
+['ん/n/Un « n » écrit à la main, tout simplement.',null,null,null,null]];
+const KATA = [
+['ア/a/Une hAche avec son manche courbé.','イ/i/Un chevalet de peintre, vu de profil : Image.','ウ/u/Un toit avec une cheminée, et un côté qui descend : « Où est la maison ? »','エ/e/Une poutre d’acier, ou un Escabeau de profil.','オ/o/Un chanteur d’Opéra, les bras ouverts.'],
+['カ/ka/Le même que か, sans le petit trait.','キ/ki/Le même que き, sans le bas : juste la clé.','ク/ku/Un long chapeau de CUisinier penché.','ケ/ke/Un K qui a basculé. On voit encore sa barre.','コ/ko/Deux COins : une boîte ouverte à gauche.'],
+['サ/sa/Une SAlade avec deux fourchettes plantées.','シ/shi/Un visage couché. Les petits traits s’alignent à gauche.','ス/su/Un cintre pour SUspendre ta veste.','セ/se/Le même que せ, avec un trait en moins.','ソ/so/Une seule aiguille pour coudre. Le grand trait tombe du haut.'],
+['タ/ta/Un ク avec un trait dedans : une TArtine beurrée.','チ/chi/Une pom-pom girl, les bras levés : « CHeerleader ».','ツ/tsu/Les gouttes d’un TSUnami tombent du haut.','テ/te/Un poteau TÉléphonique avec ses fils.','ト/to/Un TOtem avec une seule branche.'],
+['ナ/na/Un couteau (NAïfu en japonais).','ニ/ni/Deux traits. Et « ni » veut dire « deux » en japonais !','ヌ/nu/Un ス barré : des NOUilles et une baguette.','ネ/ne/Un ange, NÉ avec des ailes.','ノ/no/Un seul trait penché, comme un NOn de la tête.'],
+['ハ/ha/Un chapeau pointu ouvert : « HA ! »','ヒ/hi/Une personne assise qui rit : « HI hi ! »','フ/fu/Un drapeau qui flotte : « FOU… » fait le vent.','ヘ/he/La même colline que へ.','ホ/ho/Une croix qui brille : « HO, saint ! »'],
+['マ/ma/Une tête penchée : « MAman ? »','ミ/mi/Trois traits : MI est la troisième note de la gamme.','ム/mu/Un MUscle : le bras plié d’un costaud.','メ/me/Une croix : « MErci de ne pas passer ».','モ/mo/Le même que も, avec un bas moins courbé.'],
+['ヤ/ya/Le YAck や, avec une corne en moins.',null,'ユ/yu/Un sous-marin (U-boot) avec sa base plate.',null,'ヨ/yo/Un E à l’envers : « YO, je suis retourné ! »'],
+['ラ/ra/Un RAmasseur de balles avec sa casquette.','リ/ri/Presque pareil que り.','ル/ru/Deux racines, et l’une remonte : ROUte qui se sépare.','レ/re/Un seul trait qui remonte : un RÉ-bond.','ロ/ro/Un carré : la bouche d’un RObot.'],
+['ワ/wa/Un verre à vin : « WAouh, à la tienne ! »',null,null,null,'ヲ/o/Il se prononce « o ». Il est très rare.'],
+['ン/n/Un petit trait à gauche, puis le grand trait remonte.',null,null,null,null]];
+const toKata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
+const VOICED = ['が/ga ぎ/gi ぐ/gu げ/ge ご/go','ざ/za じ/ji ず/zu ぜ/ze ぞ/zo','だ/da ぢ/ji づ/zu で/de ど/do','ば/ba び/bi ぶ/bu べ/be ぼ/bo','ぱ/pa ぴ/pi ぷ/pu ぺ/pe ぽ/po'];
+const YOON = ['きゃ/kya きゅ/kyu きょ/kyo','しゃ/sha しゅ/shu しょ/sho','ちゃ/cha ちゅ/chu ちょ/cho','にゃ/nya にゅ/nyu にょ/nyo','ひゃ/hya ひゅ/hyu ひょ/hyo','みゃ/mya みゅ/myu みょ/myo','りゃ/rya りゅ/ryu りょ/ryo','ぎゃ/gya ぎゅ/gyu ぎょ/gyo','じゃ/ja じゅ/ju じょ/jo','びゃ/bya びゅ/byu びょ/byo','ぴゃ/pya ぴゅ/pyu ぴょ/pyo'];
+
+/* Kana qui se ressemblent. m : anneau [x, y, rayon] en % ou bord d'alignement 'left' / 'top' */
+const PAIRS = [
+{ h:0, tip:'Regarde où les petits traits s’alignent.', k:[['シ','shi','left','Alignés à gauche. Le grand trait monte.'],['ツ','tsu','top','Alignés en haut. Le grand trait tombe.']] },
+{ h:0, tip:'La même règle, avec un seul petit trait.', k:[['ン','n','left','Petit trait couché. Le grand trait monte.'],['ソ','so','top','Petit trait debout. Le grand trait tombe.']] },
+{ h:1, tip:'Regarde la fin, en bas à droite.', k:[['ぬ','nu',[76,74,17],'Une boucle : le bout de la NOUille.'],['め','me',[76,70,17],'Pas de boucle : un œil (me) tout simple.']] },
+{ h:1, tip:'Regarde le bas, à droite.', k:[['ね','ne',[77,74,16],'Une boucle : la queue du chat (NEko).'],['れ','re',[84,76,15],'Le pied part dehors : il REpart.'],['わ','wa',[78,62,17],'Un ventre rond, rien ne dépasse : WAouh.']] },
+{ h:1, tip:'Compte les barres en haut à droite.', k:[['は','ha',[64,32,20],'Une barre : « ha ».'],['ほ','ho',[64,28,20],'Deux barres : « ho ho ».']] },
+{ h:1, tip:'Regarde de quel côté est le ventre.', k:[['さ','sa',[40,72,20],'Le ventre s’ouvre à droite.'],['ち','chi',[60,64,22],'Le ventre est à droite, comme un 5.']] },
+{ h:1, tip:'Compte les barres du haut.', k:[['き','ki',[50,33,22],'Deux barres : les dents de la clé.'],['さ','sa',[50,33,22],'Une seule barre : la SAcoche.']] },
+{ h:1, tip:'Regarde la fin du trait.', k:[['る','ru',[48,76,17],'Un rond-point au bout de la ROUte.'],['ろ','ro',[42,82,17],'Pas de boucle : route ouverte.']] },
+{ h:1, tip:'Cherche la goutte d’eau.', k:[['あ','a',[50,28,20],'Pas de goutte. La croix est au centre.'],['お','o',[80,30,15],'Une goutte en haut à droite : « Oh ! »']] },
+{ h:0, tip:'Regarde le haut du toit.', k:[['ウ','u',[50,17,14],'Une cheminée sur le toit.'],['ワ','wa',[50,20,14],'Pas de cheminée : le verre est ouvert.'],['フ','fu',[20,40,16],'Pas de mur à gauche : un drapeau.']] },
+{ h:0, tip:'Regarde la barre du bas.', k:[['コ','ko',[82,76,15],'La barre s’arrête au coin.'],['ユ','yu',[84,76,15],'La barre dépasse : la base du sous-marin.']] },
+{ h:0, tip:'Regarde le trait du haut.', k:[['チ','chi',[50,24,18],'Penché, et le grand trait le touche.'],['テ','te',[50,22,18],'Bien droit, et séparé du reste.']] }];
+
+const KANJI = [
+['休','se reposer',[['人','personne'],['木','arbre']],'Une personne s’appuie contre un arbre. Elle se repose.','休[やす]み','yasumi','Un congé, une pause'],
+['明','clair',[['日','soleil'],['月','lune']],'Le soleil et la lune brillent ensemble. Tout est clair.','明[あか]るい','akarui','Lumineux, joyeux'],
+['森','forêt',[['木','arbre'],['木','arbre'],['木','arbre']],'Un arbre, encore un, encore un : c’est une forêt.','森[もり]','mori','La forêt'],
+['好','aimer',[['女','femme'],['子','enfant']],'Une mère et son enfant : c’est l’amour.','好[す]き','suki','Aimer'],
+['男','homme',[['田','rizière'],['力','force']],'La force qui travaille dans la rizière.','男[おとこ]の人[ひと]','otoko no hito','Un homme'],
+['聞','écouter',[['門','portail'],['耳','oreille']],'Une oreille collée au portail. Elle écoute.','聞[き]く','kiku','Écouter, demander'],
+['間','intervalle',[['門','portail'],['日','soleil']],'Le soleil passe entre les deux portes.','時間[じかん]','jikan','Le temps, la durée'],
+['話','parler',[['言','parole'],['舌','langue']],'Des paroles qui sortent de la langue.','話[はな]す','hanasu','Parler'],
+['語','langue parlée',[['言','parole'],['五','cinq'],['口','bouche']],'Les paroles de cinq bouches : une langue commune.','日本語[にほんご]','nihongo','La langue japonaise'],
+['飲','boire',[['食','manger'],['欠','bouche ouverte']],'À table, une bouche grande ouverte : elle boit.','飲[の]む','nomu','Boire'],
+['安','paisible',[['宀','toit'],['女','femme']],'Une femme au calme sous un toit. Tout est paisible.','安[やす]い','yasui','Bon marché (le prix qui rassure)'],
+['時','heure',[['日','soleil'],['寺','temple']],'Le soleil et la cloche du temple donnent l’heure.','何時[なんじ]','nanji','Quelle heure ?']];
+</script>
+
+<script>
+/* ============================ OUTILS ============================ */
+const { useState, useEffect, useRef, useMemo } = React;
+const html = htm.bind(React.createElement);
+const Ic = ({ n, s = 22, ...r }) => { const C = LucideReact[n]; return C ? html`<${C} size=${s} strokeWidth=${2.2} aria-hidden="true" ...${r}/>` : null; };
+const plain = j => j.replace(/\[[^\]]*\]/g, '');
+const reading = j => j.replace(/[一-龯々]+\[([^\]]*)\]/g, '$1');
+const text = l => l.t.map(t => plain(t.j)).join('');
+const romaji = l => l.t.map(t => t.ro).filter(Boolean).join(' ');
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+const day = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+/* Petit magasin d'état partagé, sauvegardé dans localStorage */
+const KEY = 'hanaso-v1';
+const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, scenes:{}, ui:{} };
+let S; try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = { ...DEF }; }
+const subs = new Set();
+const set = p => { S = { ...S, ...(typeof p === 'function' ? p(S) : p) }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} subs.forEach(f => f()); };
+const useS = () => { const [, f] = useState(0); useEffect(() => { const g = () => f(n => n + 1); subs.add(g); return () => subs.delete(g); }, []); return S; };
+/* État d'écran gardé même si la page se recharge */
+const useUi = (k, init) => { const s = useS(); return [k in s.ui ? s.ui[k] : init, v => set(p => ({ ui: { ...p.ui, [k]: v } }))]; };
+const active = () => { const t = day(); if (S.last === t) return; const n = S.last === day(-1) ? S.streak + 1 : 1; set({ last: t, streak: n, best: Math.max(n, S.best) }); };
+const streakNow = s => s.last === day() || s.last === day(-1) ? s.streak : 0;
+const acquired = s => Object.values(s.cards).filter(c => c.ok).length;
+
+/* ---------- Audio : voix ja-JP du navigateur, voix de secours sinon ---------- */
+const synth = window.speechSynthesis;
+const A = { key:'', msg:'', voices:[], tts:null, seq:0, subs:new Set() };
+const aSet = p => { Object.assign(A, p); A.subs.forEach(f => f()); };
+const useA = () => { const [, f] = useState(0); useEffect(() => { const g = () => f(n => n + 1); A.subs.add(g); return () => A.subs.delete(g); }, []); return A; };
+const loadVoices = () => { try { aSet({ all: synth.getVoices().length, voices: synth.getVoices().filter(v => /^ja/i.test(v.lang)) }); } catch {} };
+if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
+try { window.claude?.use?.('tts').then(t => { if (t) aSet({ tts: t }); }).catch(() => {}); } catch {}
+const NOVOICE = 'Aucune voix japonaise n’a répondu. Ouvre l’aide « Confort » pour l’installer.';
+const stop = () => { A.seq++; try { synth?.cancel(); } catch {} try { A.tts?.stop(); } catch {} aSet({ key: '' }); };
+function speakOne(txt, rate, id) {
+  return new Promise(res => {
+    const backup = () => { if (id !== A.seq) return res(); if (!A.tts) { aSet({ msg: NOVOICE }); return res(); } A.tts.speak(txt, { language: 'ja', rate }).then(() => { aSet({ msg: '' }); res(); }, () => { if (id === A.seq) aSet({ msg: NOVOICE }); res(); }); };
+    if (!synth || (A.all && !A.voices.length && A.tts)) return backup();
+    const u = A.u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'ja-JP'; u.rate = rate;
+    const v = A.voices.find(v => v.voiceURI === S.voice) || A.voices.find(v => /google|natural|enhanced|premium/i.test(v.name)) || A.voices[0];
+    if (v) u.voice = v;
+    let started = false, over = false;
+    const end = () => { if (!over) { over = true; clearTimeout(w); res(); } };
+    const w = setTimeout(() => { if (!started && !over) { over = true; try { synth.cancel(); } catch {} backup(); } }, 3500);
+    u.onstart = () => { started = true; if (A.msg) aSet({ msg: '' }); };
+    u.onend = end;
+    u.onerror = e => { if (over) return; if (/cancel|interrupt/.test(e.error)) return end(); over = true; clearTimeout(w); backup(); };
+    synth.speak(u);
+  });
+}
+async function say(txt, rate = 1, key = txt + rate) {
+  stop(); const id = A.seq; aSet({ key });
+  for (const t of [].concat(txt)) { if (id !== A.seq) return; await speakOne(t, rate, id); }
+  if (id === A.seq) aSet({ key: '' });
+}
+const SAYP = { は:'わ', 'は？':'わ', を:'お', へ:'え' };
+const sayTok = t => say(t.c === 'p' && SAYP[t.j] || plain(t.j), .8);
+const sayKana = (k, r = 1) => say(toKata(k).replace('ヲ', 'オ'), r, k + r);
+
+/* ============================ BRIQUES ============================ */
+const BTN = 'min-h-12 px-5 py-2 rounded-2xl font-medium inline-flex items-center justify-center gap-2.5 text-left ';
+const MAIN = BTN + 'bg-sun text-sunink font-semibold border-2 border-sunink shadow-[3px_3px_0_var(--red)] active:translate-0.5 active:shadow-none hover:brightness-95 ';
+const SOFT = BTN + 'bg-soft text-ink hover:bg-line ';
+const CARD = 'bg-card border-2 border-line rounded-3xl p-5 sm:p-7 ';
+
+const J = ({ s, c = '' }) => { const { furi } = useS(); const out = [], re = /([一-龯々]+)\[([^\]]*)\]/g; let i = 0, m;
+  while (m = re.exec(s)) { out.push(s.slice(i, m.index), furi ? html`<ruby key=${m.index}>${m[1]}<rt>${m[2]}</rt></ruby>` : m[1]); i = re.lastIndex; }
+  out.push(s.slice(i)); return html`<span lang="ja" className=${'jp ' + c}>${out}</span>`; };
+const Ro = ({ children, c = '' }) => useS().ro ? html`<span lang="ja-Latn" className=${'block text-mute ' + c}>${children}</span>` : null;
+
+/* Les deux grands boutons d'écoute, partout les mêmes */
+const Listen = ({ t, kana, small }) => { const a = useA(); const base = kana ? toKata(kana) : [].concat(t).join('');
+  const go = r => { const k = base + r; if (a.key === k) return stop(); say(kana ? toKata(kana).replace('ヲ', 'オ') : t, r, k); };
+  const b = (r, icon, lab, cls) => html`<button type="button" onClick=${() => go(r)} aria-label=${'Écouter, vitesse ' + (r === 1 ? 'normale' : 'lente')} className=${(small ? 'min-h-12 px-3.5 ' : 'min-h-14 px-5 ') + 'rounded-2xl font-medium inline-flex items-center gap-2 ' + cls + (a.key === base + r ? ' on ring-3 ring-ink' : '')}><${Ic} n=${icon} s=${small ? 22 : 26}/>${lab}</button>`;
+  return html`<div className="flex flex-wrap gap-2.5">${b(1, 'Volume2', 'Normal', 'bg-sun text-sunink border-2 border-sunink')}${b(.7, 'Turtle', 'Lent', 'bg-[#9BEFF2] text-sunink border-2 border-sunink')}</div>`; };
+
+const ROLE = { s:'Thème / sujet', o:'Objet', v:'Verbe', p:'Particule', x:'Autre' };
+const Tok = ({ t, big, gloss, onClick, label }) => { const { ro } = useS();
+  return html`<button type="button" onClick=${onClick || (() => sayTok(t))} aria-label=${(label || 'Écouter') + ' : ' + reading(t.j)} style=${{ color: `var(--${t.c})`, background: `var(--${t.c}b)` }}
+    className=${'inline-flex flex-col items-center justify-end min-h-12 font-bold hover:brightness-95 ' + (t.c === 'p' ? 'rounded-full ' : 'rounded-xl ') + (big ? 'px-4 py-2.5' : 'px-3 py-1.5')}>
+    <${J} s=${t.j} c=${big ? 'text-3xl sm:text-4xl' : 'text-2xl'}/>
+    ${ro && t.ro && html`<span className="text-base font-medium mt-1">${t.ro}</span>`}
+    ${gloss && t.g && html`<span className="text-sm font-normal opacity-90">${t.g}</span>`}</button>`; };
+const Sent = ({ l, big, gloss }) => html`<div className="flex flex-wrap items-stretch gap-2">${l.t.map((t, i) => html`<${Tok} key=${i} t=${t} big=${big} gloss=${gloss}/>`)}</div>`;
+const Legend = () => html`<ul className="flex flex-wrap gap-x-5 gap-y-1 text-[.95rem] list-none p-0 " aria-label="Code couleur">${Object.entries(ROLE).map(([k, n]) => html`<li key=${k} className="inline-flex items-center gap-2 font-medium" style=${{ color: `var(--${k})` }}><span className=${'w-5 h-4 border-2 ' + (k === 'p' ? 'rounded-full' : 'rounded-sm')} style=${{ background: `var(--${k}b)`, borderColor: `var(--${k})` }}></span>${n}</li>`)}</ul>`;
+
+/* Parler au micro : compare ce que le navigateur a entendu avec la phrase */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const norm = s => s.replace(/[\s、。！？!?…,.・]/g, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+const close = (a, b) => { a = norm(a); b = norm(b); if (!a || !b) return 0; let p = Array(b.length + 1).fill(0); for (const x of a) { const n = [0]; for (let j = 1; j <= b.length; j++) n[j] = x === b[j - 1] ? p[j - 1] + 1 : Math.max(p[j], n[j - 1]); p = n; } return 2 * p[b.length] / (a.length + b.length); };
+const Say = ({ j }) => { const [st, setSt] = useState({}); const r = useRef();
+  useEffect(() => { setSt({}); return () => { try { r.current?.abort(); } catch {} }; }, [j]);
+  const go = () => { if (st.on) return r.current.stop(); stop(); const x = r.current = new SR(); x.lang = 'ja-JP'; x.maxAlternatives = 3; let got = false;
+    x.onresult = e => { got = true; const alts = [...e.results[0]].map(a => a.transcript); const sc = alts.map(a => Math.max(close(a, plain(j)), close(a, reading(j)))); const b = sc.indexOf(Math.max(...sc)); setSt({ heard: alts[b], sc: sc[b] }); active(); };
+    x.onerror = e => { got = true; setSt({ off: e.error === 'no-speech' ? 'Je n’ai rien entendu. Essaie encore, plus près du micro.' : 'Le micro n’est pas disponible ici. Répète à voix haute, puis compare avec l’audio.' }); };
+    x.onend = () => { if (!got) setSt({ off: 'Je n’ai rien entendu. Essaie encore.' }); };
+    try { x.start(); setSt({ on: 1 }); } catch { setSt({ off: 'Le micro n’est pas disponible ici.' }); } };
+  if (!SR) return html`<p className="text-mute flex items-start gap-2 "><${Ic} n="Mic" className="shrink-0 mt-1"/>À toi : répète à voix haute, deux fois.</p>`;
+  return html`<div className="space-y-2"><button type="button" onClick=${go} className=${SOFT + (st.on ? 'on ring-3 ring-ink' : '')}><${Ic} n="Mic"/>${st.on ? 'Je t’écoute…' : 'Dis-le au micro'}</button>
+    <div role="status">${st.heard && html`<p className="">J’ai entendu : <span lang="ja" className="jp text-xl font-bold">${st.heard}</span><br/><b style=${{ color: st.sc > .75 ? 'var(--o)' : 'var(--v)' }}>${st.sc > .75 ? 'Très clair, bravo !' : st.sc > .45 ? 'Presque. Écoute en lent, puis réessaie.' : 'Pas encore. Écoute en lent, morceau par morceau.'}</b></p>`}
+    ${st.off && html`<p className=" text-mute">${st.off}</p>`}</div></div>`; };
+
+/* ============================ DÉCOR : estampe pop ============================ */
+/* Seigaiha : le motif traditionnel des vagues en écailles */
+const scales = (a, b, w = 4) => { let o = ''; for (let k = 0; k < 5; k++) for (let x = -1; x < 3; x++) { const cx = x * 60 + (k % 2) * 30; [30, 21, 12, 4].forEach((r, i) => { o += `<circle cx="${cx}" cy="${k * 15}" r="${r - w / 2}" fill="${i % 2 ? a : a}" stroke="${b}" stroke-width="${w}"/>`; }); } return o; };
+const seiUrl = (a, b) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="30" viewBox="0 0 60 30">${scales(a, b)}</svg>`)}")`;
+const SEI = { red: seiUrl('#E0123C', '#FF7C93'), sea: seiUrl('#00A9BD', '#8FF0F2'), deep: seiUrl('#2430A0', '#5C78F0'), pink: seiUrl('#FF4F93', '#FFB3D1') };
+/* Petites vagues qui s'enroulent, répétées sur toute la largeur */
+const curls = (y, w, x0 = 0, end = 1260) => { const k = w / 120; let d = `M${x0 - w} 400V${y + 40 * k}`; for (let x = x0 - w; x < end; x += w) { const p = (a, b) => `${(x + a * k).toFixed(1)} ${(y + b * k).toFixed(1)}`; d += `L${p(0, 40)}C${p(34, 40)} ${p(42, 0)} ${p(80, 0)}C${p(106, 0)} ${p(112, 22)} ${p(97, 29)}C${p(97, 17)} ${p(83, 13)} ${p(77, 22)}C${p(70, 34)} ${p(92, 42)} ${p(120, 40)}`; } return d + `V400Z`; };
+const Curl = ({ y, w, x, fill }) => html`<path d=${curls(y, w, x)} fill=${fill} stroke="var(--foam)" strokeWidth=${w / 17} strokeLinejoin="round"/>`;
+const Petals = ({ at, c = '#FFFDF9' }) => at.map(([x, y, a, k = 1], i) => html`<path key=${i} d="M0-11C9-9 9 5 0 11C-9 5-9-9 0-11Z" fill=${c} transform=${`translate(${x} ${y}) rotate(${a}) scale(${k})`}/>`);
+const Flower = ({ x, y, k = 1 }) => html`<g transform=${`translate(${x} ${y}) scale(${k})`}>${[0, 72, 144, 216, 288].map(a => html`<path key=${a} d="M0 0C-13-7-11-22-4-23L0-18L4-23C11-22 13-7 0 0Z" fill="#FFE3EE" stroke="#E0123C" strokeWidth="1.5" transform=${`rotate(${a})`}/>`)}<circle r="4" fill="#FFD11A"/></g>`;
+const Cloud = ({ x, y, k = 1, c = 'var(--foam)' }) => html`<g transform=${`translate(${x} ${y}) scale(${k})`} fill=${c}><rect width="150" height="16" rx="8"/><rect x="34" y="-14" width="86" height="16" rx="8"/><rect x="60" y="14" width="120" height="14" rx="7"/></g>`;
+/* Grande vague : écume posée le long de la crête */
+const bez = (p, t) => { const u = 1 - t; return [0, 1].map(i => u * u * u * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t * t * t * p[3][i]); };
+const BigWave = () => { const c1 = [[1230, 20], [1080, -20], [850, 10], [775, 150]], c2 = [[775, 150], [840, 95], [905, 120], [900, 175]]; const foam = [...Array(17)].map((_, i) => [...bez(c1, i / 16), 13 + (i % 3) * 5 + i * .35]).concat([...Array(7)].map((_, i) => [...bez(c2, i / 6), 14 - i * 1.4]));
+  return html`<g><path d="M1230 20C1080-20 850 10 775 150C840 95 905 120 900 175C890 270 800 300 700 330V400H1230Z" fill="var(--deep)"/>
+    ${[[1230, 70, 1060, 40, 930, 60, 905, 120], [1230, 130, 1100, 90, 985, 100, 950, 190], [1230, 190, 1130, 160, 1030, 170, 985, 260], [1230, 250, 1150, 230, 1080, 240, 1030, 320]].map((p, i) => html`<path key=${i} d=${`M${p[0]} ${p[1]}C${p.slice(2).join(' ')}`} fill="none" stroke=${i % 2 ? 'var(--sea)' : '#7FE9F0'} strokeWidth=${15 - i * 2} strokeLinecap="round"/>`)}
+    ${foam.map(([x, y, q], i) => html`<circle key=${i} cx=${x} cy=${y} r=${q} fill="var(--foam)"/>`)}${[[742, 176, 6], [760, 205, 4], [722, 148, 4], [800, 190, 5], [745, 120, 5], [835, 165, 5]].map((p, i) => html`<circle key=${'d' + i} cx=${p[0]} cy=${p[1]} r=${p[2]} fill="var(--foam)"/>`)}</g>`; };
+const Lantern = ({ x, y, ch, c, t = '#FFFDF9' }) => html`<g transform=${`translate(${x} ${y})`}><path d="M0-40V-20" stroke="#2B2730" strokeWidth="3"/><rect x="-20" y="-22" width="40" height="11" rx="3" fill="#2B2730"/><ellipse cy="38" rx="45" ry="50" fill=${c}/><path d="M-37 12Q0 22 37 12M-44 30Q0 41 44 30M-44 48Q0 59 44 48M-36 66Q0 76 36 66" fill="none" stroke="#2B2730" strokeOpacity=".22" strokeWidth="3"/><path d="M20-6C44 12 44 64 20 82C54 62 54 14 20-6Z" fill="#2B2730" opacity=".16"/><rect x="-20" y="86" width="40" height="11" rx="3" fill="#2B2730"/><path d="M-7 97V122M0 97V128M7 97V122" stroke="#FFD11A" strokeWidth="4" strokeLinecap="round"/><text y="57" textAnchor="middle" fontSize="52" fontWeight="800" fill=${t} className="jp" style=${{ letterSpacing: 0 }}>${ch}</text></g>`;
+const SCN = {
+ parcours: () => html`<${React.Fragment}><rect width="1200" height="400" fill="light-dark(#41D3E3,#15546B)"/><circle cx="560" cy="112" r="82" fill="#F01F48"/><${Cloud} x="410" y="126"/><${Cloud} x="80" y="70" k="1.2"/>
+   <path d="M430 330C540 290 610 170 648 112Q672 98 698 112C738 170 800 290 920 330Z" fill="#3B46C4"/><path d="M698 112C738 170 800 290 920 330H760C730 260 700 190 684 106Z" fill="#2430A0"/><path d="M648 112Q672 98 698 112L727 157L707 148L694 176L674 150L655 180L641 150L619 160Z" fill="#FFFDF9"/>
+   <${BigWave}/><${Curl} y=${262} w=${150} x=${-40} fill="var(--sea)"/><//>`,
+ parler: () => html`<${React.Fragment}><rect width="1200" height="400" fill="light-dark(#FF5C9C,#8C1F55)"/><circle cx="960" cy="150" r="105" fill="#FFD11A"/><${Cloud} x="880" y="180" k="1.1"/><${Cloud} x="120" y="110"/>
+   <path d="M-20 14Q300 66 615 42T1220 10" fill="none" stroke="#2B2730" strokeWidth="5"/>${[['は', '#E0123C'], ['な', '#FFD11A', '#2B2730'], ['そ', '#00A9BD'], ['う', '#2430A0']].map(([ch, c, t], i) => html`<${Lantern} key=${ch} x=${452 + i * 100} y=${[88, 84, 80, 74][i]} ch=${ch} c=${c} t=${t}/>`)}
+   <path d="M1220 60C1120 60 1080 96 1000 78M1110 72C1090 40 1060 36 1040 24" fill="none" stroke="#5B2333" strokeWidth="10" strokeLinecap="round"/>${[[1000, 78, 1.1], [1062, 88, 1], [1040, 26, 1], [1120, 74, 1.2], [1172, 50, 1], [1090, 46, .8]].map((f, i) => html`<${Flower} key=${i} x=${f[0]} y=${f[1]} k=${f[2]}/>`)}<${Petals} at=${[[390, 60, 30], [840, 190, 70], [906, 90, 20], [300, 170, 100], [150, 60, 45], [1080, 180, 60]]} c="#FFE3EE"/>
+   <${Curl} y=${250} w=${190} x=${0} fill="var(--deep)"/><${Curl} y=${284} w=${150} x=${-60} fill="var(--sea)"/><//>`,
+ ecouter: () => html`<${React.Fragment}><rect width="1200" height="400" fill="light-dark(#3140C9,#1D2470)"/>${[230, 190, 150, 110].map((q, i) => html`<circle key=${q} cx="725" cy="135" r=${q} fill=${['light-dark(#3D55E0,#252E86)', 'light-dark(#3F78F0,#2B3FA0)', 'light-dark(#28A9EE,#1F62A8)', 'light-dark(#35D5E8,#12889F)'][i]}/>`)}
+   <g transform="translate(725 140) rotate(-24)"><path d="M88 0C120-36 150-44 168-34C152-18 150-8 152 0C158 14 164 22 172 38C146 42 116 26 88 0Z" fill="#FF7A1A"/><path d="M104 0Q134-16 158-28M106 2Q134 14 160 30" stroke="#FFFDF9" strokeWidth="3" fill="none"/><path d="M-22-32C-4-66 34-62 48-26Z" fill="#E0123C"/><path d="M-52 28C-56 58-32 70-12 64C-14 46-24 32-34 26Z" fill="#FF7A1A"/><path d="M18 30C24 50 44 54 56 48C52 36 44 26 36 22Z" fill="#FF7A1A"/>
+     <path d="M-112 2C-96-34-30-46 28-32C64-24 86-10 104 0C80 18 50 34 8 36C-46 40-96 30-112 2Z" fill="#FFFDF9"/><path d="M-90-20C-62-40-34-40-28-38C-24-16-44 2-66-2C-78-6-88-12-90-20Z" fill="#F01F48"/><path d="M-6-37C22-38 40-28 48-25C46-4 26 8 8 0C-8-8-12-24-6-37Z" fill="#FF7A1A"/><path d="M62-20Q88-8 104 0Q88 11 72 18C58 8 56-8 62-20Z" fill="#F01F48"/><path d="M-60-12C-50 4-52 20-62 32" fill="none" stroke="#2B2730" strokeOpacity=".35" strokeWidth="3"/>${[[-20, 8], [2, 18], [24, 12], [44, 14], [-34, 20], [-6, 30]].map(([x, y], i) => html`<path key=${i} d=${`M${x} ${y - 7}q9 7 0 14`} fill="none" stroke="#C9C2D8" strokeWidth="3"/>`)}<circle cx="-86" cy="0" r="6" fill="#2B2730"/><path d="M-108 8Q-120 20-134 18M-104 14Q-110 28-122 32" fill="none" stroke="#FFD11A" strokeWidth="4" strokeLinecap="round"/></g>
+   ${[[520, 40, 7], [800, 60, 9], [826, 100, 5], [505, 190, 6], [930, 90, 8], [1010, 170, 10], [1090, 70, 7], [330, 90, 9], [180, 50, 6]].map((p, i) => html`<circle key=${'b' + i} cx=${p[0]} cy=${p[1]} r=${p[2]} fill="#8FF0F2"/>`)}
+   <${Curl} y=${244} w=${190} x=${-30} fill="#FF4F93"/><${Curl} y=${282} w=${150} x=${0} fill="var(--sea)"/><//>`,
+ lire: () => html`<${React.Fragment}><rect width="1200" height="400" fill="light-dark(#FFC517,#7A4A0C)"/><circle cx="660" cy="150" r="118" fill="#FF4F93"/><${Cloud} x="430" y="92"/><${Cloud} x="860" y="128" k="1.1"/><${Cloud} x="90" y="80" k="1.1"/>
+   <path d="M900 330C980 300 1030 210 1080 190C1130 210 1170 290 1220 320V400H900Z" fill="#00A9BD"/><path d="M1080 190C1130 210 1170 290 1220 320V400H1110C1110 320 1100 250 1080 190Z" fill="#087C93"/>
+   <g><path d="M582 84L598 84L592 330H568ZM722 84H738L752 330H728Z" fill="#E0123C"/><path d="M590 84H598L592 330H584ZM730 84H738L752 330H744Z" fill="#A80C2D"/><rect x="546" y="112" width="228" height="19" fill="#E0123C"/><rect x="546" y="125" width="228" height="6" fill="#A80C2D"/><path d="M512 44Q660 74 808 44L798 82Q660 98 522 82Z" fill="#E0123C"/><path d="M504 34Q660 66 816 34L810 54Q660 82 510 54Z" fill="#2B2730"/><rect x="636" y="76" width="48" height="44" rx="3" fill="#2B2730"/><text x="660" y="110" textAnchor="middle" fontSize="33" fontWeight="800" fill="#FFD11A" className="jp" style=${{ letterSpacing: 0 }}>字</text></g>
+   <${Petals} at=${[[470, 40, 30], [850, 80, 70], [500, 170, 100], [800, 190, 20], [330, 60, 60], [980, 60, 40], [220, 160, 10]]} c="#FFE3EE"/>
+   <${Curl} y=${250} w=${190} x=${-60} fill="var(--deep)"/><${Curl} y=${284} w=${150} x=${0} fill="var(--sea)"/><//>` };
+const Scenery = ({ k }) => html`<svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 top-0 w-full h-60 sm:h-full" aria-hidden="true">${SCN[k]()}</svg>`;
+/* Bande de vagues, coupée net en haut et en bas */
+const Strip = ({ c = 'sea', cls = 'h-4' }) => useS().deco ? html`<div aria-hidden="true" className=${cls} style=${{ backgroundImage: SEI[c], backgroundSize: '40px 20px' }}></div>` : null;
+const Foot = () => useS().deco ? html`<svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" className="block w-full h-28 mt-14" aria-hidden="true"><${Curl} y=${8} w=${170} x=${-50} fill="#FF4F93"/><${Curl} y=${40} w=${150} x=${0} fill="var(--sea)"/><${Curl} y=${74} w=${130} x=${-70} fill="var(--deep)"/></svg>` : null;
+const Bar = ({ v }) => html`<div className="h-5 rounded-full bg-card border-2 border-ink overflow-hidden"><div className="h-full bg-red" style=${{ width: v * 100 + '%', backgroundImage: useS().deco ? SEI.red : 'none', backgroundSize: '32px 16px' }}></div></div>`;
+const Head = ({ t, k, children }) => useS().deco ? html`<header className="relative w-screen left-1/2 -translate-x-1/2 -mt-7 sm:h-[clamp(310px,31vw,430px)] overflow-hidden mb-8"><${Scenery} k=${k}/><div className="relative h-full max-w-5xl mx-auto px-4 sm:px-6 pt-52 sm:pt-0 pb-3 sm:pb-5 flex items-end"><div className="bg-card border-3 border-ink rounded-2xl px-5 py-4 w-full sm:w-auto sm:max-w-md shadow-[6px_6px_0_var(--red)]"><h1 className="text-3xl sm:text-4xl font-bold leading-tight">${t}</h1><p className="text-mute mt-1">${children}</p></div></div></header>`
+  : html`<header className="mb-6"><h1 className="text-3xl sm:text-4xl font-bold leading-tight">${t}</h1><p className="text-mute mt-2 max-w-[60ch]">${children}</p></header>`;
+const Seg = ({ v, on, items, label }) => html`<div role="group" aria-label=${label} className="flex flex-wrap gap-2">${items.map(([k, n]) => html`<button type="button" key=${k} aria-pressed=${v === k} onClick=${() => on(k)} className=${'min-h-12 px-4 rounded-2xl font-medium border-2 ' + (v === k ? 'bg-ink text-bg border-ink' : 'bg-card border-line hover:bg-soft')}>${n}</button>`)}</div>`;
+/* Panneau de gare japonaise */
+const Sign = ({ kana, ro, fr, prev, next }) => html`<div className="bg-card border-3 border-ink rounded-2xl overflow-hidden text-center shadow-[6px_6px_0_var(--sea)]">
+  <div className="px-4 pt-7 pb-4"><p lang="ja" className="jp font-extrabold text-[clamp(2.2rem,10vw,4.5rem)]  leading-tight">${kana}</p><p className="text-xl text-mute  mt-1" lang="ja-Latn">${ro}</p></div>
+  <div className="relative bg-red h-11 border-y-3 border-ink" style=${{ backgroundImage: useS().deco ? SEI.red : 'none', backgroundSize: '44px 22px' }}><span className="absolute left-1/2 top-1/2 -translate-1/2 w-8 h-8 bg-[#FAF8F5] border-4 border-sunink rounded-md"></span></div>
+  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3 text-[.95rem] leading-snug"><span className="text-left text-mute">${prev}</span><b className="text-lg">${fr}</b><span className="text-right text-mute">${next}</span></div></div>`;
+
+/* ============================ 1. PARCOURS ============================ */
+const STEPS = ['Phrase', 'Mots', 'Dialogue', 'À toi'];
+function Lesson() {
+  const s = useS(); const todo = LESSONS.findIndex(l => !s.done[l.id]); const [first] = useState(Math.max(0, todo)); const [li] = useUi('lesson', first); const [step] = useUi('step', 0);
+  const l = LESSONS[li]; const pick = i => { stop(); set(p => ({ ui: { ...p.ui, lesson: i, step: 0 } })); };
+  const top = useRef(); const go = n => { stop(); set(p => ({ ui: { ...p.ui, lesson: li, step: n } })); top.current?.scrollIntoView({ block: 'start' }); };
+  return html`<div className="space-y-7"><${Head} k="parcours" t="Leçon du jour">Dix minutes, à voix haute. Une étape à la fois.<//>
+    <${Sign} kana=${l.sign} ro=${l.ro} fr=${l.name} prev=${LESSONS[li - 1]?.name || 'Départ'} next=${LESSONS[li + 1]?.name || 'Terminus'}/>
+    <nav aria-label="Choisir une leçon" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">${LESSONS.map((x, i) => html`<button type="button" key=${x.id} onClick=${() => pick(i)} aria-pressed=${i === li} className=${'min-h-16 p-3 rounded-2xl text-left border-2 leading-snug ' + (i === li ? 'border-ink bg-card' : 'border-line hover:bg-soft')}><b className="block font-semibold">${x.name}</b><span className="text-[.95rem] text-mute inline-flex items-center gap-1.5">${s.done[x.id] ? html`<${Ic} n="Check" s=${18}/>Terminée` : x.sub}</span></button>`)}</nav>
+    <section ref=${top} className="scroll-mt-28 space-y-5">
+      <ol className="grid grid-cols-4 list-none p-0 ">${STEPS.map((n, i) => html`<li key=${n} className="relative">${i > 0 && html`<span className=${'absolute h-1.5 top-[1.35rem] right-1/2 w-full ' + (i <= step ? 'bg-red' : 'bg-line')}></span>`}<button type="button" onClick=${() => go(i)} aria-current=${i === step ? 'step' : null} className="relative z-10 w-full flex flex-col items-center gap-1"><span className=${'w-12 h-12 rounded-full border-4 grid place-items-center font-bold ' + (i === step ? 'bg-sun border-sunink text-sunink' : i < step ? 'bg-red border-red text-[#FFFDF9]' : 'bg-card border-line')}>${i + 1}</span><span className=${'text-[.95rem] ' + (i === step ? 'font-semibold' : 'text-mute')}>${n}</span></button></li>`)}</ol>
+      ${step === 0 ? html`<${StepPhrase} key=${l.id} l=${l}/>` : step === 1 ? html`<${StepWords} l=${l}/>` : step === 2 ? html`<${StepDia} key=${l.id} l=${l}/>` : html`<${StepYou} key=${l.id} l=${l} onDone=${() => { set(p => ({ done: { ...p.done, [l.id]: day() } })); active(); }}/>`}
+      <div className="flex justify-between gap-3">${step > 0 ? html`<button type="button" className=${SOFT} onClick=${() => go(step - 1)}><${Ic} n="ArrowLeft"/>Retour</button>` : html`<span/>`}
+        ${step < 3 ? html`<button type="button" className=${MAIN} onClick=${() => { active(); go(step + 1); }}>${STEPS[step + 1]}<${Ic} n="ArrowRight"/></button>` : li < 3 && s.done[l.id] && html`<button type="button" className=${MAIN} onClick=${() => pick(li + 1)}>Leçon suivante<${Ic} n="ArrowRight"/></button>`}</div>
+    </section></div>`;
+}
+const StepPhrase = ({ l }) => { const [i, setI] = useState(0); const e = l.ex[i];
+  return html`<div className="space-y-5"><div className=${CARD + 'space-y-5'}><h2 className="text-xl font-semibold ">Le modèle</h2>
+      <div className="flex flex-wrap items-center gap-2">${parse(l.pattern).map((t, k) => html`<span key=${k} className=${'px-4 py-2 font-semibold inline-flex flex-col items-center ' + (t.c === 'p' ? 'rounded-full' : 'rounded-xl')} style=${{ color: `var(--${t.c})`, background: `var(--${t.c}b)` }}><${J} s=${t.j} c="text-xl"/>${s_ro(t.ro)}</span>`)}</div>
+      <ul className=" pl-5 space-y-2 list-disc max-w-[60ch]">${l.why.map(w => html`<li key=${w}>${w}</li>`)}</ul></div>
+    <div className=${CARD + 'space-y-5'}><h2 className="text-xl font-semibold ">Écoute, puis change un morceau</h2>
+      <${Seg} label="Changer la phrase" v=${i} on=${k => { setI(k); say(text(l.ex[k])); }} items=${l.ex.map((x, k) => [k, x.fr])}/>
+      <${Sent} l=${e} big gloss/><p className="text-xl font-medium ">${e.fr}</p><${Listen} t=${text(e)}/><${Say} j=${e.t.map(t => t.j).join('')}/>
+      <p className="text-mute text-[.95rem] ">Touche un bloc de couleur pour l’entendre seul.</p><${Legend}/></div>
+    <div className=${CARD + 'space-y-4'}><h2 className="text-xl font-semibold ">Comme un vrai Japonais</h2><p className=" max-w-[60ch]">${l.oral}</p><${Sent} l=${l.casual}/><p className=" font-medium">${l.casual.fr}</p><${Listen} small t=${text(l.casual)}/></div></div>`; };
+const s_ro = r => r && html`<${Ro} c="!text-inherit text-base">${r}<//>`;
+const StepWords = ({ l }) => html`<ul className="grid md:grid-cols-2 gap-4 list-none p-0 ">${l.words.map(([j, ro, fr, tip]) => html`<li key=${j} className=${CARD + 'flex flex-col gap-3'}><div><${J} s=${j} c="text-4xl font-bold"/><${Ro} c="text-lg mt-1">${ro}<//></div><p className="text-xl font-semibold ">${fr}</p><p className=" text-mute">${tip}</p><div className="mt-auto pt-1"><${Listen} small t=${plain(j)}/></div></li>`)}</ul>`;
+const StepDia = ({ l }) => { const [fr, setFr] = useState(true);
+  return html`<div className="space-y-5"><div className="flex flex-wrap items-center gap-3"><${Listen} t=${l.dia.map(d => text(d[1]))}/><button type="button" className=${SOFT + 'min-h-14'} aria-pressed=${fr} onClick=${() => setFr(!fr)}><${Ic} n=${fr ? 'EyeOff' : 'Eye'}/>${fr ? 'Cacher' : 'Voir'} le français</button></div>
+  ${l.dia.map(([w, x], i) => html`<div key=${i} className=${CARD + 'space-y-3 sm:w-[88%] ' + (i % 2 ? 'sm:ml-auto' : '')}><b className="text-mute font-medium">${w}</b><${Sent} l=${x}/>${fr && html`<p className=" text-lg">${x.fr}</p>`}<${Listen} small t=${text(x)}/></div>`)}</div>`; };
+const StepYou = ({ l, onDone }) => { const [qs] = useState(() => shuffle([0, 1, 2])); const [q, setQ] = useState(0); const [ans, setAns] = useState(null); const s = useS();
+  const over = q >= 3; const e = l.ex[qs[q]];
+  if (over) return html`<div className=${CARD + 'space-y-5'}><h2 className="text-2xl font-bold ">Bravo, leçon terminée !</h2><p className="">Dernier défi. Dis cette phrase sans la lire :</p><p className="text-xl font-semibold ">${l.dia[1][1].fr}</p><${Say} j=${l.dia[1][1].t.map(t => t.j).join('')}/><${Listen} t=${text(l.dia[1][1])}/><p className=" text-mute">Les quatre mots de la leçon t’attendent dans l’onglet Écouter.</p></div>`;
+  return html`<div className=${CARD + 'space-y-5'}><h2 className="text-xl font-semibold ">Qu’est-ce que tu entends ? <span className="text-mute font-normal">${q + 1} sur 3</span></h2><${Listen} t=${text(e)}/>
+    <div className="grid gap-3">${l.ex.map((x, i) => { const good = i === qs[q], sh = ans !== null && (good || i === ans); return html`<button type="button" key=${i} disabled=${ans === qs[q]} onClick=${() => { setAns(i); if (!good) say(text(e), .7, text(e) + .7); }} className=${'min-h-14 px-5 py-3 rounded-2xl border-2 text-left text-lg flex items-center justify-between ' + (sh && good && ans === i ? 'bg-goodbg border-good text-good font-semibold' : ans === i ? 'bg-warnbg border-warn text-warn' : 'border-line hover:bg-soft')}>${x.fr}${ans === i && html`<${Ic} n=${good ? 'Check' : 'RotateCcw'}/>`}</button>`; })}</div>
+    <div role="status">${ans !== null && ans !== qs[q] && html`<p className=" text-warn">Pas celle-ci. Réécoute en lent, puis réessaie.</p>`}
+    ${ans === qs[q] && html`<div className="space-y-4"><${Sent} l=${e}/><button type="button" className=${MAIN} onClick=${() => { if (q === 2) onDone(); else say(text(l.ex[qs[q + 1]])); setQ(q + 1); setAns(null); }}>${q === 2 ? 'Terminer' : 'Suivant'}<${Ic} n="ArrowRight"/></button></div>`}</div></div>`; };
+
+/* ============================ 2. CONVERSATION ============================ */
+function Talk() {
+  const s = useS(); const [cur, setCur] = useUi('scene', null); const sc = SCENES.find(x => x.id === cur);
+  if (sc) return html`<${Scene} key=${sc.id} sc=${sc} quit=${() => { stop(); setCur(null); }}/>`;
+  return html`<div className="space-y-8"><${Head} k="parler" t="Conversation">On te parle. Tu écoutes, puis tu réponds.<//>
+    <div className="grid md:grid-cols-2 gap-5">${SCENES.map(x => html`<article key=${x.id} className=${CARD + 'flex flex-col gap-4'}><${Face} who=${x.who} big/><div><h2 className="text-2xl font-bold ">${x.name}</h2><p className=" mt-1 font-medium" style=${{ color: x.reg === 'Poli' ? 'var(--s)' : 'var(--v)' }}>Japonais ${x.reg.toLowerCase()}, avec ${x.who}</p></div><p className="">${x.sub}</p><button type="button" className=${MAIN + 'mt-auto self-start'} onClick=${() => { set(p => ({ ui: { ...p.ui, scene: x.id, ['t_' + x.id]: 0, ['ok_' + x.id]: 0 } })); say(text(x.turns[0].q)); }}><${Ic} n="MessageCircle"/>Commencer</button>${s.scenes[x.id] != null && html`<p className=" text-mute">Meilleur score : ${s.scenes[x.id]} sur ${x.turns.length} du premier coup</p>`}</article>`)}</div>
+    <section className="space-y-5"><div><h2 className="text-2xl font-bold ">Poli ou familier ?</h2><p className=" mt-2 max-w-[62ch]">Le sens ne change pas. C’est la distance qui change.</p></div>
+      <div className="grid sm:grid-cols-2 gap-4"><div className="rounded-3xl p-5" style=${{ background: 'var(--sb)', color: 'var(--s)' }}><b className="text-lg">Poli : です, ます</b><p className=" mt-1 text-ink">Inconnus, travail, commerces, personnes plus âgées. Dans le doute, choisis le poli.</p></div><div className="rounded-3xl p-5" style=${{ background: 'var(--vb)', color: 'var(--v)' }}><b className="text-lg">Familier : forme courte</b><p className=" mt-1 text-ink">Amis, famille, enfants. Attends que l’autre commence, ou demande.</p></div></div>
+      <ul className="list-none p-0  grid lg:grid-cols-2 gap-4">${REG.map(r => html`<li key=${r[0]} className=${CARD + 'space-y-3'}><div className="flex justify-between flex-wrap gap-x-4"><b className="font-semibold text-lg">${r[4]}</b><span className="text-mute">${r[5]}</span></div><div className="grid grid-cols-2 gap-3">${[[0, 's', 'Poli'], [2, 'v', 'Familier']].map(([k, c, n]) => html`<div key=${k} className="space-y-2"><span className="font-medium" style=${{ color: `var(--${c})` }}>${n}</span><div><${J} s=${r[k]} c="text-2xl font-bold"/><${Ro}>${r[k + 1]}<//></div><${Listen} small t=${plain(r[k])}/></div>`)}</div></li>`)}</ul></section></div>`;
+}
+/* Portraits dessinés de Yumi et Ken */
+const Face = ({ who, big }) => { const y = who === 'Yumi';
+  return html`<svg viewBox=${big ? '0 0 320 150' : '100 18 120 120'} className=${big ? 'w-full rounded-2xl' : 'w-16 h-16 rounded-full shrink-0'} aria-hidden="true">
+    <rect width="320" height="150" fill=${y ? '#FF6FA8' : '#2CC6D8'}/><circle cx="160" cy="74" r="58" fill=${y ? '#FFD11A' : '#F01F48'}/>
+    ${big && (y ? html`<g><rect x="18" y="16" width="76" height="70" rx="6" fill="#FFF3DC"/><path d="M56 16v70M18 51h76" stroke="#2430A0" strokeWidth="5"/><path d="M244 0v34" stroke="#7A4A2E" strokeWidth="3"/><path d="M218 56a26 26 0 0 1 52 0z" fill="#B3410B"/><path d="M236 104h40v14a16 16 0 0 1-16 14h-8a16 16 0 0 1-16-14z" fill="#FFFDF9"/><path d="M276 108a9 9 0 0 1 0 17" fill="none" stroke="#FFFDF9" strokeWidth="5"/><path d="M248 96q-6-8 0-15M262 96q-6-8 0-15" stroke="#FFFDF9" strokeWidth="3" fill="none" strokeLinecap="round"/><path d=${curls(118, 60, 0, 330)} fill="#2430A0" stroke="#FFFDF9" strokeWidth="3"/></g>` : html`<g><rect x="16" y="18" width="88" height="62" rx="6" fill="#2430A0"/><path d="M50 34l26 15-26 15z" fill="#FFCB3D"/><path d="M230 70h54l-7 62h-40z" fill="#FFFDF9"/><path d="M243 70l5 62M257 70v62M271 70l-5 62" stroke="#B3410B" strokeWidth="6"/><g fill="#FFE59A"><circle cx="238" cy="66" r="10"/><circle cx="252" cy="58" r="12"/><circle cx="268" cy="60" r="11"/><circle cx="279" cy="67" r="8"/></g><path d=${curls(118, 60, 0, 330)} fill="#2430A0" stroke="#FFFDF9" strokeWidth="3"/></g>`)}
+    <path d=${y ? 'M124 138V72a36 36 0 0 1 72 0v66z' : 'M126 78c-4-52 72-52 68 0z'} fill=${y ? '#3A2A2E' : '#2E2A33'}/>
+    <path d="M112 150c0-28 18-34 48-34s48 6 48 34z" fill=${y ? '#1F7F78' : '#E8A21C'}/><path d="M149 100h22v18a11 11 0 0 1-22 0z" fill="#E3A982"/>
+    <ellipse cx="160" cy="80" rx="27" ry="31" fill="#F6CBA8"/>
+    <path d=${y ? 'M132 78c0-34 56-34 56 0-12-2-22-8-28-17-6 9-16 15-28 17z' : 'M131 74c0-36 58-36 58 0l-9-12-8 6-10-8-10 8-9-6z'} fill=${y ? '#3A2A2E' : '#2E2A33'}/>
+    <circle cx="150" cy="83" r="3" fill="#2B2730"/><circle cx="170" cy="83" r="3" fill="#2B2730"/><path d="M151 95q9 9 18 0" fill="none" stroke="#2B2730" strokeWidth="3" strokeLinecap="round"/><circle cx="143" cy="92" r="4.5" fill="#EFA58A"/><circle cx="177" cy="92" r="4.5" fill="#EFA58A"/></svg>`; };
+
+function Scene({ sc, quit }) {
+  const [i, setI] = useUi('t_' + sc.id, 0); const [first, setFirst] = useUi('ok_' + sc.id, 0);
+  const [ans, setAns] = useState(null); const [miss, setMiss] = useState(false); const [picked, setPicked] = useState([]); const [see, setSee] = useState(false); const [bad, setBad] = useState(false);
+  const top = useRef(); const t = sc.turns[i];
+  const opts = useMemo(() => t?.opts && shuffle(t.opts), [i]); const tiles = useMemo(() => t?.build && shuffle([...t.build.t, parse(t.extra)[0]]), [i]);
+  if (!t) return html`<div className=${CARD + 'space-y-5'}><${Face} who=${sc.who} big/><h1 className="text-3xl font-bold ">Conversation terminée !</h1><p className="text-xl ">${first} réponses sur ${sc.turns.length} du premier coup.</p><p className="">Réécoute tout, les yeux fermés. Puis joue ton rôle à voix haute.</p>
+    <${Listen} t=${sc.turns.flatMap(t => [text(t.q), t.build ? text(t.build) : plain(t.opts.find(o => o[3])[0])])}/>
+    <div className="flex flex-wrap gap-3"><button type="button" className=${SOFT} onClick=${() => { setFirst(0); setI(0); say(text(sc.turns[0].q)); }}><${Ic} n="RotateCcw"/>Rejouer</button><button type="button" className=${SOFT} onClick=${quit}>Choisir une autre scène</button></div></div>`;
+  const right = t.build ? ans === 'ok' : ans !== null && opts[ans][3];
+  const mine = !right ? null : t.build ? { j: t.build.t.map(x => x.j).join(''), ro: romaji(t.build), fr: t.build.fr, note: t.note } : { j: opts[ans][0], ro: opts[ans][1], fr: opts[ans][2], note: opts[ans][4] };
+  const win = () => { if (!miss) setFirst(first + 1); active(); };
+  const choose = k => { setAns(k); if (opts[k][3]) { win(); say(plain(opts[k][0])); } else setMiss(true); };
+  const check = () => { if (picked.map(k => tiles[k].j).join() === t.build.t.map(x => x.j).join()) { setAns('ok'); win(); say(text(t.build)); } else { setBad(true); setMiss(true); } };
+  const next = () => { const n = i + 1; if (n >= sc.turns.length) { set(p => ({ scenes: { ...p.scenes, [sc.id]: Math.max(first, p.scenes[sc.id] || 0) } })); stop(); } else say(text(sc.turns[n].q)); setAns(null); setMiss(false); setPicked([]); setSee(false); setBad(false); setI(n); top.current?.scrollIntoView({ block: 'start' }); };
+  return html`<div ref=${top} className="space-y-5 scroll-mt-28"><div className="flex items-center justify-between gap-3"><button type="button" className=${SOFT} onClick=${quit}><${Ic} n="ArrowLeft"/>Quitter</button><span className="text-mute">Réplique ${i + 1} sur ${sc.turns.length}</span></div>
+    <${Bar} v=${(i + 1) / sc.turns.length}/>
+    <section className=${CARD + 'space-y-4 !border-ink overflow-hidden relative !pt-10'}><${Strip} c=${sc.reg === 'Poli' ? 'pink' : 'sea'} cls="absolute inset-x-0 top-0 h-5"/><div className="flex items-center gap-4"><${Face} who=${sc.who}/><h1 className="text-2xl font-bold ">${sc.who} te parle</h1></div><${Listen} t=${text(t.q)}/><${Sent} l=${t.q}/>${see ? html`<p className="text-lg ">${t.q.fr}</p>` : html`<button type="button" className=${SOFT} onClick=${() => setSee(true)}><${Ic} n="Eye"/>Voir le sens</button>`}</section>
+    ${!right && (t.opts ? html`<section className="space-y-3"><h2 className="text-xl font-semibold ">Que réponds-tu ?</h2>${opts.map((o, k) => html`<div key=${k} className=${'rounded-3xl border-2 p-4 flex flex-wrap items-center gap-3 ' + (ans === k ? 'border-warn bg-warnbg' : 'border-line bg-card')}><button type="button" onClick=${() => choose(k)} className="flex-1 basis-56 min-h-14 text-left rounded-xl px-2 hover:bg-soft"><${J} s=${o[0]} c="text-2xl font-bold"/><${Ro}>${o[1]}<//></button><${Listen} small t=${plain(o[0])}/>${ans === k && html`<p role="status" className=" basis-full px-2"><b className="text-warn">« ${o[2]} »</b><br/>${o[4]}</p>`}</div>`)}</section>`
+    : html`<section className=${CARD + 'space-y-4'}><h2 className="text-xl font-semibold ">Assemble ta réponse</h2><p className=" text-lg">« ${t.build.fr} »</p>
+      <div className=${'min-h-24 rounded-2xl border-2 border-dashed p-3 flex flex-wrap gap-2 items-center ' + (bad ? 'border-warn' : 'border-line')}>${picked.length ? picked.map(k => html`<${Tok} key=${k} t=${tiles[k]} label="Retirer" onClick=${() => { setPicked(picked.filter(x => x !== k)); setBad(false); }}/>`) : html`<span className="text-mute px-2">Touche les blocs dans l’ordre.</span>`}</div>
+      <div className="flex flex-wrap gap-2">${tiles.map((x, k) => picked.includes(k) ? null : html`<${Tok} key=${k} t=${x} label="Ajouter" onClick=${() => { sayTok(x); setPicked([...picked, k]); setBad(false); }}/>`)}</div>
+      <p role="status" className=" text-warn">${bad ? 'Pas encore. Un bloc est en trop, et le verbe va à la fin.' : ''}</p>
+      <div className="flex flex-wrap gap-3"><button type="button" className=${MAIN + 'disabled:opacity-50'} disabled=${!picked.length} onClick=${check}><${Ic} n="Check"/>Vérifier</button><button type="button" className=${SOFT} onClick=${() => { setPicked([]); setBad(false); }}><${Ic} n="RotateCcw"/>Effacer</button></div></section>`)}
+    ${mine && html`<section className="rounded-3xl p-5 sm:p-7 space-y-4 bg-goodbg"><h2 className="text-xl font-semibold  text-good flex items-center gap-2"><${Ic} n="Check"/>Bien répondu !</h2><div><${J} s=${mine.j} c="text-3xl font-bold"/><${Ro} c="text-lg">${mine.ro}<//></div><p className=" text-lg">« ${mine.fr} »</p><p className="">${mine.note}</p><${Listen} t=${plain(mine.j)}/><${Say} j=${mine.j}/>
+      <div className="rounded-2xl bg-card p-4 space-y-2"><b className="font-semibold">${sc.reg === 'Poli' ? 'Et entre amis ?' : 'Et en version polie ?'}</b><div><${J} s=${t.alt[0]} c="text-2xl font-bold"/><${Ro}>${t.alt[1]}<//></div><p className="">« ${t.alt[2]} »</p><${Listen} small t=${plain(t.alt[0])}/></div>
+      <button type="button" className=${MAIN + 'bg-sun'} onClick=${next}>${i + 1 < sc.turns.length ? 'Réplique suivante' : 'Terminer'}<${Ic} n="ArrowRight"/></button></section>`}</div>`;
+}
+
+/* ============================ 3. CARTES ============================ */
+const CARDS = [...EXPR.map((e, i) => ({ id: 'e' + i, d: 'expr', j: e[0], ro: e[1], fr: e[2], tip: e[3], fam: e[4] })),
+  ...LESSONS.flatMap(l => l.words.map((w, i) => ({ id: l.id + 'w' + i, d: 'mots', j: w[0], ro: w[1], fr: w[2], tip: w[3] }))),
+  ...LESSONS.flatMap(l => l.ex.map((e, i) => ({ id: l.id + 'p' + i, d: 'phrases', j: e.t.map(t => t.j).join(''), ro: romaji(e), fr: e.fr, line: e })))];
+const byId = Object.fromEntries(CARDS.map(c => [c.id, c])); const GAP = [1, 3, 7, 16, 35];
+function Cards() {
+  const s = useS(); const [deck, setDeck] = useUi('deck', 'expr'); const [ses, setSes] = useUi('ses', null); const [flip, setFlip] = useState(false);
+  const inDeck = CARDS.filter(c => deck === 'all' || c.d === deck); const due = inDeck.filter(c => !s.cards[c.id] || s.cards[c.id].due <= day());
+  const start = list => { const q = shuffle(list).sort((a, b) => (s.cards[a.id] ? 0 : 1) - (s.cards[b.id] ? 0 : 1)).slice(0, 10).map(c => c.id); setFlip(false); setSes({ q, n: 0, tot: q.length }); say(plain(byId[q[0]].j)); };
+  if (ses && ses.q.length) { const c = byId[ses.q[0]];
+    const rate = g => { const old = s.cards[c.id] || { box: 0 }; const box = g === 2 ? Math.min(old.box + 1, 5) : g === 1 ? Math.max(old.box - 1, 0) : 0;
+      let q = ses.q.slice(1); if (g === 0) { q = [...q]; q.splice(Math.min(3, q.length), 0, c.id); }
+      set(p => ({ cards: { ...p.cards, [c.id]: { box, ok: g === 2, due: g === 0 ? day() : g === 1 ? day(1) : day(GAP[box - 1]) } }, ui: { ...p.ui, ses: { ...ses, q, n: ses.n + (g ? 1 : 0) } } })); active(); setFlip(false); if (q.length) say(plain(byId[q[0]].j)); else stop(); };
+    return html`<div className="space-y-5 max-w-3xl mx-auto"><div className="flex items-center justify-between"><button type="button" className=${SOFT} onClick=${() => { stop(); setSes(null); }}><${Ic} n="ArrowLeft"/>Quitter</button><span className="text-mute">${ses.n} sur ${ses.tot}</span></div><${Bar} v=${ses.n / ses.tot}/>
+      <section className=${CARD + '!border-ink overflow-hidden relative pb-14! min-h-[25rem] flex flex-col items-center justify-center text-center gap-6'}>
+        ${!flip ? html`<${React.Fragment}><span className="w-32 h-32 rounded-full bg-red text-[#FFFDF9] grid place-items-center"><${Ic} n="Ear" s=${68}/></span><h1 className="text-2xl font-bold ">Écoute. Que veut dire ce son ?</h1><${Listen} t=${plain(c.j)}/><button type="button" className=${MAIN + 'min-h-14 text-lg !bg-ink !text-bg'} onClick=${() => setFlip(true)}><${Ic} n="RefreshCw"/>Retourner la carte</button><//>`
+        : html`<${React.Fragment}><div>${c.line ? html`<div className="flex justify-center"><${Sent} l=${c.line}/></div>` : html`<${React.Fragment}><${J} s=${c.j} c="text-4xl sm:text-5xl font-bold"/><${Ro} c="text-xl mt-2">${c.ro}<//><//>`}</div><p className="text-2xl font-semibold ">${c.fr}</p>${c.tip && html`<p className=" max-w-[46ch]">${c.tip}</p>`}${c.fam && html`<p className=" text-mute">${/^Se dit/.test(c.fam) ? '' : 'Entre amis : '}${c.fam}</p>`}<${Listen} t=${plain(c.j)}/><//>`}<${Strip} c="sea" cls="absolute inset-x-0 bottom-0 h-7"/></section>
+      ${flip && html`<div className="grid grid-cols-3 gap-2.5">${[['À revoir', 'RotateCcw', 'v', 'tout de suite'], ['Presque', 'Minus', 'x', 'demain'], ['Acquis', 'Check', 'o', 'plus tard']].map(([n, ic, k, w], g) => html`<button type="button" key=${n} onClick=${() => rate(g)} style=${{ color: `var(--${k})`, background: `var(--${k}b)` }} className="min-h-20 rounded-2xl font-semibold flex flex-col items-center justify-center leading-snug p-2 hover:brightness-95"><${Ic} n=${ic}/>${n}<span className="font-normal text-sm">${w}</span></button>`)}</div>`}</div>`; }
+  const okN = inDeck.filter(c => s.cards[c.id]?.ok).length, seen = inDeck.filter(c => s.cards[c.id]).length;
+  return html`<div className="space-y-7"><${Head} k="ecouter" t=${ses ? 'Séance terminée, bravo !' : 'Écoute et mémoire'}>D’abord l’oreille, ensuite le sens. Dix cartes au maximum par séance.<//>
+    <${Seg} label="Choisir un paquet" v=${deck} on=${v => { setDeck(v); setSes(null); }} items=${[['expr', '15 expressions'], ['mots', '16 mots'], ['phrases', '12 phrases'], ['all', 'Tout']]}/>
+    <section className=${CARD + 'space-y-5'}><div className="flex h-6 rounded-full overflow-hidden bg-line"><div className="bg-good" style=${{ width: okN / inDeck.length * 100 + '%' }}></div><div className="bg-sun" style=${{ width: (seen - okN) / inDeck.length * 100 + '%' }}></div></div><p className=" flex flex-wrap gap-x-6 text-lg"><span><b className="text-good">${okN}</b> acquis</span><span><b>${seen - okN}</b> en cours</span><span><b>${inDeck.length - seen}</b> à découvrir</span></p>
+      ${due.length ? html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${() => start(due)}><${Ic} n="Headphones"/>Écouter ${Math.min(10, due.length)} ${due.length > 1 ? 'cartes' : 'carte'}</button>` : html`<div className="space-y-3"><p className="">Tout est à jour. Reviens demain, ta mémoire travaille.</p><button type="button" className=${SOFT} onClick=${() => start(inDeck)}>Réviser quand même</button></div>`}</section>
+    <section className="space-y-4"><h2 className="text-2xl font-bold ">Toutes les cartes du paquet</h2><ul className="grid md:grid-cols-2 gap-3 list-none p-0 ">${inDeck.map(c => html`<li key=${c.id} className="bg-card border border-line rounded-2xl p-4 flex flex-col gap-2"><div><${J} s=${c.j} c="text-2xl font-bold"/><${Ro}>${c.ro}<//></div><p className=" font-medium">${c.fr}${s.cards[c.id]?.ok && html`<span className="text-good font-normal inline-flex items-center gap-1 ml-3"><${Ic} n="Check" s=${18}/>acquis</span>`}</p><div className="mt-auto pt-1"><${Listen} small t=${plain(c.j)}/></div></li>`)}</ul></section></div>`;
+}
+
+/* ============================ 4. KANA ET KANJI ============================ */
+function Read() {
+  const [v, setV] = useUi('read', 'kana');
+  return html`<div className="space-y-7"><${Head} k="lire" t="Lire sans confondre">Une image par signe. Touche, écoute, regarde.<//><${Seg} label="Choisir une partie" v=${v} on=${setV} items=${[['kana', 'Tableau'], ['pairs', 'Les jumeaux'], ['kanji', 'Kanji']]}/>
+    ${v === 'kana' ? html`<${Kana}/>` : v === 'pairs' ? html`<${Pairs}/>` : html`<${Kanji}/>`}</div>`;
+}
+function Kana() {
+  const [k, setK] = useUi('script', 'h'); const [sel, setSel] = useState(k === 'h' ? 'ぬ' : 'シ'); const rows = k === 'h' ? HIRA : KATA; const f = x => k === 'h' ? x : toKata(x);
+  const mini = (list, cols) => html`<div className=${'grid gap-2 ' + cols}>${list.flatMap(r => r.split(' ')).map(x => { const [c, r] = x.split('/'); return html`<button type="button" key=${c} onClick=${() => sayKana(c)} className="min-h-16 rounded-2xl bg-card border border-line hover:bg-soft"><span lang="ja" className="jp text-2xl sm:text-3xl font-bold block">${f(c)}</span><span className="text-mute">${r}</span></button>`; })}</div>`;
+  return html`<div className="space-y-6"><${Seg} label="Écriture" v=${k} on=${x => { setK(x); setSel(x === 'h' ? 'ぬ' : 'シ'); }} items=${[['h', 'Hiragana ひらがな'], ['k', 'Katakana カタカナ']]}/>
+    <p className="">${k === 'h' ? 'Des formes rondes, pour les mots japonais.' : 'Des formes droites, pour les mots étrangers : コーヒー, フランス.'}</p>
+    <div className="grid grid-cols-5 gap-2">${rows.map((r, ri) => { const cells = r.map((x, i) => { if (!x) return html`<span key=${ri + '-' + i}></span>`; const [c, ro] = x.split('/'); return html`<button type="button" key=${c} aria-expanded=${sel === c} onClick=${() => { setSel(c); sayKana(c); active(); }} className=${'min-h-20 rounded-2xl border-2 leading-tight ' + (sel === c ? 'bg-sun text-sunink border-sunink' : 'bg-card border-line hover:bg-soft')}><span lang="ja" className="jp text-4xl font-bold block">${c}</span><span className=${sel === c ? '' : 'text-mute'}>${ro}</span></button>`; });
+      const hit = r.find(x => x && x.split('/')[0] === sel); if (!hit) return cells; const [c, ro, tip] = hit.split('/'); const tw = PAIRS.filter(p => p.k.some(q => q[0] === c)).flatMap(p => p.k).filter(q => q[0] !== c);
+      return [...cells, html`<div key="d" className=${'col-span-5 grid sm:grid-cols-[auto_1fr] gap-5 items-center ' + CARD}><span lang="ja" className="jp text-9xl font-bold text-center leading-none">${c}</span><div className="space-y-3"><p className=" text-2xl font-bold">${ro}</p><p className="">${tip}</p>${tw.length > 0 && html`<p className=" font-medium text-warn">Attention, il ressemble à ${tw.map(q => q[0] + ' (' + q[1] + ')').join(', ')}. Compare-les dans « Les jumeaux ».</p>`}<${Listen} kana=${c}/></div></div>`]; })}</div>
+    <h2 className="text-2xl font-bold  pt-3">Avec deux points ou un rond</h2><p className="">Deux points ゛font vibrer la gorge : ka devient ga. Le rond ゜fait un « p ».</p>${mini(VOICED, 'grid-cols-5')}
+    <h2 className="text-2xl font-bold  pt-3">Les sons collés</h2><p className="">Un petit ゃ, ゅ ou ょ se colle au son d’avant : ki + ya = kya.</p>${mini(YOON, 'grid-cols-3 sm:grid-cols-6')}</div>`;
+}
+const Glyph = ({ c, m }) => html`<div className="relative mx-auto w-32 h-32 sm:w-36 sm:h-36 rounded-2xl bg-soft"><svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full" role="img" aria-label=${c}>
+  ${m === 'left' && html`<rect x="5" y="16" width="7" height="68" rx="3.5" fill="var(--sun)"/>`}${m === 'top' && html`<rect x="16" y="5" width="68" height="7" rx="3.5" fill="var(--sun)"/>`}${Array.isArray(m) && html`<circle cx=${m[0]} cy=${m[1]} r=${m[2]} fill="var(--sun)" opacity=".55"/>`}
+  <text x="50" y="80" textAnchor="middle" fontSize="82" fontWeight="700" fill="var(--ink)" className="jp" style=${{ letterSpacing: 0 }}>${c}</text></svg></div>`;
+function Pairs() { const [k, setK] = useState(0);
+  return html`<div className="space-y-5"><p className=" max-w-[60ch]">Le jaune montre l’endroit à regarder. Un seul détail suffit.</p><${Seg} label="Écriture" v=${k} on=${setK} items=${[[0, 'Katakana'], [1, 'Hiragana']]}/><div className="grid lg:grid-cols-2 gap-5">${PAIRS.filter(p => p.h === k).map(p => html`<${Pair} key=${p.k.map(x => x[0]).join('')} p=${p}/>`)}</div></div>`; }
+function Pair({ p }) { const [q, setQ] = useState(null); const [r, setR] = useState(null);
+  const ask = () => { const n = Math.floor(Math.random() * p.k.length); setQ(n); setR(null); sayKana(p.k[n][0]); };
+  return html`<article className=${CARD + 'space-y-5 flex flex-col'}><h2 className="text-xl font-semibold ">${p.tip}</h2><div className=${'grid gap-4 ' + (p.k.length > 2 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2')}>${p.k.map(x => html`<div key=${x[0]} className="space-y-2 text-center"><${Glyph} c=${x[0]} m=${x[2]}/><b className="text-2xl block">${x[1]}</b><p className=" leading-relaxed">${x[3]}</p><div className="flex justify-center [&>div]:justify-center"><${Listen} small kana=${x[0]}/></div></div>`)}</div>
+    <div className="mt-auto border-t border-line pt-4 space-y-3">${q === null ? html`<button type="button" className=${SOFT} onClick=${ask}><${Ic} n="Ear"/>Teste ton oreille</button>` : html`<div className="space-y-3"><p className=" font-medium">Lequel as-tu entendu ?</p><div className="flex flex-wrap gap-2">${p.k.map((x, i) => html`<button type="button" key=${i} onClick=${() => { setR(i); if (i === q) active(); }} className=${'jp w-16 h-16 rounded-2xl text-3xl font-bold border-2 ' + (r === i ? (i === q ? 'bg-goodbg border-good text-good' : 'bg-warnbg border-warn text-warn') : 'border-line hover:bg-soft')}>${x[0]}</button>`)}<button type="button" className=${SOFT} onClick=${() => sayKana(p.k[q][0], .7)}><${Ic} n="Turtle"/>Réécouter</button></div><div role="status">${r !== null && (r === q ? html`<p className=" text-good font-semibold">Oui, c’est ${p.k[q][1]} !</p>` : html`<p className=" text-warn">Non, celui-ci se lit ${p.k[r][1]}. Réessaie.</p>`)}</div>${r === q && html`<button type="button" className=${SOFT} onClick=${ask}>Encore un</button>`}</div>`}</div></article>`; }
+function Kanji() { const [open, setOpen] = useState({ 休: 1 });
+  return html`<div className="space-y-5"><p className=" max-w-[60ch]">Un kanji, c’est un assemblage de petites images. Devine le sens, puis assemble. Ces histoires aident la mémoire. Elles ne sont pas toujours l’origine historique.</p>
+    <div className="grid lg:grid-cols-2 gap-5">${KANJI.map(([k, fr, parts, story, w, ro, wfr]) => html`<article key=${k} className=${CARD + 'space-y-4'}><div className="flex flex-wrap items-center gap-2">${parts.map((p, i) => html`<${React.Fragment} key=${i}>${i > 0 && html`<span className="text-2xl text-mute">+</span>`}<span className="rounded-2xl bg-soft px-3 py-2 text-center"><span lang="ja" className="jp text-4xl font-bold block">${p[0]}</span><span className="text-[.95rem]">${p[1]}</span></span><//>`)}<span className="text-2xl text-mute">=</span>${open[k] ? html`<span className="rounded-2xl bg-sun text-sunink px-4 py-2 text-center"><span lang="ja" className="jp text-6xl font-bold block">${k}</span><b>${fr}</b></span>` : html`<button type="button" className=${MAIN + 'min-h-20'} onClick=${() => { setOpen({ ...open, [k]: 1 }); say(plain(w)); active(); }}><${Ic} n="Puzzle"/>Assembler</button>`}</div>
+      ${open[k] && html`<${React.Fragment}><p className=" text-lg">${story}</p><div className="border-t border-line pt-4 space-y-3"><div><${J} s=${w} c="text-3xl font-bold"/><${Ro}>${ro}<//></div><p className=" font-medium">${wfr}</p><${Listen} small t=${plain(w)}/></div><//>`}</article>`)}</div></div>`; }
+
+/* ============================ CADRE ============================ */
+const TABS = [['parcours', 'Parcours', 'BookOpen', Lesson], ['parler', 'Parler', 'MessageCircle', Talk], ['ecouter', 'Écouter', 'Headphones', Cards], ['lire', 'Lire', 'Languages', Read]];
+const Tog = ({ k, n, d }) => { const s = useS(); return html`<button type="button" aria-pressed=${s[k]} onClick=${() => set({ [k]: !s[k] })} className=${'min-h-12 px-3.5 rounded-2xl border-2 font-medium inline-flex items-center gap-2 ' + (s[k] ? 'bg-card border-ink' : 'border-line text-mute')}><${Ic} n=${s[k] ? 'Eye' : 'EyeOff'} s=${20}/>${n}${d && html`<span className="jp hidden sm:inline">${d}</span>`}</button>`; };
+function Comfort() { const s = useS(), a = useA();
+  return html`<section className=${CARD + 'grid md:grid-cols-2 gap-6 mb-8'} aria-label="Réglages de confort">
+    <div className="space-y-2"><b className="font-semibold">Taille du texte</b><${Seg} label="Taille du texte" v=${s.size} on=${v => set({ size: v })} items=${[[1, 'Normal'], [1.125, 'Grand'], [1.25, 'Très grand']]}/></div>
+    <div className="space-y-2"><b className="font-semibold">Espacement</b><${Seg} label="Espacement" v=${s.wide} on=${v => set({ wide: v })} items=${[[false, 'Aéré'], [true, 'Très aéré']]}/></div>
+    <div className="space-y-2"><b className="font-semibold">Fond</b><${Seg} label="Fond" v=${s.mode} on=${v => set({ mode: v })} items=${[['auto', 'Automatique'], ['clair', 'Crème'], ['sombre', 'Sombre doux']]}/></div>
+    <div className="space-y-2"><b className="font-semibold">Décor</b><${Seg} label="Décor" v=${s.deco} on=${v => set({ deco: v })} items=${[[true, 'Estampe'], [false, 'Calme']]}/></div>
+    <div className="space-y-2"><b className="font-semibold">Voix japonaise</b>${a.voices.length ? html`<select id="voix" aria-label="Voix japonaise" value=${s.voice} onChange=${e => { set({ voice: e.target.value }); say('こんにちは'); }} className="block w-full min-h-12 rounded-2xl border-2 border-line bg-card px-3 text-ink"><option value="">Choix automatique</option>${a.voices.map(v => html`<option key=${v.voiceURI} value=${v.voiceURI}>${v.name}</option>`)}</select>` : html`<p className="">Ton appareil n’annonce pas de voix japonaise. Tu peux en ajouter une :</p>`}
+      <details className="text-[.95rem]"><summary className="cursor-pointer min-h-11 py-2 font-medium">Installer une voix</summary><ul className="pl-5 list-disc space-y-1 "><li>iPhone, iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Japonais.</li><li>Mac : Réglages Système, Accessibilité, Contenu énoncé, Voix système.</li><li>Android : Paramètres, Synthèse vocale, installer le japonais.</li><li>Windows : Paramètres, Heure et langue, Voix, ajouter le japonais.</li><li>Puis recharge la page.</li></ul></details></div></section>`; }
+function App() {
+  const s = useS(), a = useA(); const [cf, setCf] = useState(false);
+  useEffect(() => { const h = () => { const t = location.hash.slice(1); if (TABS.some(x => x[0] === t)) set({ tab: t }); }; h(); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
+  useEffect(() => { const r = document.documentElement; r.style.fontSize = s.size * 100 + '%'; r.classList.toggle('wide', s.wide); if (s.mode === 'auto') delete r.dataset.mode; else r.dataset.mode = s.mode; }, [s.size, s.wide, s.mode]);
+  const go = t => { stop(); set({ tab: t }); try { history.replaceState(null, '', '#' + t); } catch {} scrollTo(0, 0); };
+  const V = (TABS.find(t => t[0] === s.tab) || TABS[0])[3]; const n = streakNow(s), w = acquired(s);
+  return html`<div className="pb-[4.6rem] md:pb-0">
+    <header className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2"><p className=" text-xl font-bold flex items-center gap-2.5"><span lang="ja" className="jp bg-red text-[#FFFDF9] rounded-lg px-2.5 py-0.5 font-extrabold -rotate-3">話そう</span>Hanasō</p>
+      <p className=" flex gap-5 font-medium"><span className="inline-flex items-center gap-1.5"><${Ic} n="Flame" color="var(--v)" fill="var(--sun)"/>${n} jour${n > 1 ? 's' : ''}</span><span className="inline-flex items-center gap-1.5"><${Ic} n="Star" color="var(--v)" fill="var(--sun)"/>${w} acquis</span></p></header>
+    <div className="sticky top-0 z-20 bg-bg border-b-3 border-ink mb-7"><div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <nav aria-label="Onglets" className="fixed md:static inset-x-0 bottom-0 z-30 bg-card md:bg-transparent border-t md:border-0 border-line grid grid-cols-4 md:flex md:gap-1.5 p-1.5 md:p-0">${TABS.map(([k, t, ic]) => html`<button type="button" key=${k} onClick=${() => go(k)} aria-current=${s.tab === k ? 'page' : null} className=${'min-h-14 md:min-h-12 rounded-2xl px-1 md:px-4 flex flex-col md:flex-row items-center justify-center md:gap-2 font-medium text-[15px] tracking-normal ' + (s.tab === k ? 'bg-red text-[#FFFDF9]' : 'hover:bg-soft')}><${Ic} n=${ic}/>${t}</button>`)}</nav>
+      <div className="flex flex-wrap gap-2 w-full md:w-auto"><${Tog} k="furi" n="Furigana"/><${Tog} k="ro" n="Romaji"/><button type="button" aria-expanded=${cf} aria-label="Confort" title="Confort" onClick=${() => { setCf(!cf); scrollTo(0, 0); }} className=${'min-h-12 w-12 shrink-0 ml-auto rounded-2xl grid place-items-center ' + (cf ? 'bg-ink text-bg' : 'bg-soft')}><${Ic} n="Settings2"/></button></div></div></div>
+    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p className="">${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}<${V}/></main><${Foot}/></div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
