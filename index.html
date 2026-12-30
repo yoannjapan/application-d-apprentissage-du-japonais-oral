@@ -154,9 +154,9 @@ const LINES = {}; /* phrase entière -> blocs, pour les allumer pendant l'écout
 const L = (d, fr) => { const t = parse(d); LINES[t.map(x => x.j.replace(/\[[^\]]*\]/g, '')).join('')] = t; return { t, fr }; };
 
 /* Carte affichée à l'accueil. Changer « id » pour annoncer une nouveauté à tout le monde. */
-const NEWS = { id: '2026-12-30-aide',
+const NEWS = { id: '2026-12-30-merci',
   neuf: ['Commence par la leçon du jour. Touche un mot japonais pour voir son explication.'],
-  maj: ['Un problème ou une idée ? Va dans l’onglet Aide pour écrire à YoannJapan.'],
+  maj: ['Merci d’avoir téléchargé Hanasō ! Je suis vraiment content que tu l’utilises.', 'Maintenant, tu peux m’écrire si tu as un problème avec l’application.', 'N’hésite pas à me faire des retours. Ça m’aide à l’améliorer.'],
   tous: 'L’application est souvent mise à jour. Les nouveautés arrivent toutes seules, et ta progression est gardée.' };
 
 const LESSONS = [
@@ -595,10 +595,12 @@ function ProfPicker({ close }) { const s = useS(), a = useA(); const pick = id =
         <button type="button" aria-label=${'Choisir ' + p.name} aria-pressed=${mine} className=${MAIN + 'w-full'} onClick=${() => pick(p.id)}><${Ic} n="Check"/>${mine ? 'Mon professeur' : 'Choisir'}</button></div></article>`; })}</div>
     <div className="space-y-2"><button type="button" className=${SOFT} onClick=${() => pick('tel')}><${Ic} n="Smartphone"/>Garder la voix du téléphone</button><p className="text-mute">Tu pourras changer dans les réglages, en haut à droite.</p></div></section>`; }
 /* Carte d'accueil : bienvenue pour les nouveaux, nouveautés pour les autres */
-function News() { const s = useS(); const [neuf] = useState(() => !Object.keys(s.done).length && !s.streak && !Object.keys(s.cards).length); if (s.news === NEWS.id) return null;
-  return html`<section aria-label="Message" className="relative bg-card border-3 border-ink rounded-3xl p-5 mb-10 shadow-[6px_6px_0_var(--red)] space-y-3"><h2 className="text-2xl font-bold flex items-center gap-3"><${Ic} n=${neuf ? 'PartyPopper' : 'Sparkles'} s=${28}/>${neuf ? 'Bienvenue dans Hanasō !' : 'L’application a été mise à jour'}</h2>
-    ${(neuf ? NEWS.neuf : NEWS.maj).map(t => html`<${Fr} key=${t} t=${t}/>`)}<${Fr} t=${NEWS.tous}/>
-    <button type="button" className=${MAIN} onClick=${() => { stop(); set({ news: NEWS.id }); }}><${Ic} n="Check"/>J’ai compris</button></section>`; }
+/* Déjà installée avant cette ouverture ? À savoir au démarrage, avant le choix du professeur. */
+const DEJA = !!(S.news || S.prof !== null || S.streak || Object.keys(S.done).length || Object.keys(S.cards).length);
+function News() { const s = useS(), neuf = !DEJA; if (s.news === NEWS.id) return null;
+  return html`<section aria-label="Message" className="relative bg-card border-3 border-ink rounded-3xl p-5 mb-10 shadow-[6px_6px_0_var(--red)] space-y-3"><h2 className="text-2xl font-bold flex items-center gap-3 leading-tight">${neuf ? html`<${Ic} n="PartyPopper" s=${28}/>Bienvenue dans Hanasō !` : html`<${Chibi} c=${CH0} pose="bras" joy cls="h-24 shrink-0"/>Un message de YoannJapan`}</h2>
+    ${(neuf ? NEWS.neuf : NEWS.maj).map(t => html`<${Fr} key=${t} t=${t}/>`)}${neuf && html`<${Fr} t=${NEWS.tous}/>`}
+    <div className="flex flex-wrap gap-3"><button type="button" className=${MAIN} onClick=${() => { stop(); set({ news: NEWS.id }); }}><${Ic} n="Check"/>J’ai compris</button>${!neuf && html`<button type="button" className=${SOFT + 'min-h-14'} onClick=${() => { stop(); set({ news: NEWS.id, tab: 'aide' }); scrollTo(0, 0); }}><${Ic} n="MessageCircle"/>M’écrire</button>`}</div></section>`; }
 /* Petites vagues qui s'enroulent, répétées sur toute la largeur */
 const curls = (y, w, x0 = 0, end = 1260) => { const k = w / 120; let d = `M${x0 - w} 400V${y + 40 * k}`; for (let x = x0 - w; x < end; x += w) { const p = (a, b) => `${(x + a * k).toFixed(1)} ${(y + b * k).toFixed(1)}`; d += `L${p(0, 40)}C${p(34, 40)} ${p(42, 0)} ${p(80, 0)}C${p(106, 0)} ${p(112, 22)} ${p(97, 29)}C${p(97, 17)} ${p(83, 13)} ${p(77, 22)}C${p(70, 34)} ${p(92, 42)} ${p(120, 40)}`; } return d + `V400Z`; };
 const Curl = ({ y, w, x, fill }) => html`<path d=${curls(y, w, x)} fill=${fill} stroke="var(--foam)" strokeWidth=${w / 17} strokeLinejoin="round"/>`;
