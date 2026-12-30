@@ -25,7 +25,7 @@ for(let s=0;s<2;s++){await p.locator('button:has-text("Commencer")').nth(s).clic
 // cartes
 if(part=='2'){p=await mk(1000,900);
 await nav(p,'Écouter');await p.click('button:has-text("Écouter 10")');await p.click('text=Retourner la carte');await p.screenshot({path:out+'/d5.png'});await p.click('button:has-text("À revoir")');
-for(let i=0;i<10;i++){await p.click('text=Retourner la carte');await p.click('button:has-text("Acquis")')}
+for(let i=0;i<10;i++){await p.click('text=Retourner la carte');await p.click('main button:has-text("Acquis")')}
 console.log('cartes:',await p.locator('main h1').innerText(),'|',await p.locator('header').first().innerText(),'|',(await p.evaluate(()=>said.slice(-3))).join());
 await nav(p,'Lire');await p.click('text=Les jumeaux');await p.waitForTimeout(500);await p.screenshot({path:out+'/k1.png',fullPage:true});await p.click('button:text-is("Hiragana")');await p.waitForTimeout(500);await p.screenshot({path:out+'/k2.png',fullPage:true});
 console.log('avant',await p.evaluate(()=>localStorage['hanaso-v1'].length));await p.reload();console.log('après',await p.evaluate(()=>(localStorage['hanaso-v1']||'').slice(0,300)));await p.waitForSelector('main h1');console.log('après rechargement:',await p.locator('header').first().innerText());
