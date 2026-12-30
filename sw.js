@@ -1,8 +1,13 @@
 /* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
-const V = 'hanaso-ce04e0ea14';
+const V = 'hanaso-b813f15673';
 const FILES = [
   "./",
+  "ecoute/oreille.js",
+  "ecoute/relaxed/chibi_asr.js",
+  "ecoute/relaxed/chibi_asr_bg.wasm",
+  "ecoute/simd/chibi_asr.js",
+  "ecoute/simd/chibi_asr_bg.wasm",
   "fonts/lexend.woff2",
   "fonts/mplus-400.woff2",
   "fonts/mplus-500.woff2",

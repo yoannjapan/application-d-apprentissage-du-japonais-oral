@@ -546,9 +546,8 @@ const Sent = ({ l, big }) => { const a = useA(), { trad } = useS(), on = a.now =
 const Legend = () => html`<ul className="flex flex-wrap gap-x-5 gap-y-1 text-[.95rem] list-none p-0" aria-label="Code couleur">${Object.entries(ROLE).map(([k, n]) => html`<li key=${k} className="inline-flex items-center gap-2 font-medium" style=${{ color: `var(--${k})` }}><span className=${'w-5 h-4 border-2 ' + (k === 'p' ? 'rounded-full' : 'rounded-sm')} style=${{ background: `var(--${k}b)`, borderColor: `var(--${k})` }}></span>${n}</li>`)}</ul>`;
 
 /* Parler au micro. On enregistre la voix, puis on l'écoute à côté du modèle : cela marche aussi dans l'app installée sur iPhone.
-   La reconnaissance vocale, elle, y est bloquée par Apple : elle n'est proposée qu'ailleurs. */
+   La reconnaissance vocale du téléphone y est bloquée par Apple : l'app a donc sa propre oreille (dossier ecoute/), qui n'envoie rien. */
 const IOSAPP = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.standalone === true;
-const SR = !IOSAPP && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const MIC = { bloque: 'Le micro est bloqué. Ferme l’application, ouvre-la à nouveau, puis autorise le micro quand le téléphone le demande.',
   iphone: 'L’iPhone bloque le micro. Ouvre Réglages, puis Apps, puis Safari. Touche Microphone, et choisis Demander. Ensuite, ferme Hanasō et ouvre-la à nouveau.',
   android: 'Le téléphone bloque le micro. Dans Chrome, ouvre Paramètres, puis Paramètres des sites, puis Micro, et autorise Hanasō.',
@@ -570,38 +569,68 @@ async function propre(blob) {
   const y = x.slice(Math.max(0, on[0] - 8) * n, Math.min(lv.length, on[on.length - 1] + 14) * n), pk = y.reduce((a, b) => Math.max(a, Math.abs(b)), 0), g = Math.min(12, .85 / pk);
   return wav(y, d.sampleRate, g);
 }
-const Say = ({ j }) => { const a = useA(), [st, setSt] = useState(''), [err, setErr] = useState(''), [code, setCode] = useState(''), [moi, setMoi] = useState(null), r = useRef({ n: 0 });
+const Say = ({ j }) => { const a = useA(), [st, setSt] = useState(''), [err, setErr] = useState(''), [code, setCode] = useState(''), [moi, setMoi] = useState(null), [av, setAv] = useState(null), or = useOreille(), r = useRef({ n: 0 });
   const coupe = () => { const q = r.current; clearTimeout(q.t); q.s?.getTracks().forEach(t => t.stop()); q.s = null; canal('playback'); };
-  useEffect(() => { setSt(''); setErr(''); setMoi(null); return () => { const q = r.current; q.n++; try { if (q.m?.state === 'recording') q.m.stop(); } catch {} coupe(); }; }, [j]);
+  useEffect(() => { setSt(''); setErr(''); setMoi(null); setAv(null); return () => { const q = r.current; q.n++; try { if (q.m?.state === 'recording') q.m.stop(); } catch {} coupe(); }; }, [j]);
   const fin = () => { const m = r.current.m; if (m?.state === 'recording') m.stop(); };
-  const go = async () => { if (st === 'on') return fin(); if (st) return; const q = r.current, n = ++q.n; stop(); setErr(''); setCode(''); setMoi(null);
+  const juge = async b => { const n = r.current.n; setAv({ niv: 'attend' }); const x = await entend(b).catch(() => null); if (n !== r.current.n) return; if (!x) return setAv({ niv: 'panne' }); if (!x.kana.replace(/[_？\s]/g, '')) return setAv({ niv: 'flou' }); const o = note(j, x); setAv(o); if (o.niv === 'bien') bravo(); else if (o.niv === 'non') missed(); };
+  const go = async () => { if (st === 'on') return fin(); if (st) return; const q = r.current, n = ++q.n; stop(); setErr(''); setCode(''); setMoi(null); setAv(null);
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return setErr('absent');
     setSt('ouvre');
-    try { const f = await ouvreMicro(); if (n !== q.n) return f.getTracks().forEach(t => t.stop()); q.s = f;
+    try { const f = await ouvreMicro(); if (n !== q.n) return f.getTracks().forEach(t => t.stop()); q.s = f; oreille();
       const m = q.m = new MediaRecorder(f), parts = []; m.ondataavailable = e => e.data.size && parts.push(e.data);
       m.onerror = () => { if (n !== q.n) return; q.n++; coupe(); setSt(''); setErr('rate'); };
-      m.onstop = async () => { if (n !== q.n) return; coupe(); setSt('range'); let b, bad; try { b = await propre(new Blob(parts, { type: m.mimeType })); } catch { bad = 1; } if (n !== q.n) return; setSt(''); if (b) { setMoi(b); active(); } else setErr(bad ? 'rate' : 'vide'); };
+      m.onstop = async () => { if (n !== q.n) return; coupe(); setSt('range'); let b, bad; try { b = await propre(new Blob(parts, { type: m.mimeType })); } catch { bad = 1; } if (n !== q.n) return; setSt(''); if (b) { setMoi(b); active(); juge(b); } else setErr(bad ? 'rate' : 'vide'); };
       m.start(); setSt('on'); q.t = setTimeout(fin, 10000);
     } catch (e) { if (n !== q.n) return; coupe(); setSt(''); setErr(e.quoi || 'rate'); setCode(e.code || e.name || ''); } };
   const joue = async deux => { const k = (deux ? 'deux' : 'moi') + j; if (A.key === k) return stop(); stop(); const id = A.seq; aSet({ key: k }); if (deux) { await speakOne(plain(j), 1, id); await new Promise(z => setTimeout(z, 350)); if (id !== A.seq) return; }
     await playClip(moi, 0, moi.byteLength, id, null, 'audio/wav').catch(() => setErr('rate')); if (id === A.seq) aSet({ key: '' }); };
   return html`<div className="space-y-3"><button type="button" onClick=${go} className=${SOFT + 'min-h-14 ' + (st === 'on' ? 'on ring-3 ring-red' : '')}><${Ic} n=${st === 'on' ? 'Square' : 'Mic'}/>${st === 'on' ? 'Je t’écoute… Touche pour finir' : st ? 'Un instant…' : moi ? 'Recommencer' : 'Dis-le au micro'}</button>
     <div role="status" className="space-y-3">${err && html`<${Fr} t=${MIC[err]}/>`}${err && code && html`<p className="text-mute text-[.95rem]">Code de panne : ${code}</p>`}
-    ${moi && !st && html`<div className="rounded-2xl border-2 border-ink bg-card text-ink p-4 space-y-3"><${Fr} t="Écoute le modèle, puis ta voix. Est-ce que le rythme se ressemble ?"/><div className="flex flex-wrap gap-3"><button type="button" className=${MAIN + 'min-h-14 ' + (a.key === 'deux' + j ? 'on' : '')} onClick=${() => joue(true)}><${Ic} n="Volume2"/>Comparer</button><button type="button" className=${SOFT + 'min-h-14 ' + (a.key === 'moi' + j ? 'on' : '')} onClick=${() => joue()}><${Ic} n="User"/>Ma voix</button></div><p className="text-mute">Ta voix reste sur ton appareil. Elle s’efface quand tu quittes la page.</p></div>`}</div>
-    ${SR && !st && html`<${Check} j=${j}/>`}</div>`; };
-/* Hors app iPhone : le navigateur écrit ce qu'il a entendu, et on compare avec la phrase */
-const norm = s => s.replace(/[\s、。！？!?…,.・]/g, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
-const close = (a, b) => { a = norm(a); b = norm(b); if (!a || !b) return 0; let p = Array(b.length + 1).fill(0); for (const x of a) { const n = [0]; for (let j = 1; j <= b.length; j++) n[j] = x === b[j - 1] ? p[j - 1] + 1 : Math.max(p[j], n[j - 1]); p = n; } return 2 * p[b.length] / (a.length + b.length); };
-const Check = ({ j }) => { const [st, setSt] = useState({}); const r = useRef();
-  useEffect(() => { setSt({}); return () => { try { r.current?.abort(); } catch {} }; }, [j]);
-  const go = () => { if (st.on) return r.current.stop(); stop(); const x = r.current = new SR(); x.lang = 'ja-JP'; x.maxAlternatives = 3; let got = false; const w = setTimeout(() => { if (!got) { got = true; try { x.abort(); } catch {} setSt({ off: 'Je n’ai rien entendu. Essaie encore.' }); } }, 12000);
-    x.onresult = e => { got = true; clearTimeout(w); const alts = [...e.results[0]].map(a => a.transcript); const sc = alts.map(a => Math.max(close(a, plain(j)), close(a, reading(j)))); const b = sc.indexOf(Math.max(...sc)); setSt({ heard: alts[b], sc: sc[b] }); if (sc[b] > .75) bravo(); active(); };
-    x.onerror = e => { if (got) return; got = true; clearTimeout(w); setSt({ off: e.error === 'no-speech' ? 'Je n’ai rien entendu. Essaie encore, plus près du micro.' : 'La vérification ne marche pas ici. Utilise plutôt « Dis-le au micro ».' }); };
-    x.onend = () => { clearTimeout(w); if (!got) setSt({ off: 'Je n’ai rien entendu. Essaie encore.' }); };
-    try { x.start(); setSt({ on: 1 }); } catch { setSt({ off: 'La vérification ne marche pas ici.' }); } };
-  return html`<div className="space-y-2"><button type="button" onClick=${go} className=${SOFT + (st.on ? 'on ring-3 ring-ink' : '')}><${Ic} n="SpellCheck"/>${st.on ? 'Je t’écoute…' : 'Vérifier mes mots'}</button>
-    <div role="status">${st.heard && html`<p>J’ai entendu : <span lang="ja" className="jp text-xl font-bold">${st.heard}</span><br/><b style=${{ color: st.sc > .75 ? 'var(--o)' : 'var(--v)' }}>${st.sc > .75 ? 'Très clair, bravo !' : st.sc > .45 ? 'Presque. Écoute en lent, puis réessaie.' : 'Pas encore. Écoute en lent, morceau par morceau.'}</b></p>`}
-    ${st.off && html`<p className="text-mute">${st.off}</p>`}</div></div>`; };
+    ${moi && !st && av && html`<div data-avis=${av.niv} className="rounded-2xl border-2 border-ink bg-card text-ink p-4 space-y-4">
+      ${av.niv !== 'attend' ? html`<${Fr} t=${AVIS[av.niv]} c="text-xl font-bold"/>` : or.etat === 'charge' && or.p < 100 && or.p > 0 ? html`<div className="space-y-2"><${Fr} t=${AVIS.charge}/><${Bar} v=${or.p / 100}/><p className="text-mute">${or.p} % de 18 Mo</p></div>` : html`<p className="text-lg font-medium">J’écoute ta voix…</p>`}
+      ${av.sons && html`<div lang="ja" className="jp flex flex-wrap gap-1.5" aria-label="Sons de la phrase">${av.sons.map(([x, ok], i) => html`<span key=${i} className="min-w-10 px-2 pt-1 pb-1.5 rounded-xl text-center text-2xl font-bold" style=${ok ? { color: 'var(--o)', background: 'var(--ob)' } : { color: 'var(--v)', background: 'var(--vb)', boxShadow: 'inset 0 -4px 0 var(--v)' }}>${x}</span>`)}</div>`}
+      <div className="flex flex-wrap gap-3"><button type="button" className=${MAIN + 'min-h-14 ' + (a.key === 'deux' + j ? 'on' : '')} onClick=${() => joue(true)}><${Ic} n="Volume2"/>Comparer</button><button type="button" className=${SOFT + 'min-h-14 ' + (a.key === 'moi' + j ? 'on' : '')} onClick=${() => joue()}><${Ic} n="User"/>Ma voix</button></div>
+      ${av.sons && html`<${Fr} t=${AVIS.musique}/>`}<p className="text-mute">Ta voix reste sur ton appareil. Elle s’efface quand tu quittes la page.</p></div>`}</div></div>`; };
+/* L'oreille : elle écrit en kana ce qu'elle entend. Chargée au premier usage du micro, puis gardée sur l'appareil. */
+const OR = { f: 'ecoute/chibi-asr-1d64ede8a7.gguf', taille: 17991840, w: null, etat: '', p: 0, n: 0, att: {}, subs: new Set() };
+const orSet = o => { Object.assign(OR, o); OR.subs.forEach(f => f()); };
+const useOreille = () => { const [, f] = useState(0); useEffect(() => { const g = () => f(x => x + 1); OR.subs.add(g); return () => { OR.subs.delete(g); }; }, []); return OR; };
+function oreille() {
+  if (OR.w || OR.etat === 'non') return; const perdu = () => { OR.w?.terminate(); Object.values(OR.att).forEach(f => f(null)); orSet({ w: null, att: {}, etat: 'panne' }); };
+  try { const w = new Worker('ecoute/oreille.js', { type: 'module' }); orSet({ w, etat: 'charge', p: 0 }); w.onerror = perdu;
+    w.onmessage = ({ data: d }) => { if (d.panne && !d.id) return perdu(); if (d.p) orSet({ p: d.p }); else if (d.pret) orSet({ etat: 'pret' }); else { OR.att[d.id]?.(d.panne ? null : d); delete OR.att[d.id]; } };
+    w.postMessage({ url: new URL(OR.f, location.href).href, taille: OR.taille }); } catch { orSet({ etat: 'panne', w: null }); }
+}
+/* Rend { kana, texte }, ou null si l'oreille ne peut pas répondre. Attend la fin du chargement. */
+async function entend(wavBuf) {
+  oreille(); if (!OR.w) return null; const d = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(wavBuf.slice(0)), son = Int16Array.from(d.getChannelData(0), v => Math.max(-32768, Math.min(32767, Math.round(v * 32767)))), id = ++OR.n;
+  return new Promise(z => { if (!OR.w) return z(null); OR.att[id] = z; OR.w.postMessage({ id, son }); });
+}
+/* Découpe en sons. は et へ écrits seuls dans la phrase se disent « wa » et « e ». Rend [écrit, dit]. */
+const kat = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
+const VOY = {}; ['アカサタナハマヤラワガザダバパャァヮ', 'イキシチニヒミリギジヂビピィ', 'ウクスツヌフムユルグズヅブプュゥヴ', 'エケセテネヘメレゲゼデベペェ', 'オコソトノホモヨロヲゴゾドボポョォ'].forEach((l, i) => [...l].forEach(c => { VOY[c] = 'アイウエオ'[i]; }));
+const dit = m => { let v = ''; return m.map(x => { let y = x.replace('ヲ', 'オ').replace('ヂ', 'ジ').replace('ヅ', 'ズ'); if (y === 'ー') y = v || 'ー'; else if (y === 'ウ' && v === 'オ') y = 'オ'; else if (y === 'イ' && v === 'エ') y = 'エ'; v = VOY[y[y.length - 1]] || ''; return y; }); };
+const coupeSons = k => k.match(/[ァ-ヴー][ャュョァィゥェォヮ]?/g) || [];
+function cible(j) {
+  const w = reading(j.replace(/\[([^\]]*)\]/g, (m, x) => '[' + x.replace(/は/g, '\u0001').replace(/へ/g, '\u0002') + ']')); let s = '';
+  for (let i = 0; i < w.length; i++) { const deb = !i || /[、。！？…「」\s・]/.test(w[i - 1]); s += w[i] === '\u0001' ? 'は' : w[i] === '\u0002' ? 'へ' : !deb && w[i] === 'は' ? '\u0003' : !deb && w[i] === 'へ' ? '\u0004' : w[i]; }
+  const e = s.match(/[ぁ-ゖァ-ヴー\u0003\u0004][ゃゅょャュョぁぃぅぇぉァィゥェォ]?/g) || [];
+  const d = dit(e.map(x => kat(x.replace('\u0003', 'わ').replace('\u0004', 'え')))); return e.map((x, i) => [x.replace('\u0003', 'は').replace('\u0004', 'へ'), d[i]]);
+}
+/* Compare son par son. Deux sons de suite manqués = un mot à refaire, jamais « bravo ». Un son voisin (même voyelle), une longueur ou un petit っ oublié coûtent moins cher. */
+function note(j, r) {
+  const T = cible(j), a = T.map(x => x[1]), b = dit(coupeSons(kat(r.kana))), v = x => VOY[x[x.length - 1]] || x, faible = (l, i) => l[i] === 'ッ' || l[i] === 'ン' || (i > 0 && l[i].length === 1 && 'アイウエオ'.includes(l[i]) && v(l[i - 1]) === l[i]);
+  const D = [[0]]; for (let i = 1; i <= a.length; i++) D[i] = [D[i - 1][0] + (faible(a, i - 1) ? .5 : 1)]; for (let k = 1; k <= b.length; k++) D[0][k] = D[0][k - 1] + (faible(b, k - 1) ? .4 : .8);
+  const sub = (x, y) => x === y ? 0 : v(x) === v(y) ? .6 : 1;
+  for (let i = 1; i <= a.length; i++) for (let k = 1; k <= b.length; k++) D[i][k] = Math.min(D[i - 1][k - 1] + sub(a[i - 1], b[k - 1]), D[i - 1][k] + (faible(a, i - 1) ? .5 : 1), D[i][k - 1] + (faible(b, k - 1) ? .4 : .8));
+  const ok = Array(a.length).fill(false); let i = a.length, k = b.length; while (i > 0 && k > 0) { const e = 1e-9; if (Math.abs(D[i][k] - D[i - 1][k - 1] - sub(a[i - 1], b[k - 1])) < e) { ok[i - 1] = a[i - 1] === b[k - 1]; i--; k--; } else if (Math.abs(D[i][k] - D[i - 1][k] - (faible(a, i - 1) ? .5 : 1)) < e) i--; else k--; }
+  const net = x => x.replace(/[\s、。！？!?…,.・「」]/g, ''), pareil = net(r.texte || '') === net(plain(j)); let sc = Math.max(0, 1 - D[a.length][b.length] / a.length); if (pareil) { sc = 1; ok.fill(true); }
+  return { sc, sons: T.map((x, i) => [x[0], ok[i]]), niv: sc >= SEUIL[0] && !ok.some((x, i) => !x && ok[i + 1] === false) ? 'bien' : sc >= SEUIL[1] ? 'presque' : 'non' };
+}
+const SEUIL = [.8, .45];
+const AVIS = { flou: MIC.vide, bien: 'Très clair, bravo !', presque: 'Presque ! Redis bien les sons en orange.', non: 'Pas encore. Écoute en lent, puis répète morceau par morceau.',
+  charge: 'Je prépare l’oreille de l’application. C’est une seule fois. En attendant, compare ta voix avec le modèle.', panne: 'Je ne peux pas vérifier ici. Compare ta voix avec le modèle.', musique: 'Je vérifie les sons, pas la mélodie. Pour la mélodie, écoute et compare.' };
 
 /* ============================ DÉCOR : estampe pop ============================ */
 /* Seigaiha : le motif traditionnel des vagues en écailles */

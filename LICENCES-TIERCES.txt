@@ -518,3 +518,10 @@ Jessica et Pierre : Piper, modèle fr_FR-upmc-medium, corpus UPMC
   avant toute vente de l'application.
 
 Ces voix n'appartiennent pas à YoannJapan.
+
+======================================================================
+Vérification de la prononciation (ecoute/)
+======================================================================
+Moteur chibi-runtime et modèle chibi-asr, par Simulacra (Apache 2.0)
+  https://github.com/simulacra-inc/chibi-runtime
+  https://github.com/simulacra-inc/chibi-asr
