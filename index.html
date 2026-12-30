@@ -155,6 +155,13 @@ const LINES = {}; /* phrase entière -> blocs, pour les allumer pendant l'écout
 const L = (d, fr) => { const t = parse(d); LINES[t.map(x => x.j.replace(/\[[^\]]*\]/g, '')).join('')] = t; return { t, fr }; };
 
 /* Carte affichée à l'accueil. Changer « id » pour annoncer une nouveauté à tout le monde. */
+/* Fenêtre « Mise à jour faite ! » au démarrage. Pour annoncer une mise à jour : changer id et les lignes [icône, texte].
+   Chaque personne la voit une seule fois. Les nouveaux venus ne la voient pas. */
+const NOUV = { id: '2026-12-30-tests', intro: 'L’application vient d’être mise à jour. Ta progression est gardée.', l: [
+  ['Mic', 'Au micro, l’application te dit si ta prononciation est bonne.'],
+  ['ClipboardCheck', 'Un petit test finit chaque leçon et ouvre la suivante.'],
+  ['Volume2', 'Dans les leçons, le son part tout seul.'],
+  ['Flame', 'La page « Mes progrès » montre tes jours et tes leçons.']] };
 const NEWS = { id: '2026-12-30-merci',
   neuf: ['Commence par la leçon du jour. Touche un mot japonais pour voir son explication.'],
   maj: ['Merci d’avoir téléchargé Hanasō ! Je suis vraiment content que tu l’utilises.', 'Maintenant, tu peux m’écrire si tu as un problème avec l’application.', 'N’hésite pas à me faire des retours. Ça m’aide à l’améliorer.'],
@@ -372,7 +379,7 @@ const day = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); r
 
 /* Petit magasin d'état partagé, sauvegardé dans localStorage */
 const KEY = 'hanaso-v1';
-const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, trad:true, son:'koto', faux:'ohoh', auto:true, news:'', voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, test:{}, jours:[], scenes:{}, ui:{} };
+const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, trad:true, son:'koto', faux:'ohoh', auto:true, vu:'', news:'', voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, test:{}, jours:[], scenes:{}, ui:{} };
 let S; try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = { ...DEF }; }
 S.son = { cloche: 'koto', etoile: 'furin' }[S.son] || S.son;   // anciens sons, remplacés
 const subs = new Set();
@@ -695,6 +702,13 @@ function Bubble() { const s = useS(); const [b, setB] = useState(null); C.f = se
       <div className="flex flex-col gap-1.5"><button type="button" aria-label="Fermer" onClick=${() => setB(null)} className="w-11 h-11 rounded-full grid place-items-center hover:bg-soft"><${Ic} n="X"/></button><button type="button" aria-label="Écouter l’encouragement" onClick=${() => say([plain(b.m[0]), [b.m[2], 'fr']], .9)} className="w-11 h-11 rounded-full bg-sun text-sunink border-2 border-sunink grid place-items-center"><${Ic} n="Volume2"/></button></div>
       <span className="absolute -right-[11px] bottom-6 w-4 h-4 rotate-45 bg-card border-t-3 border-r-3 border-ink"></span></div>
     <${Chibi} c=${s.chibi || CH0} joy=${b.kind === 'fin'} pose=${b.kind === 'dur' ? 'poing' : 'bras'} cls="w-24 sm:w-28 shrink-0"/></div>`}</div>`; }
+/* Au démarrage, après une mise à jour */
+function Nouveautes() { const s = useS(), a = useA(), b = useRef(), ouvert = s.vu !== NOUV.id, ferme = () => { stop(); set({ vu: NOUV.id }); };
+  useEffect(() => { if (!ouvert) return; b.current?.focus({ preventScroll: true }); document.body.style.overflow = 'hidden'; const f = e => e.key === 'Escape' && ferme(); addEventListener('keydown', f); return () => { document.body.style.overflow = ''; removeEventListener('keydown', f); }; }, [ouvert]);
+  return ouvert ? html`<div className="fixed inset-0 z-50 bg-black/55 grid place-items-center px-4 py-[calc(1rem+env(safe-area-inset-top))]" onClick=${e => e.target === e.currentTarget && ferme()}><section role="dialog" aria-modal="true" aria-labelledby="nouv" className="pop bg-card text-ink border-3 border-ink rounded-3xl w-full max-w-md max-h-full overflow-y-auto shadow-[6px_6px_0_var(--red)]">
+    <div className="p-5 space-y-4"><div className="flex items-center gap-3"><${Chibi} c=${s.chibi || CH0} pose="bras" joy cls="w-20 shrink-0"/><h2 id="nouv" className="text-2xl font-bold leading-tight">Mise à jour faite !</h2></div>
+    <p className="font-medium">${NOUV.intro}</p><ul className="list-none p-0 space-y-3">${NOUV.l.map(([ic, t]) => html`<li key=${t} className="flex items-start gap-3"><span className="w-10 h-10 shrink-0 rounded-full bg-soft grid place-items-center"><${Ic} n=${ic}/></span><span className="pt-1.5">${t}</span></li>`)}</ul></div>
+    <div className="sticky bottom-0 bg-card border-t-2 border-line p-4 flex flex-wrap gap-3"><button type="button" ref=${b} className=${MAIN + 'min-h-14 text-lg flex-1 whitespace-nowrap'} onClick=${ferme}><${Ic} n="Check"/>C’est compris</button><button type="button" className=${SOFT + 'min-h-14 ' + (a.key === 'nouv' ? 'on' : '')} onClick=${() => a.key === 'nouv' ? stop() : say([NOUV.intro, ...NOUV.l.map(x => x[1])].flatMap(t => frParts(t)), .85, 'nouv')}><${Ic} n="Ear"/>Écouter</button></div></section></div>` : null; }
 /* Après une erreur : le chibi fait une tête triste, deux secondes, puis s'en va */
 function Triste() { const s = useS(), [k, setK] = useState(0); useEffect(() => { let t; const f = () => { clearTimeout(t); setK(Date.now()); t = setTimeout(() => setK(0), 2400); }; addEventListener('triste', f); return () => { clearTimeout(t); removeEventListener('triste', f); }; }, []);
   return k && s.cheer ? html`<div key=${k} id="triste" aria-hidden="true" className="pop fixed z-20 right-3 md:right-6 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] md:bottom-6 pointer-events-none w-28 h-28 rounded-full border-3 border-ink bg-[#BFE6F5] overflow-hidden"><${Chibi} c=${s.chibi || CH0} triste cls="w-28 mt-1"/></div>` : null; }
@@ -715,6 +729,7 @@ function ProfPicker({ close }) { const s = useS(), a = useA(); const pick = id =
 /* Carte d'accueil : bienvenue pour les nouveaux, nouveautés pour les autres */
 /* Déjà installée avant cette ouverture ? À savoir au démarrage, avant le choix du professeur. */
 const DEJA = !!(S.news || S.prof !== null || S.streak || Object.keys(S.done).length || Object.keys(S.cards).length);
+if (!DEJA) set({ vu: NOUV.id });
 function News() { const s = useS(), neuf = !DEJA; if (s.news === NEWS.id) return null;
   return html`<section aria-label="Message" className="relative bg-card border-3 border-ink rounded-3xl p-5 mb-10 shadow-[6px_6px_0_var(--red)] space-y-3"><h2 className="text-2xl font-bold flex items-center gap-3 leading-tight">${neuf ? html`<${Ic} n="PartyPopper" s=${28}/>Bienvenue dans Hanasō !` : html`<${Chibi} c=${CH0} pose="bras" joy cls="h-24 shrink-0"/>Un message de YoannJapan`}</h2>
     ${(neuf ? NEWS.neuf : NEWS.maj).map(t => html`<${Fr} key=${t} t=${t}/>`)}${neuf && html`<${Fr} t=${NEWS.tous}/>`}
@@ -1037,7 +1052,7 @@ function App() {
     <div className="sticky top-0 z-20 bg-bg border-b-3 border-ink mb-7"><div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <nav aria-label="Onglets" className="fixed md:static inset-x-0 bottom-0 z-30 bg-card md:bg-transparent border-t md:border-0 border-line grid grid-cols-5 md:flex md:gap-1.5 p-1.5 md:p-0">${TABS.map(([k, t, ic]) => html`<button type="button" key=${k} onClick=${() => go(k)} aria-current=${s.tab === k ? 'page' : null} className=${'min-h-14 md:min-h-12 rounded-2xl px-0 md:px-3 flex flex-col md:flex-row items-center justify-center md:gap-2 font-medium text-[14px] md:text-[15px] tracking-normal ' + (s.tab === k ? 'bg-red text-[#FFFDF9]' : 'hover:bg-soft')}><${Ic} n=${ic}/>${t}</button>`)}</nav>
       <div className="flex flex-wrap gap-2 w-full md:w-auto"><${Tog} k="furi" n="Furigana"/><${Tog} k="ro" n="Romaji"/><button type="button" aria-expanded=${cf} aria-label="Confort" title="Confort" onClick=${() => { setCf(!cf); scrollTo(0, 0); }} className=${'min-h-12 w-12 shrink-0 ml-auto rounded-2xl grid place-items-center ' + (cf ? 'bg-ink text-bg' : 'bg-soft')}><${Ic} n="Settings2"/></button></div></div></div>
-    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}${ask ? html`<${ProfPicker} close=${() => { setPf(false); scrollTo(0, 0); }}/>` : mk ? html`<${ChibiMaker} close=${() => { setMk(false); scrollTo(0, 0); }}/>` : html`${s.tab === 'parcours' && !s.ui.run && html`<${News}/>`}<${V}/>`}</main><footer className="max-w-5xl mx-auto px-4 sm:px-6 mt-12 text-[.95rem] text-mute"><p>© 2026 <b className="font-semibold text-ink">YoannJapan</b>. Tous droits réservés.</p><p className="mt-1">Voix japonaises : <span lang="ja">VOICEVOX:冥鳴ひまり</span> (Yumi), <span lang="ja">VOICEVOX:玄野武宏</span> (Ken).</p><p className="mt-1">Voix françaises : Siwis (Kokoro, corpus SIWIS), Jessica et Pierre (Piper, corpus UPMC).</p></footer><${Foot}/><${Bubble}/><${Triste}/><${Petales}/></div>`;
+    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}${ask ? html`<${ProfPicker} close=${() => { setPf(false); scrollTo(0, 0); }}/>` : mk ? html`<${ChibiMaker} close=${() => { setMk(false); scrollTo(0, 0); }}/>` : html`${s.tab === 'parcours' && !s.ui.run && html`<${News}/>`}<${V}/>`}</main><footer className="max-w-5xl mx-auto px-4 sm:px-6 mt-12 text-[.95rem] text-mute"><p>© 2026 <b className="font-semibold text-ink">YoannJapan</b>. Tous droits réservés.</p><p className="mt-1">Voix japonaises : <span lang="ja">VOICEVOX:冥鳴ひまり</span> (Yumi), <span lang="ja">VOICEVOX:玄野武宏</span> (Ken).</p><p className="mt-1">Voix françaises : Siwis (Kokoro, corpus SIWIS), Jessica et Pierre (Piper, corpus UPMC).</p></footer><${Foot}/><${Bubble}/><${Triste}/><${Petales}/><${Nouveautes}/></div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 </script>

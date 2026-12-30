@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright'), http = require('http'), fs 
   const srv = http.createServer((q, r) => { const f = path.join('hanaso-github', q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', T[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(0);
   const { defaultBrowserType, ...ip } = devices['iPhone 13'], b = await chromium.launch();
   const mk = async (etat, o = {}) => { const c = await b.newContext({ ...ip, ...o }), p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', x => console.log('ERR', x.message));
-    await p.addInitScript(e => { if (!localStorage['hanaso-v1']) localStorage['hanaso-v1'] = JSON.stringify({ prof: 'tel', news: 'x', cheer: false, ...e }); }, etat); await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForSelector('main h1'); await p.evaluate(() => set({ news: NEWS.id })); return p; };
+    await p.addInitScript(e => { if (!localStorage['hanaso-v1']) localStorage['hanaso-v1'] = JSON.stringify({ prof: 'tel', news: 'x', cheer: false, ...e }); }, etat); await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForSelector('main h1'); await p.evaluate(() => set({ news: NEWS.id, vu: NOUV.id })); return p; };
   const large = async (p, n) => { const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) console.log('OVERFLOW', n, o); };
   /* joue un test entier : « faux » = numéros des questions à rater */
   const joue = async (p, faux, photo) => { await p.click('text=Commencer le test');
