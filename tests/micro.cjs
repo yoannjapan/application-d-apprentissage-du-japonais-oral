@@ -1,5 +1,5 @@
 /* Le micro : une vraie phrase japonaise jouée dans un faux micro, sur la version construite. ./build.sh avant. */
-const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const { chromium, devices } = require('./sans-accueil.cjs'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const out = process.argv[2] || 'captures', V = JSON.parse(fs.readFileSync('voix/voix.json')), e = V.t['私はフランス人です'], b0 = fs.readFileSync('voix/' + V.f);
 fs.writeFileSync(out + '/m.mp3', b0.subarray(e[0], e[0] + e[1])); execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', out + '/m.mp3', '-af', 'volume=0.25,adelay=700:all=1,apad=pad_dur=1.5', '-ar', '48000', '-ac', '1', out + '/voix.wav']); execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', '3', out + '/vide.wav']);
 const T = { '.html': 'text/html', '.js': 'text/javascript' };

@@ -24,7 +24,7 @@ r('</body>','''<script>
    Pendant l'utilisation, un bouton la propose pour ne pas couper une leçon. */
 if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, had = !!sw.controller, t0 = Date.now(); let reg, used = false, force = false;
-  addEventListener('pointerdown', () => { used = true; }, true);
+  addEventListener('pointerdown', e => { if (!e.target.closest('#accueil')) used = true; }, true);
   sw.addEventListener('controllerchange', () => {
     if (!had) return;
     if (force || (!used && Date.now() - t0 < 20000)) return location.reload();

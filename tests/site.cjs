@@ -1,5 +1,5 @@
 /* Vérifie hanaso-site/ : affichage, sons, inscription fermée puis ouverte. */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./sans-accueil.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const T = { '.html': 'text/html', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' }, out = process.argv[2] || 'captures'; let ouvert = false;
 (async () => {
   const srv = http.createServer((q, r) => { let c = ''; if (q.method === 'POST') { q.on('data', d => c += d); return q.on('end', () => { console.log('reçu :', q.url, decodeURIComponent(c)); r.end('merci'); }); }

@@ -1,5 +1,5 @@
 /* Choix du professeur, dans la version pour téléphone. */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./sans-accueil.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const got = []; let panne = false; const srv = http.createServer((q, r) => { const u = q.url.split('?')[0].slice(3) || 'index.html', f = path.join('hanaso-github', u); if (/prof-/.test(u)) got.push(u.split('-')[1]); if (!fs.existsSync(f) || (panne && /prof-/.test(u))) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', T[path.extname(f)] || 'text/plain'); r.end(fs.readFileSync(f)); }).listen(0);
 (async () => {

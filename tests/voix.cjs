@@ -1,5 +1,5 @@
 /* Voix enregistrées, dans la version pour téléphone : tout se lit, les blocs s'allument, rien ne manque. */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('./sans-accueil.cjs'), http = require('http'), fs = require('fs'), path = require('path');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 let mp3 = 0; const srv = http.createServer((q, r) => { const f = path.join('hanaso-github', q.url.split('?')[0].slice(3) || 'index.html'); if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } if (f.endsWith('.mp3')) mp3++; r.setHeader('content-type', T[path.extname(f)] || 'text/plain'); r.setHeader('cache-control', 'max-age=600'); r.end(fs.readFileSync(f)); }).listen(0);
 (async () => {

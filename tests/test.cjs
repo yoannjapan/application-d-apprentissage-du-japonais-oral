@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');const fs=require('fs');
+const {chromium}=require('./sans-accueil.cjs');const fs=require('fs');
 const map={'react.production':'react/umd/react.production.min.js','react-dom':'react-dom/umd/react-dom.production.min.js','lucide':'lucide-react/dist/umd/lucide-react.min.js','htm.umd':'htm/dist/htm.umd.js','@tailwindcss':'@tailwindcss/browser/dist/index.global.js'};
 (async()=>{const b=await chromium.launch();const out=process.argv[2],part=process.argv[3];let p,m;
 const mk=async(w,h,scheme='light')=>{const c=await b.newContext({viewport:{width:w,height:h},colorScheme:scheme,ignoreHTTPSErrors:true});const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/error|warn/.test(m.type())&&console.log(m.text().slice(0,200)));

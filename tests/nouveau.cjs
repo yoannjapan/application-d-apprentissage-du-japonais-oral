@@ -1,5 +1,5 @@
 /* La fenêtre « Mise à jour faite ! » : une fois, pour ceux qui ont déjà l'app. ./build.sh avant. */
-const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), out = process.argv[2] || 'captures', T = { '.html': 'text/html', '.js': 'text/javascript' };
+const { chromium, devices } = require('./sans-accueil.cjs'), http = require('http'), fs = require('fs'), path = require('path'), out = process.argv[2] || 'captures', T = { '.html': 'text/html', '.js': 'text/javascript' };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join('hanaso-github', q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', T[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(0);
   const { defaultBrowserType, ...ip } = devices['iPhone 13'], b = await chromium.launch(); let rate = 0; const ok = (n, v) => { if (!v) rate++; console.log(v ? 'ok  ' : 'RATÉ', n); };

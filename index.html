@@ -28,6 +28,18 @@ body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;font-family:
 ruby{ruby-align:center}rt{font-size:.46em;font-weight:500;letter-spacing:0;line-height:1.3}
 button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--s);outline-offset:2px}
 .boot{padding:20vh 20px;text-align:center;font-size:1.5rem}
+/* Page de démarrage */
+#accueil[hidden]{display:none!important}
+#accueil{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:1.5rem 1.25rem 24vh;box-sizing:border-box;text-align:center;overflow:hidden;cursor:pointer;transition:opacity .4s}
+#accueil.fini{opacity:0;pointer-events:none}
+#accueil .soleil{width:min(38vw,22vh,190px);animation:lever .9s ease-out}#accueil .soleil svg{display:block;width:100%;overflow:visible}
+#accueil p{margin:0}#accueil .nom{font-size:1.9rem;font-weight:700;line-height:1.2}
+#accueil .jp{font-size:clamp(1.6rem,7.4vw,2.5rem);font-weight:800;line-height:1.7}#accueil .jp span{display:inline-block}
+#accueil .ro{color:var(--mute)}#accueil .fr{font-size:1.25rem;font-weight:600;line-height:1.5;max-width:22em;text-wrap:balance}
+#accueil .mer{position:absolute;left:0;bottom:0;width:100%;height:19vh}#accueil .mer path{animation:houle 3.4s ease-in-out infinite alternate}#accueil .mer path:nth-child(2){animation-direction:alternate-reverse}
+#accueil .attente{position:absolute;bottom:calc(19vh + .6rem);color:var(--mute)}
+@media(max-height:480px){#accueil{gap:.5rem;padding-bottom:18vh}#accueil .attente{display:none}#accueil .nom{font-size:1.2rem}#accueil .jp{font-size:1.6rem;line-height:1.5}#accueil .ro{line-height:1.3}#accueil .fr{font-size:1.05rem;max-width:none}}
+@keyframes lever{from{transform:translateY(45vh);opacity:.4}}@keyframes houle{from{transform:translateX(-26px)}to{transform:translateX(26px)}}
 @keyframes pulse2{50%{transform:scale(1.12)}}.on svg{animation:pulse2 .8s infinite}
 @keyframes pop{from{transform:translateY(24px);opacity:0}}.pop{animation:pop .3s ease-out}
 @keyframes chute{0%{transform:translate3d(0,-12vh,0) rotate(0)}50%{transform:translate3d(var(--dx),50vh,0) rotate(200deg)}100%{transform:translate3d(0,112vh,0) rotate(420deg)}}.petale{position:absolute;top:0;transform:translateY(-12vh);animation:chute var(--t) linear var(--r) both}
@@ -40,6 +52,42 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js"></script>
 </head>
 <body>
+<div id="accueil" lang="fr" hidden></div>
+<script>
+/* Page de démarrage : le logo et un proverbe japonais, le même toute la journée. Une seule fois par ouverture.
+   Elle s'en va quand l'app est prête et qu'on a eu le temps de lire, ou dès qu'on touche l'écran.
+   Un proverbe : [japonais (« | » = coupure de ligne permise), romaji, français] */
+const PROVERBES = [
+  ['千里[せんり]の道[みち]も|一歩[いっぽ]から', 'senri no michi mo ippo kara', 'Le plus long voyage commence par un pas.'],
+  ['継続[けいぞく]は|力[ちから]なり', 'keizoku wa chikara nari', 'Continuer, c’est ta force.'],
+  ['七転[ななころ]び|八起[やお]き', 'nanakorobi yaoki', 'Tombe sept fois, relève-toi huit fois.'],
+  ['笑[わら]う門[かど]には|福[ふく]来[きた]る', 'warau kado ni wa fuku kitaru', 'Le bonheur vient chez ceux qui rient.'],
+  ['習[なら]うより|慣[な]れよ', 'narau yori nareyo', 'C’est en pratiquant qu’on apprend.'],
+  ['雨[あめ]降[ふ]って|地[じ]固[かた]まる', 'ame futte ji katamaru', 'Après la pluie, le sol est plus solide.'],
+  ['塵[ちり]も積[つ]もれば|山[やま]となる', 'chiri mo tsumoreba yama to naru', 'Petit à petit, on fait une montagne.'],
+  ['好[す]きこそ|物[もの]の上手[じょうず]なれ', 'suki koso mono no jōzu nare', 'On devient bon dans ce qu’on aime.'],
+  ['石[いし]の上[うえ]にも|三年[さんねん]', 'ishi no ue ni mo sannen', 'Avec de la patience, on y arrive.'],
+  ['一期[いちご]|一会[いちえ]', 'ichigo ichie', 'Chaque rencontre est unique.']];
+(() => {
+  const el = document.getElementById('accueil'), t0 = performance.now(); let vu = false, pret = false, passe = false;
+  try { vu = sessionStorage.getItem('accueil') === '1'; } catch {}
+  try { const m = JSON.parse(localStorage.getItem('hanaso-v1') || '{}').mode; if (m === 'clair' || m === 'sombre') document.documentElement.dataset.mode = m; } catch {}
+  window.appPrete = () => { pret = true; voir(); };
+  if (vu) { el.remove(); window.appPrete = () => {}; return; }
+  const d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), [j, ro, fr] = PROVERBES[n % PROVERBES.length];
+  const L = Math.max(800, Math.round(250 * innerWidth / (innerHeight * .19)));   // largeur de la mer : les vagues gardent leur taille sur grand écran
+  const onde = ([y, c, x0]) => { let q = `M${x0 - 200} 400V${y + 67}`; for (let x = x0 - 200; x < L + 300; x += 200) { const p = (a, b) => `${x + a * 1.667} ${y + b * 1.667}`; q += `L${p(0, 40)}C${p(34, 40)} ${p(42, 0)} ${p(80, 0)}C${p(106, 0)} ${p(112, 22)} ${p(97, 29)}C${p(97, 17)} ${p(83, 13)} ${p(77, 22)}C${p(70, 34)} ${p(92, 42)} ${p(120, 40)}`; } return `<path d="${q}V400Z" fill="${c}" stroke="#FFFDF9" stroke-width="9" stroke-linejoin="round"/>`; };
+  el.innerHTML = `<div class="soleil"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="150" fill="#E0123C"/><text x="150" y="214" text-anchor="middle" class="jp" style="font-size:184px;font-weight:800" fill="#FFFDF9">話</text></svg></div>
+    <p class="nom">Hanasō</p><div><p class="jp" lang="ja">${j.split('|').map(x => `<span>${x.replace(/([一-龯]+)\[([^\]]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>')}</span>`).join('')}</p><p class="ro" lang="ja-Latn">${ro}</p></div><p class="fr">${fr}</p>
+    <p class="attente">Chargement…</p><svg class="mer" viewBox="60 0 ${L} 250" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${[[8, '#FF4F93', -70], [62, '#2430A0', -150], [116, '#00A9BD', -40]].map(onde).join('')}</svg>`;
+  el.hidden = false;
+  const fin = () => { if (!el.isConnected || el.classList.contains('fini')) return; try { sessionStorage.setItem('accueil', '1'); } catch {} el.classList.add('fini'); setTimeout(() => el.remove(), 450); };
+  const voir = () => { if (!pret) return; const a = el.querySelector('.attente'); if (a) a.textContent = 'Touche pour commencer'; if (passe) return fin(); setTimeout(fin, Math.max(0, 4000 - (performance.now() - t0))); };
+  el.addEventListener('click', () => { passe = true; if (pret) fin(); });
+  addEventListener('keydown', () => { passe = true; if (pret) fin(); }, { once: true });
+  setTimeout(fin, 12000);   // sécurité : ne jamais rester bloqué ici
+})();
+</script>
 <div id="root"><p class="boot">Hanasō se prépare…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -1119,7 +1167,7 @@ function App() {
       <div className="flex flex-wrap gap-2 w-full md:w-auto"><${Tog} k="furi" n="Furigana"/><${Tog} k="ro" n="Romaji"/><button type="button" aria-expanded=${cf} aria-label="Confort" title="Confort" onClick=${() => { setCf(!cf); scrollTo(0, 0); }} className=${'min-h-12 w-12 shrink-0 ml-auto rounded-2xl grid place-items-center ' + (cf ? 'bg-ink text-bg' : 'bg-soft')}><${Ic} n="Settings2"/></button></div></div></div>
     <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}${ask ? html`<${ProfPicker} close=${() => { setPf(false); scrollTo(0, 0); }}/>` : mk ? html`<${ChibiMaker} close=${() => { setMk(false); scrollTo(0, 0); }}/>` : html`${s.tab === 'parcours' && !s.ui.run && html`<${News}/>`}<${V}/>`}</main><footer className="max-w-5xl mx-auto px-4 sm:px-6 mt-12 text-[.95rem] text-mute"><p>© 2026 <b className="font-semibold text-ink">YoannJapan</b>. Tous droits réservés.</p><p className="mt-1">Voix japonaises : <span lang="ja">VOICEVOX:冥鳴ひまり</span> (Yumi), <span lang="ja">VOICEVOX:玄野武宏</span> (Ken).</p><p className="mt-1">Voix françaises : Siwis (Kokoro, corpus SIWIS), Jessica et Pierre (Piper, corpus UPMC).</p></footer><${Foot}/><${Bubble}/><${Triste}/><${Petales}/><${Nouveautes}/></div>`;
 }
-ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`); requestAnimationFrame(() => requestAnimationFrame(() => appPrete()));
 </script>
 </body>
 </html>

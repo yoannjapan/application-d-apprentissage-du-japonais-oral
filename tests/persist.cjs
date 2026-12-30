@@ -1,5 +1,5 @@
 // La progression survit-elle au rechargement ? mode "init" = ancien test qui écrit au chargement ; "propre" = aucune écriture par le test
-const {chromium}=require('playwright'),fs=require('fs'),http=require('http');
+const {chromium}=require('./sans-accueil.cjs'),fs=require('fs'),http=require('http');
 const map={'react.production':'react/umd/react.production.min.js','react-dom':'react-dom/umd/react-dom.production.min.js','lucide':'lucide-react/dist/umd/lucide-react.min.js','htm.umd':'htm/dist/htm.umd.js','@tailwindcss':'@tailwindcss/browser/dist/index.global.js'};
 (async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync('index.html'))}).listen(0);const port=srv.address().port;const b=await chromium.launch();
 const one=async(url,init)=>{const c=await b.newContext();const p=await c.newPage();p.setDefaultTimeout(8000);await p.route(/cdnjs|jsdelivr/,r=>{const k=Object.keys(map).find(k=>r.request().url().includes(k));r.fulfill({contentType:'text/javascript',body:fs.readFileSync('node_modules/'+map[k])})});await p.route(/googleapis|gstatic/,r=>r.abort());
