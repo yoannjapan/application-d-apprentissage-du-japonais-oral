@@ -12,7 +12,7 @@ if(part=='1'){p=await mk(1000,900);await p.screenshot({path:out+'/d1.png',fullPa
 // leçon complète
 for(const s of['Mots','Dialogue','À toi']){await p.click(`section button:has-text("${s}") >> nth=-1`);await p.waitForTimeout(80);if(s=='Dialogue')await p.screenshot({path:out+'/d2.png'})}
 for(let q=0;q<3;q++){for(let i=0;i<3;i++){const f=p.locator('text=/^(Suivant|Terminer)$/');if(await f.count())break;await p.locator('section .grid.gap-3 button.flex-1').nth(i).click();await p.waitForTimeout(40)}await p.locator('button:has-text("Suivant"),button:has-text("Terminer")').first().click();await p.waitForTimeout(40)}
-console.log('leçon:',await p.locator('text=Bravo, leçon terminée').count(),await p.evaluate(()=>localStorage['hanaso-v1'].slice(0,400)));
+console.log('leçon:',await p.locator('text=Il reste le petit test').count(),await p.evaluate(()=>localStorage['hanaso-v1'].slice(0,400)));
 // scènes
 await nav(p,'Parler');await p.screenshot({path:out+'/d3.png',fullPage:true});
 for(let s=0;s<2;s++){await p.locator('button:has-text("Commencer")').nth(s).click();
