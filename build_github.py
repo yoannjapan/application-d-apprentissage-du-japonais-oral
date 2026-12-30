@@ -19,7 +19,31 @@ s=re.sub(r'<link rel="stylesheet" href="https://fonts[^>]*>','''<link rel="manif
 r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,viewport-fit=cover"')
 r('<style>\n/* Couleurs','<style>\n'+faces+'/* Encoche et barre du bas de l’iPhone */\nbody{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}\n@media(max-width:767px){nav[aria-label=Onglets]{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}#root>div{padding-bottom:calc(4.6rem + env(safe-area-inset-bottom))!important}}\nbutton{-webkit-tap-highlight-color:transparent;touch-action:manipulation}\n/* Couleurs')
 s=re.sub(r'https://cdn[^"]*/([^/"]+\.js)',lambda m:'vendor/'+('tailwind.js' if m.group(1)=='index.global.js' else m.group(1)),s)
-r('</body>',"<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>\n</body>")
+r('</body>','''<script>
+/* Mises à jour : au démarrage, la nouvelle version s'affiche toute seule.
+   Pendant l'utilisation, un bouton la propose pour ne pas couper une leçon. */
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, had = !!sw.controller, t0 = Date.now(); let reg, used = false, force = false;
+  addEventListener('pointerdown', () => { used = true; }, true);
+  sw.addEventListener('controllerchange', () => {
+    if (!had) return;
+    if (force || (!used && Date.now() - t0 < 20000)) return location.reload();
+    if (document.getElementById('maj')) return;
+    const b = document.createElement('button'); b.id = 'maj'; b.textContent = 'Nouvelle version : toucher pour voir';
+    b.style.cssText = 'position:fixed;z-index:50;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));min-height:56px;padding:8px 16px;border:3px solid #2B2730;border-radius:16px;background:#FFD11A;color:#2B2730;font-weight:600;font-family:inherit;font-size:1.0625rem';
+    b.onclick = () => location.reload(); document.body.append(b);
+  });
+  const check = () => reg && reg.update().catch(() => {});
+  sw.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; check(); }).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  window.hanasoUpdate = async () => {
+    if (document.getElementById('maj')) { location.reload(); return 'Je l’installe…'; }
+    try { force = true; const r = await reg.update(); if (r.installing || r.waiting) { setTimeout(() => { force = false; }, 60000); return 'Nouvelle version trouvée. Je l’installe…'; } force = false; return 'Tu as déjà la dernière version.'; }
+    catch { force = false; return 'Impossible de vérifier. Vérifie ta connexion internet.'; }
+  };
+}
+</script>
+</body>''')
 assert 'https://' not in re.sub(r'http://www.w3.org\S*','',s),re.findall(r'https://\S{0,60}',s)
 (G/'index.html').write_text(s)
 (G/'manifest.webmanifest').write_text(json.dumps({"name":"Hanasō, japonais oral","short_name":"Hanasō","description":"Apprendre le japonais oral, avec une lecture facilitée.","lang":"fr","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#FAF8F5","theme_color":"#FAF8F5","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False,indent=2))
