@@ -71,3 +71,7 @@ Les outils et polices de tiers gardent leurs licences : voir `LICENCES-TIERCES.t
 - Le vérifier : `node tests/site.cjs captures`.
 - Inscriptions : mettre l'adresse du formulaire Brevo dans `INSCRIPTION`. Tant qu'elle est vide, l'inscription est fermée.
 - Il lui faut sa propre adresse : le mode hors ligne de l'app s'étend à tout son dossier.
+
+## La vidéo de présentation
+
+`video/hanaso-30s.mp4` : 30 secondes, verticale. Pour la refaire : `./build.sh`, `node site/faire.cjs`, `python video/voix.py <dossier contenant ko/>`, puis `node video/faire.cjs`. La musique est fabriquée par `video/voix.py`.

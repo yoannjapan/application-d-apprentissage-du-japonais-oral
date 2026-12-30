@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><meta charset="utf-8"><title>Vidéo Hanasō</title>
+<style>
+@font-face{font-family:Lexend;font-weight:100 900;src:url(../hanaso-site/polices/lexend.woff2)}
+@font-face{font-family:M;font-weight:500;src:url(../hanaso-site/polices/mplus-500.woff2)}@font-face{font-family:M;font-weight:800;src:url(../hanaso-site/polices/mplus-800.woff2)}
+:root{color-scheme:light;--sun:#FFD11A;--red:#E0123C;--sea:#00A9BD;--deep:#2430A0;--foam:#FFFDF9;--ink:#2B2730}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;position:relative;font:500 46px/1.4 Lexend;color:var(--ink);word-spacing:.08em}
+.s{position:absolute;inset:0;overflow:hidden;visibility:hidden}.a{position:absolute}.jp{font-family:M;font-weight:800}
+.card{background:#FFFDF9;border:7px solid var(--ink);border-radius:52px;box-shadow:16px 16px 0 var(--red)}
+h1{font-size:104px;line-height:1.1;font-weight:700}h2{font-size:84px;line-height:1.14;font-weight:700;left:80px;width:920px;top:250px}
+#sub{left:70px;right:70px;top:1470px;text-align:center;z-index:9}#sub span{display:inline-block;background:var(--ink);color:#FFFDF9;border-radius:30px;padding:18px 34px;font-size:50px;line-height:1.4;font-weight:500}
+.mot{border-radius:36px;padding:22px 34px;text-align:center;border:8px solid transparent}.mot .jp{font-size:104px;line-height:1.25;display:block}.mot i{font-style:normal;font-size:42px;display:block}.mot b{font-weight:500;color:var(--ink);font-size:44px;display:block}
+.tel{width:540px;border:20px solid #17151B;border-radius:84px;box-shadow:0 0 0 5px #7FE9F0;top:445px}
+.role{left:80px;width:920px;border-radius:40px;padding:26px 44px;display:flex;justify-content:space-between;align-items:center;font-size:54px;font-weight:600}.role span{font-weight:400;color:var(--ink);font-size:46px}
+.prof{width:290px;top:560px;border-radius:44px;overflow:hidden;text-align:center;padding:24px 14px;font-weight:600;font-size:48px;box-shadow:none}
+#vague{left:0;width:1080px;z-index:8}#vague>div{background:var(--deep);height:2300px}#vague svg{width:1080px;height:150px;display:block}#vague svg:last-child{transform:scaleY(-1)}
+#fin p{text-align:center;left:60px;right:60px}
+</style>
+<body>
+<div class="s" style="background:#41D3E3"><div class="a" id="fuji" style="left:-804px;top:560px;width:2400px;height:720px"></div><div class="a" style="background:#00A9BD;inset:1275px 0 0"></div>
+ <div class="a card" id="t0" style="left:80px;top:230px;padding:44px 56px;width:900px"><h1>Envie de parler japonais&nbsp;?</h1></div><div class="a" id="chibi0" style="left:330px;top:935px;width:420px"></div><div class="a" id="vag0" style="left:0;right:0;bottom:0"></div></div>
+<div class="s" style="background:#FAF8F5"><h2 class="a">Écoute, touche, comprends</h2><div class="a card" id="carte" style="left:70px;top:500px;width:930px;height:880px"></div>
+ <div class="a mot" style="left:125px;top:560px;background:#EFEAE1;color:#4A444F"><span class="jp">海</span><i>umi</i><b>mer</b></div><div class="a mot" style="left:365px;top:560px;background:#EDE4F8;color:#673A9C;border-radius:110px"><span class="jp">に</span><i>ni</i><b>vers, à</b></div><div class="a mot" style="left:125px;top:900px;background:#FCE6D8;color:#A83A08"><span class="jp">行きたいです</span><i>ikitai desu</i><b>j’ai envie d’aller</b></div>
+ <p class="a" id="sens" style="left:125px;top:1240px;width:820px;font-size:48px;line-height:1.45"></p><div class="a" id="doigt" style="width:90px;height:90px;border-radius:50%;background:#FFD11Acc;border:7px solid var(--ink)"></div></div>
+<div class="s" style="background:var(--deep)"><h2 class="a" style="color:#FFFDF9">Leçons courtes, vraies conversations</h2><img class="a tel" src="../hanaso-site/images/parcours.png"><img class="a tel" src="../hanaso-site/images/parler.png"></div>
+<div class="s" style="background:#FAF8F5"><h2 class="a">Une lecture facilitée</h2>
+ <div class="a role" style="top:520px;background:#E1EDF9;color:#1A5A9E">Bleu<span>de qui on parle</span></div><div class="a role" style="top:680px;background:#EDE4F8;color:#673A9C">Violet<span>la particule</span></div><div class="a role" style="top:840px;background:#E0F1E2;color:#1C6A34">Vert<span>l’objet</span></div><div class="a role" style="top:1000px;background:#FCE6D8;color:#A83A08">Orange<span>le verbe</span></div><div class="a role" style="top:1190px;background:#FFD11A;color:#2B2730">Lent ou normal<span>tu choisis</span></div></div>
+<div class="s" style="background:#FFC517"><h2 class="a">Choisis ta voix</h2><div id="profs"></div><div class="a card" id="bulle" style="left:80px;top:1080px;width:900px;padding:36px 48px;font-size:52px">On apprend le japonais ensemble&nbsp;?</div></div>
+<div class="s" id="fin" style="background:#FF5C9C"><div class="a" id="vag" style="left:0;right:0;bottom:0"></div><div class="a" style="background:#2430A0;inset:1850px 0 0"></div><div class="a" id="chibi1" style="left:320px;top:230px;width:440px"></div>
+ <div class="a card" id="logo" style="left:110px;top:800px;width:850px;padding:44px;text-align:center"><span class="jp" style="background:var(--red);color:#fff;border-radius:30px;padding:4px 40px;font-size:104px;display:inline-block;rotate:-2deg">話そう</span><h1 style="margin-top:22px;font-size:132px">Hanasō</h1><div style="font-size:52px">iPhone et Android</div></div>
+ <p class="a" style="top:1580px;font-size:29px;line-height:1.45;background:#FFFDF9;border-radius:24px;padding:8px 12px">© 2026 YoannJapan · Voix : <span class="jp">VOICEVOX:冥鳴ひまり</span>,<br>Siwis (Kokoro, corpus SIWIS, CC BY 4.0)</p></div>
+<div class="a" id="vague"><div></div></div><div class="a" id="sub"><span></span></div>
+<script>
+const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)],S=QA('.s'),CUT=[4.5,12.7,17.2,22,26];
+const SUB=[[.6,3.6,'Tu as envie de parler japonais ? Voici Hanasō !'],[5,6.5,'Écoute une phrase,'],[6.5,8.5,'puis touche un mot : tu découvres son sens.'],[8.7,10.2,'海に行きたいです'],[10.6,12.1,'行きたいです'],[13.1,14.5,'Des leçons courtes,'],[14.5,16.1,'et de vraies conversations.'],[17.7,19.1,'La lecture est facilitée,'],[19.1,21.2,'pour les personnes dyslexiques.'],[22.5,25,'Et tu choisis la voix de ton professeur.'],[26.4,28.2,'Hanasō, sur iPhone et Android.'],[28.2,29.8,'À toi de parler !']];
+const c=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),e=x=>1-(1-c(x))**3,pop=x=>{x=c(x);return x===0?0:1+2.2*(x-1)**3+1.2*(x-1)**2};
+const T=(q,x)=>{(typeof q==='string'?Q(q):q).style.transform=x};
+window.pret=(D)=>{Q('#fuji').innerHTML=D.fuji;Q('#fuji svg').style.cssText='width:100%;height:100%;overflow:visible';Q('#chibi0').innerHTML=Q('#chibi1').innerHTML=D.chibi;Q('#vag').innerHTML=D.vagues;Q('#vag0').innerHTML=D.vagues;Q('#vag0 svg').style.cssText='width:1080px;height:230px;display:block';Q('#vag svg').style.cssText='width:1080px;height:230px;display:block';
+ Q('#profs').innerHTML=['siwis','jessica','pierre'].map((k,i)=>`<div class="a card prof" style="left:${80+i*316}px">${D[k]}${k[0].toUpperCase()+k.slice(1)}</div>`).join('');Q('#vague').insertAdjacentHTML('afterbegin',D.vagues);Q('#vague').insertAdjacentHTML('beforeend',D.vagues);return document.fonts.ready.then(()=>Promise.all([document.fonts.load('500 40px Lexend'),document.fonts.load('800 40px M','海'),...[...document.images].map(i=>i.decode())]))};
+window.image=t=>{
+ const n=CUT.filter(x=>t>=x).length;S.forEach((s,i)=>s.style.visibility=i===n?'visible':'hidden');
+ const w=CUT.find(x=>Math.abs(t-x)<.55);Q('#vague').style.top=w?1920-(1920+2600)*((t-w+.55)/1.1)+'px':'2000px';
+ const u=SUB.find(x=>t>=x[0]&&t<x[1]);const sp=Q('#sub span');sp.style.visibility=u?'visible':'hidden';if(u){sp.textContent=u[2].replace(/ ([?!:])/g,'\u00a0$1');sp.className=/^[^a-z]+$/i.test(u[2])?'jp':''}
+ T('#fuji',`scale(${1+t*.012})`);T('#t0',`scale(${pop((t-.1)/.6)})`);T('#chibi0',`translateY(${(1-e((t-.9)/.6))*1100+Math.sin(t*5)*10}px)`);
+ const M=QA('.mot'),dit=t>=8.7&&t<9.9?[8.7,9.02,9.22,9.95].filter(x=>t>=x).length-1:t>=10.6&&t<11.6?2:-1;T('#carte',`translateY(${(1-e((t-4.6)/.6))*500}px)`);
+ M.forEach((m,i)=>{const k=pop((t-5.2-i*.25)/.5);m.style.transform=`scale(${k*(dit===i?1.05:1)})`;m.style.borderColor=dit===i||(i===2&&t>10.5)?'#2B2730':'transparent'});
+ const q=Q('#sens');q.style.opacity=c((t-(t<10.5?8.9:10.7))/.25);q.innerHTML=t<10.5?'J’ai envie d’aller à la mer.':'La fin «&nbsp;taï&nbsp;» ajoute l’idée d’envie.';
+ const d=e((t-9.7)/.7);Q('#doigt').style.opacity=c((t-9.6)/.2)*c((11.6-t)/.3);T('#doigt',`translate(${900-d*260}px,${1400-d*430}px) scale(${1-.25*c(1-Math.abs(t-10.55)/.15)})`);
+ const P=QA('.tel'),z=e((t-14.3)/.7);T(P[0],`translate(${270-z*900}px,${(1-e((t-12.7)/.7))*900}px)`);T(P[1],`translateX(${1170-z*900}px)`);
+ QA('.role').forEach((r,i)=>T(r,`translateX(${(1-e((t-17.5-i*.35)/.5))*1100}px)`));
+ QA('.prof').forEach((r,i)=>T(r,`translateY(${Math.sin(t*4+i)*8}px) scale(${pop((t-22.2-i*.25)/.5)})`));T('#bulle',`scale(${pop((t-23.4)/.5)})`);
+ T('#logo',`scale(${pop((t-26.3)/.6)})`);T('#chibi1',`translateY(${(1-e((t-26.1)/.6))*700+Math.sin(t*5)*10}px)`);T('#vag',`translateX(0) translateY(${Math.sin(t*2)*10}px)`);
+};
+</script>
