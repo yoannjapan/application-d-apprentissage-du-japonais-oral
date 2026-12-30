@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hanasō japonais oral</title>
-<meta name="claude:search" content="Hanasō est un professeur de japonais oral pour francophones, pensé pour la dyslexie. On y suit des leçons courtes, on joue des dialogues, on révise des cartes à l'écoute et on décode kana et kanji. Chaque mot s'écoute à vitesse normale ou lente, avec un code couleur grammatical, dans un décor d’estampe japonaise pop : vagues, mont Fuji, lanternes, carpe koï et torii. Textes sur fond crème ou sombre doux. Application de langue, flashcards, tableau hiragana et katakana.">
+<meta name="claude:search" content="Hanasō est un professeur de japonais oral pour francophones, pensé pour la dyslexie. On y suit des leçons courtes, on joue des dialogues, on révise des cartes à l'écoute et on décode kana et kanji. Chaque mot s'écoute à vitesse normale ou lente, avec un code couleur grammatical, dans un décor d’estampe japonaise pop : vagues, mont Fuji, lanternes, carpe koï et torii. Un chibi personnalisable donne du courage. Textes sur fond crème ou sombre doux. Application de langue, flashcards, tableau hiragana et katakana.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
 <style>
@@ -26,6 +26,7 @@ ruby{ruby-align:center}rt{font-size:.46em;font-weight:500;letter-spacing:0;line-
 button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--s);outline-offset:2px}
 .boot{padding:20vh 20px;text-align:center;font-size:1.5rem}
 @keyframes pulse2{50%{transform:scale(1.12)}}.on svg{animation:pulse2 .8s infinite}
+@keyframes pop{from{transform:translateY(24px);opacity:0}}.pop{animation:pop .3s ease-out}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style type="text/tailwindcss">
@@ -262,14 +263,14 @@ const day = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); r
 
 /* Petit magasin d'état partagé, sauvegardé dans localStorage */
 const KEY = 'hanaso-v1';
-const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cal:135, voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, scenes:{}, ui:{} };
+const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, scenes:{}, ui:{} };
 let S; try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = { ...DEF }; }
 const subs = new Set();
 const set = p => { S = { ...S, ...(typeof p === 'function' ? p(S) : p) }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} subs.forEach(f => f()); };
 const useS = () => { const [, f] = useState(0); useEffect(() => { const g = () => f(n => n + 1); subs.add(g); return () => subs.delete(g); }, []); return S; };
 /* État d'écran gardé même si la page se recharge */
 const useUi = (k, init) => { const s = useS(); return [k in s.ui ? s.ui[k] : init, v => set(p => ({ ui: { ...p.ui, [k]: v } }))]; };
-const active = () => { const t = day(); if (S.last === t) return; const n = S.last === day(-1) ? S.streak + 1 : 1; set({ last: t, streak: n, best: Math.max(n, S.best) }); };
+const active = () => { nudge(); const t = day(); if (S.last === t) return; const n = S.last === day(-1) ? S.streak + 1 : 1; set({ last: t, streak: n, best: Math.max(n, S.best) }); };
 const streakNow = s => s.last === day() || s.last === day(-1) ? s.streak : 0;
 const acquired = s => Object.values(s.cards).filter(c => c.ok).length;
 
@@ -381,6 +382,56 @@ const Say = ({ j }) => { const [st, setSt] = useState({}); const r = useRef();
 const scales = (a, b, w = 4) => { let o = ''; for (let k = 0; k < 5; k++) for (let x = -1; x < 3; x++) { const cx = x * 60 + (k % 2) * 30; [30, 21, 12, 4].forEach((r, i) => { o += `<circle cx="${cx}" cy="${k * 15}" r="${r - w / 2}" fill="${i % 2 ? a : a}" stroke="${b}" stroke-width="${w}"/>`; }); } return o; };
 const seiUrl = (a, b) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="30" viewBox="0 0 60 30">${scales(a, b)}</svg>`)}")`;
 const SEI = { red: seiUrl('#E0123C', '#FF7C93'), sea: seiUrl('#00A9BD', '#8FF0F2'), deep: seiUrl('#2430A0', '#5C78F0'), pink: seiUrl('#FF4F93', '#FFB3D1') };
+/* ============================ CHIBI ============================ */
+const CH0 = { skin:'#F2C39B', hair:'#4A2E22', cut:'court', top:'#E0123C', face:'rien', extra:'bandeau' };
+const CH = {
+  skin:['Peau', ['#FBDDC4','#F2C39B','#D9A070','#A86E45','#6E442B']],
+  hair:['Couleur des cheveux', ['#2B2430','#4A2E22','#8A5530','#D9A441','#C9501E','#B9B4BC','#FF4F93','#2F6BE0']],
+  cut:['Coupe', [['court','Courts'],['raie','Raie de côté'],['frange','Frange'],['carre','Carré'],['long','Longs'],['boucle','Bouclés'],['chignon','Chignon'],['rase','Rasés'],['chauve','Sans cheveux']]],
+  face:['Visage', [['rien','Rien'],['lunettes','Lunettes'],['barbe','Barbe'],['deux','Lunettes et barbe']]],
+  extra:['Accessoire', [['bandeau','Bandeau'],['fleur','Fleur'],['casque','Casque audio'],['rien','Rien']]],
+  top:['Haut', ['#E0123C','#FFD11A','#00A9BD','#2430A0','#FF4F93','#2F8F4E','#2B2730','#FFFDF9']] };
+const Chibi = ({ c, pose = 'poing', joy, cls }) => { const K = '#2B2730', st = { stroke: K, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' }; const h = c.hair;
+  const cap = { court:'M38 94C28 66 34 48 48 38L42 22L64 27L72 9L91 20L107 7L118 20L139 13L141 29L160 31L153 46C166 60 170 78 162 94L150 74L137 86L126 63L109 82L94 61L78 82L64 66L50 86Z', raie:'M38 96C28 34 66 17 104 18C146 19 174 44 162 96C160 74 142 68 124 64C106 60 92 52 84 42C80 62 58 72 38 96Z', frange:'M38 98C28 34 64 17 100 17C136 17 172 34 162 98L155 76Q142 82 128 76Q114 82 100 76Q86 82 72 76Q58 82 45 76Z' }; cap.carre = cap.long = cap.frange; cap.chignon = cap.raie;
+  const arm = (d, x, y) => html`<g><path d=${d} fill="none" stroke=${K} strokeWidth="24" strokeLinecap="round"/><path d=${d} fill="none" stroke=${c.top} strokeWidth="16" strokeLinecap="round"/><circle cx=${x} cy=${y} r="12" fill=${c.skin} ...${st}/></g>`;
+  const beard = c.face === 'barbe' || c.face === 'deux', glasses = c.face === 'lunettes' || c.face === 'deux';
+  return html`<svg viewBox="0 0 200 244" className=${cls} aria-hidden="true">
+    ${c.cut === 'long' && html`<path d="M34 80C20 130 26 178 40 190H160C174 178 180 130 166 80Z" fill=${h} ...${st}/>`}${c.cut === 'carre' && html`<path d="M34 76C24 116 30 142 42 146H158C170 142 176 116 166 76Z" fill=${h} ...${st}/>`}
+    ${c.cut === 'chignon' && html`<circle cx="100" cy="17" r="17" fill=${h} ...${st}/>`}${c.cut === 'boucle' && [[36, 64], [34, 92], [44, 118], [164, 64], [166, 92], [156, 118]].map(([x, y]) => html`<circle key=${x + '-' + y} cx=${x} cy=${y} r="19" fill=${h} ...${st}/>`)}
+    <path d="M78 196V228M122 196V228" stroke=${K} strokeWidth="26" strokeLinecap="round"/><path d="M78 196V222M122 196V222" stroke="#3B46C4" strokeWidth="18" strokeLinecap="round"/><path d="M66 232H88M112 232H134" stroke="#FFFDF9" strokeWidth="9" strokeLinecap="round"/>
+    <path d="M70 142H130C142 160 142 184 138 206H62C58 184 58 160 70 142Z" fill=${c.top} ...${st}/>
+    ${pose === 'bras' ? arm('M68 160L36 140', 28, 134) : arm('M68 160Q44 172 56 188', 60, 190)}
+    <circle cx="38" cy="94" r="11" fill=${c.skin} ...${st}/><circle cx="162" cy="94" r="11" fill=${c.skin} ...${st}/><path d="M38 88C38 40 66 26 100 26C134 26 162 40 162 88C162 128 134 146 100 146C66 146 38 128 38 88Z" fill=${c.skin} ...${st}/>
+    ${beard && html`<path d="M39 96C44 162 156 162 161 96C152 116 132 112 100 112C68 112 48 116 39 96Z" fill=${h} ...${st}/>`}
+    ${joy ? html`<path d="M62 98Q72 84 82 98M118 98Q128 84 138 98" fill="none" stroke=${K} strokeWidth="6" strokeLinecap="round"/>` : [72, 128].map(x => html`<g key=${x}><ellipse cx=${x} cy="95" rx="10" ry="13" fill=${K}/><circle cx=${x + 3} cy="90" r="4.5" fill="#FFFDF9"/><circle cx=${x - 4} cy="101" r="2.2" fill="#FFFDF9"/></g>`)}
+    <ellipse cx="54" cy="113" rx="8" ry="5" fill="#F0607A" opacity=".55"/><ellipse cx="146" cy="113" rx="8" ry="5" fill="#F0607A" opacity=".55"/><path d="M87 116Q100 120 113 116Q111 134 100 134Q89 134 87 116Z" fill="#A3122E" stroke=${K} strokeWidth="3.5" strokeLinejoin="round"/>
+    ${c.cut === 'rase' ? html`<path d="M40 74C44 38 70 27 100 27C130 27 156 38 160 74C140 54 120 50 100 50C80 50 60 54 40 74Z" fill=${h} opacity=".6"/>` : c.cut === 'boucle' ? [[48, 46], [152, 46], [66, 30], [134, 30], [88, 22], [112, 22], [62, 54], [138, 54], [84, 48], [116, 48]].map(([x, y]) => html`<circle key=${x + '-' + y} cx=${x} cy=${y} r="17" fill=${h} ...${st}/>`) : cap[c.cut] && html`<path d=${cap[c.cut]} fill=${h} ...${st}/>`}
+    ${c.extra === 'bandeau' && html`<g><path d="M35 62Q100 38 165 62L163 78Q100 54 37 78Z" fill="#FFFDF9" ...${st}/><circle cx="100" cy="58" r="7" fill="#E0123C"/><path d="M163 66L186 54L182 70L190 82L164 77Z" fill="#FFFDF9" ...${st}/></g>`}
+    ${c.extra === 'fleur' && html`<${Flower} x=${148} y=${46} k=${1}/>`}${c.extra === 'casque' && html`<g><path d="M34 88C26 -8 174 -8 166 88" fill="none" stroke=${K} strokeWidth="13"/><path d="M34 88C26 -8 174 -8 166 88" fill="none" stroke="#00A9BD" strokeWidth="6"/><rect x="20" y="74" width="24" height="40" rx="11" fill="#00A9BD" ...${st}/><rect x="156" y="74" width="24" height="40" rx="11" fill="#00A9BD" ...${st}/></g>`}
+    ${glasses && html`<g fill="#FFFDF9" fillOpacity=".18" stroke=${K} strokeWidth="5"><circle cx="71" cy="96" r="20"/><circle cx="129" cy="96" r="20"/><path d="M91 94Q100 89 109 94" fill="none"/></g>`}
+    ${arm('M132 160L164 142', 172, 134)}<path d="M186 112L194 102M178 108L180 95M192 124L199 121" stroke="#FFD11A" strokeWidth="5" strokeLinecap="round"/></svg>`; };
+/* Encouragements : [japonais, romaji, français] */
+const CHEERS = {
+  bien:[['いいね！','ii ne!','Bien joué !'],['すごい！','sugoi!','Génial !'],['その調子[ちょうし]！','sono chōshi!','Continue comme ça !'],['一歩[いっぽ]ずつ','ippo zutsu','Un pas après l’autre.'],['がんばって！','ganbatte!','Courage, tu avances !']],
+  fin:[['よくできました！','yoku dekimashita!','Tu as très bien travaillé !'],['お疲[つか]れさま！','otsukaresama!','Mission accomplie. Repose-toi un peu !'],['やったね！','yatta ne!','Tu as réussi !']],
+  dur:[['大丈夫[だいじょうぶ]！','daijōbu!','Pas grave. On apprend en se trompant.'],['ゆっくりでいいよ','yukkuri de ii yo','Prends ton temps.']] };
+const C = { b: null, n: 0, last: 0, miss: 0, f: null };
+/* De temps en temps : au moins 5 actions et 90 secondes entre deux bulles. En fin de séance : toujours. */
+const cheer = kind => { if (!S.cheer) return; const l = CHEERS[kind]; let b; do b = l[Math.floor(Math.random() * l.length)]; while (b === C.b?.m); C.n = C.miss = 0; C.last = Date.now(); C.b = { m: b, kind, k: C.last }; C.f?.(C.b); };
+const nudge = () => { if (++C.n >= 5 && Date.now() - C.last > 90000) cheer('bien'); };
+const missed = () => { if (++C.miss >= 3) cheer('dur'); };
+C.last = Date.now() - 45000;
+function Bubble() { const s = useS(); const [b, setB] = useState(null); C.f = setB;
+  useEffect(() => { if (!b) return; const t = setTimeout(() => setB(x => x === b ? null : x), 12000); return () => clearTimeout(t); }, [b]);
+  return html`<div role="status" className="fixed z-20 inset-x-3 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] md:inset-x-auto md:right-6 md:bottom-6 pointer-events-none flex justify-end">${b && s.cheer && html`<div key=${b.k} className="pop pointer-events-auto flex items-end gap-1 max-w-md">
+    <div className="relative bg-card border-3 border-ink rounded-2xl p-3 pl-4 mb-8 shadow-[4px_4px_0_var(--red)] flex items-center gap-2"><div><${J} s=${b.m[0]} c="text-2xl font-bold"/><${Ro}>${b.m[1]}<//><p className="font-medium leading-snug mt-1">${b.m[2]}</p></div>
+      <div className="flex flex-col gap-1.5"><button type="button" aria-label="Fermer" onClick=${() => setB(null)} className="w-11 h-11 rounded-full grid place-items-center hover:bg-soft"><${Ic} n="X"/></button><button type="button" aria-label="Écouter l’encouragement" onClick=${() => say([plain(b.m[0]), [b.m[2], 'fr']], .9)} className="w-11 h-11 rounded-full bg-sun text-sunink border-2 border-sunink grid place-items-center"><${Ic} n="Volume2"/></button></div>
+      <span className="absolute -right-[11px] bottom-6 w-4 h-4 rotate-45 bg-card border-t-3 border-r-3 border-ink"></span></div>
+    <${Chibi} c=${s.chibi || CH0} joy=${b.kind === 'fin'} pose=${b.kind === 'dur' ? 'poing' : 'bras'} cls="w-24 sm:w-28 shrink-0"/></div>`}</div>`; }
+function ChibiMaker({ close }) { const s = useS(), c = s.chibi || CH0; const put = (k, v) => set({ chibi: { ...c, [k]: v } }); const ok = () => { if (!s.chibi) set({ chibi: c }); close(); cheer('bien'); };
+  return html`<section aria-label="Mon chibi" className=${CARD + '!border-ink space-y-5'}><div className="flex items-center justify-between gap-3"><h2 className="text-2xl font-bold">Mon chibi</h2><button type="button" className=${MAIN} onClick=${ok}><${Ic} n="Check"/>C’est moi !</button></div>
+    <div className="grid md:grid-cols-[15rem_1fr] gap-6"><div className="sticky top-20 self-start z-10 rounded-2xl border-3 border-ink overflow-hidden bg-[#41D3E3] flex justify-center pt-3"><${Chibi} c=${c} pose="bras" cls="h-40 md:h-64"/></div>
+    <div className="space-y-5">${Object.entries(CH).map(([k, [n, opts]]) => html`<div key=${k} className="space-y-2"><b className="font-semibold block">${n}</b>${Array.isArray(opts[0]) ? html`<${Seg} label=${n} v=${c[k]} on=${v => put(k, v)} items=${opts}/>` : html`<div role="group" aria-label=${n} className="flex flex-wrap gap-2.5">${opts.map((v, i) => html`<button type="button" key=${v} aria-label=${n + ' ' + (i + 1)} aria-pressed=${c[k] === v} onClick=${() => put(k, v)} style=${{ background: v }} className=${'w-12 h-12 rounded-full border-2 border-ink ' + (c[k] === v ? 'ring-4 ring-red ring-offset-2 ring-offset-card' : '')}></button>`)}</div>`}</div>`)}<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${ok}><${Ic} n="Check"/>C’est moi !</button></div></div></section>`; }
 /* Petites vagues qui s'enroulent, répétées sur toute la largeur */
 const curls = (y, w, x0 = 0, end = 1260) => { const k = w / 120; let d = `M${x0 - w} 400V${y + 40 * k}`; for (let x = x0 - w; x < end; x += w) { const p = (a, b) => `${(x + a * k).toFixed(1)} ${(y + b * k).toFixed(1)}`; d += `L${p(0, 40)}C${p(34, 40)} ${p(42, 0)} ${p(80, 0)}C${p(106, 0)} ${p(112, 22)} ${p(97, 29)}C${p(97, 17)} ${p(83, 13)} ${p(77, 22)}C${p(70, 34)} ${p(92, 42)} ${p(120, 40)}`; } return d + `V400Z`; };
 const Curl = ({ y, w, x, fill }) => html`<path d=${curls(y, w, x)} fill=${fill} stroke="var(--foam)" strokeWidth=${w / 17} strokeLinejoin="round"/>`;
@@ -435,7 +486,7 @@ const STEPS = ['Phrase', 'Mots', 'Dialogue', 'À toi'];
 const PARTS = [3, 4, 5, 1];
 function Lesson() {
   const s = useS(), foc = s.focus; const todo = LESSONS.findIndex(l => !s.done[l.id]); const [first] = useState(Math.max(0, todo)); const [li] = useUi('lesson', first); const [step] = useUi('step', 0); const [part0] = useUi('part', 0); const [run] = useUi('run', false);
-  const l = LESSONS[li], part = foc ? Math.min(part0, PARTS[step] - 1) : null, top = useRef(); const ui = o => set(p => ({ ui: { ...p.ui, lesson: li, ...o } }));
+  const l = LESSONS[li], part = foc ? Math.min(part0, PARTS[step] - 1) : null, top = useRef(); const [mk, setMk] = useState(false); const ui = o => set(p => ({ ui: { ...p.ui, lesson: li, ...o } }));
   const pick = i => { stop(); ui({ lesson: i, step: 0, part: 0, run: false }); if (foc) scrollTo(0, 0); };
   const go = (n, p = 0) => { stop(); active(); ui({ step: n, part: p, run: true }); setTimeout(() => top.current?.scrollIntoView({ block: 'start' })); };
   const next = () => foc && part + 1 < PARTS[step] ? go(step, part + 1) : go(step + 1), back = () => foc && part > 0 ? go(step, part - 1) : go(step - 1, PARTS[step - 1] - 1);
@@ -443,12 +494,13 @@ function Lesson() {
   return html`<div className="space-y-7">${home && html`<${React.Fragment}><${Head} k="parcours" t="Leçon du jour">Dix minutes, à voix haute. Une étape à la fois.<//>
     <${Sign} kana=${l.sign} ro=${l.ro} fr=${l.name} prev=${LESSONS[li - 1]?.name || 'Départ'} next=${LESSONS[li + 1]?.name || 'Terminus'}/>
     ${foc && html`<div className="flex flex-wrap gap-3"><button type="button" className=${MAIN + 'min-h-16 text-xl px-7'} onClick=${() => go(step === 3 ? 0 : step, step === 3 ? 0 : part)}><${Ic} n="Play"/>${(step || part) && step < 3 ? 'Reprendre' : 'Commencer'} la leçon</button></div>`}
+    ${mk ? html`<${ChibiMaker} close=${() => setMk(false)}/>` : !s.chibi && s.cheer && html`<div className=${CARD + '!p-4 flex items-center gap-4'}><${Chibi} c=${CH0} pose="bras" cls="w-20 shrink-0"/><div className="space-y-2"><p className="font-medium">Crée ton chibi. Il t’encouragera pendant les leçons.</p><button type="button" className=${SOFT} onClick=${() => setMk(true)}><${Ic} n="Smile"/>Créer mon chibi</button></div></div>`}
     <nav aria-label="Choisir une leçon" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">${LESSONS.map((x, i) => html`<button type="button" key=${x.id} onClick=${() => pick(i)} aria-pressed=${i === li} className=${'min-h-16 p-3 rounded-2xl text-left border-2 leading-snug ' + (i === li ? 'border-ink bg-card' : 'border-line hover:bg-soft')}><b className="block font-semibold">${x.name}</b><span className="text-[.95rem] text-mute inline-flex items-center gap-1.5">${s.done[x.id] ? html`<${Ic} n="Check" s=${18}/>Terminée` : x.sub}</span></button>`)}</nav><//>`}
     ${body && html`<section ref=${top} className=${'scroll-mt-28 space-y-5 ' + (foc ? 'max-w-3xl mx-auto' : '')}>
       ${foc && html`<div className="flex items-center justify-between gap-3"><button type="button" className=${SOFT} onClick=${() => { stop(); ui({ run: false }); scrollTo(0, 0); }}><${Ic} n="ArrowLeft"/>Quitter</button><b className="font-semibold">${l.name}</b></div>`}
       <ol className="grid grid-cols-4 list-none p-0">${STEPS.map((n, i) => html`<li key=${n} className="relative">${i > 0 && html`<span className=${'absolute h-1.5 top-[1.35rem] right-1/2 w-full ' + (i <= step ? 'bg-red' : 'bg-line')}></span>`}<button type="button" onClick=${() => go(i)} aria-current=${i === step ? 'step' : null} className="relative z-10 w-full flex flex-col items-center gap-1"><span className=${'w-12 h-12 rounded-full border-4 grid place-items-center font-bold ' + (i === step ? 'bg-sun border-sunink text-sunink' : i < step ? 'bg-red border-red text-[#FFFDF9]' : 'bg-card border-line')}>${i + 1}</span><span className=${'text-[.95rem] ' + (i === step ? 'font-semibold' : 'text-mute')}>${n}</span></button></li>`)}</ol>
       ${foc && PARTS[step] > 1 && html`<div className="flex gap-2 justify-center" role="img" aria-label=${`Partie ${part + 1} sur ${PARTS[step]}`}>${[...Array(PARTS[step])].map((_, i) => html`<span key=${i} className=${'h-3 rounded-full ' + (i === part ? 'w-9 bg-red' : i < part ? 'w-3 bg-red' : 'w-3 bg-line')}></span>`)}</div>`}
-      ${step === 0 ? html`<${StepPhrase} ...${P}/>` : step === 1 ? html`<${StepWords} ...${P}/>` : step === 2 ? html`<${StepDia} ...${P}/>` : html`<${StepYou} ...${P} onDone=${() => { set(p => ({ done: { ...p.done, [l.id]: day() } })); active(); }}/>`}
+      ${step === 0 ? html`<${StepPhrase} ...${P}/>` : step === 1 ? html`<${StepWords} ...${P}/>` : step === 2 ? html`<${StepDia} ...${P}/>` : html`<${StepYou} ...${P} onDone=${() => { set(p => ({ done: { ...p.done, [l.id]: day() } })); active(); cheer('fin'); }}/>`}
       <div className="flex justify-between gap-3">${step > 0 || part > 0 ? html`<button type="button" className=${SOFT + 'min-h-14'} onClick=${back}><${Ic} n="ArrowLeft"/>Retour</button>` : html`<span/>`}
         ${step < 3 ? html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${next}>${foc ? 'Suivant' : STEPS[step + 1]}<${Ic} n="ArrowRight"/></button>` : li < 3 && s.done[l.id] && html`<button type="button" className=${MAIN} onClick=${() => pick(li + 1)}>Leçon suivante<${Ic} n="ArrowRight"/></button>`}</div>
     </section>`}</div>`;
@@ -472,7 +524,7 @@ const StepYou = ({ l, onDone }) => { const [qs] = useState(() => shuffle([0, 1, 
   const over = q >= 3; const e = l.ex[qs[q]];
   if (over) return html`<div className=${CARD + 'space-y-5'}><h2 className="text-2xl font-bold">Bravo, leçon terminée !</h2><${Fr} t="Dernier défi. Dis cette phrase en japonais."/><${Fr} t=${l.dia[1][1].fr} c="text-xl font-semibold"/><${Say} j=${l.dia[1][1].t.map(t => t.j).join('')}/><${Listen} t=${text(l.dia[1][1])}/><${Fr} t="Les quatre mots de la leçon t’attendent dans l’onglet Écouter." c="text-mute"/></div>`;
   return html`<div className=${CARD + 'space-y-5'}><h2 className="text-xl font-semibold">Qu’est-ce que tu entends ? <span className="text-mute font-normal">${q + 1} sur 3</span></h2><${Listen} t=${text(e)}/>
-    <div className="grid gap-3">${l.ex.map((x, i) => { const good = i === qs[q], sh = ans !== null && (good || i === ans); return html`<div key=${i} className="flex items-center gap-3"><${FrBtn} t=${x.fr}/><button type="button" disabled=${ans === qs[q]} onClick=${() => { setAns(i); if (!good) say(text(e), .7, text(e) + .7); }} className=${'flex-1 min-h-14 px-5 py-3 rounded-2xl border-2 text-left text-lg flex items-center justify-between ' + (sh && good && ans === i ? 'bg-goodbg border-good text-good font-semibold' : ans === i ? 'bg-warnbg border-warn text-warn' : 'border-line hover:bg-soft')}>${x.fr}${ans === i && html`<${Ic} n=${good ? 'Check' : 'RotateCcw'}/>`}</button></div>`; })}</div>
+    <div className="grid gap-3">${l.ex.map((x, i) => { const good = i === qs[q], sh = ans !== null && (good || i === ans); return html`<div key=${i} className="flex items-center gap-3"><${FrBtn} t=${x.fr}/><button type="button" disabled=${ans === qs[q]} onClick=${() => { setAns(i); if (!good) missed(); if (!good) say(text(e), .7, text(e) + .7); }} className=${'flex-1 min-h-14 px-5 py-3 rounded-2xl border-2 text-left text-lg flex items-center justify-between ' + (sh && good && ans === i ? 'bg-goodbg border-good text-good font-semibold' : ans === i ? 'bg-warnbg border-warn text-warn' : 'border-line hover:bg-soft')}>${x.fr}${ans === i && html`<${Ic} n=${good ? 'Check' : 'RotateCcw'}/>`}</button></div>`; })}</div>
     <div role="status">${ans !== null && ans !== qs[q] && html`<${Fr} t="Pas celle-ci. Réécoute en lent, puis réessaie." c="text-warn"/>`}
     ${ans === qs[q] && html`<div className="space-y-4"><${Sent} l=${e}/><button type="button" className=${MAIN} onClick=${() => { if (q === 2) onDone(); else say(text(l.ex[qs[q + 1]])); setQ(q + 1); setAns(null); }}>${q === 2 ? 'Terminer' : 'Suivant'}<${Ic} n="ArrowRight"/></button></div>`}</div></div>`; };
 
@@ -508,9 +560,9 @@ function Scene({ sc, quit }) {
   const right = t.build ? ans === 'ok' : ans !== null && opts[ans][3];
   const mine = !right ? null : t.build ? { j: t.build.t.map(x => x.j).join(''), ro: romaji(t.build), fr: t.build.fr, note: t.note } : { j: opts[ans][0], ro: opts[ans][1], fr: opts[ans][2], note: opts[ans][4] };
   const win = () => { if (!miss) setFirst(first + 1); active(); };
-  const choose = k => { setAns(k); if (opts[k][3]) { win(); say(plain(opts[k][0])); } else setMiss(true); };
-  const check = () => { if (picked.map(k => tiles[k].j).join() === t.build.t.map(x => x.j).join()) { setAns('ok'); win(); say(text(t.build)); } else { setBad(true); setMiss(true); } };
-  const next = () => { const n = i + 1; if (n >= sc.turns.length) { set(p => ({ scenes: { ...p.scenes, [sc.id]: Math.max(first, p.scenes[sc.id] || 0) } })); stop(); } else say(text(sc.turns[n].q)); setAns(null); setMiss(false); setPicked([]); setSee(false); setBad(false); setTurn(false); setI(n); top.current?.scrollIntoView({ block: 'start' }); };
+  const choose = k => { setAns(k); if (opts[k][3]) { win(); say(plain(opts[k][0])); } else { setMiss(true); missed(); } };
+  const check = () => { if (picked.map(k => tiles[k].j).join() === t.build.t.map(x => x.j).join()) { setAns('ok'); win(); say(text(t.build)); } else { setBad(true); setMiss(true); missed(); } };
+  const next = () => { const n = i + 1; if (n >= sc.turns.length) { set(p => ({ scenes: { ...p.scenes, [sc.id]: Math.max(first, p.scenes[sc.id] || 0) } })); stop(); cheer('fin'); } else say(text(sc.turns[n].q)); setAns(null); setMiss(false); setPicked([]); setSee(false); setBad(false); setTurn(false); setI(n); top.current?.scrollIntoView({ block: 'start' }); };
   return html`<div ref=${top} className="space-y-5 scroll-mt-28"><div className="flex items-center justify-between gap-3"><button type="button" className=${SOFT} onClick=${quit}><${Ic} n="ArrowLeft"/>Quitter</button><span className="text-mute">Réplique ${i + 1} sur ${sc.turns.length}</span></div>
     <${Bar} v=${(i + 1) / sc.turns.length}/>
     ${(!focus || !turn) && html`<section className=${CARD + 'space-y-4 !border-ink overflow-hidden relative !pt-10'}><${Strip} c=${sc.reg === 'Poli' ? 'pink' : 'sea'} cls="absolute inset-x-0 top-0 h-5"/><div className="flex items-center gap-4"><${Face} who=${sc.who}/><h1 className="text-2xl font-bold">${sc.who} te parle</h1></div><${Listen} t=${text(t.q)}/><${Sent} l=${t.q}/>${see ? html`<${Fr} t=${t.q.fr} c="text-lg"/>` : html`<button type="button" className=${SOFT} onClick=${() => setSee(true)}><${Ic} n="Eye"/>Voir le sens</button>`}${focus && html`<div><button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${() => { stop(); setTurn(true); top.current?.scrollIntoView({ block: 'start' }); }}>À moi de répondre<${Ic} n="ArrowRight"/></button></div>`}</section>`}
@@ -538,7 +590,7 @@ function Cards() {
   if (ses && ses.q.length) { const c = byId[ses.q[0]];
     const rate = g => { const old = s.cards[c.id] || { box: 0 }; const box = g === 2 ? Math.min(old.box + 1, 5) : g === 1 ? Math.max(old.box - 1, 0) : 0;
       let q = ses.q.slice(1); if (g === 0) { q = [...q]; q.splice(Math.min(3, q.length), 0, c.id); }
-      set(p => ({ cards: { ...p.cards, [c.id]: { box, ok: g === 2, due: g === 0 ? day() : g === 1 ? day(1) : day(GAP[box - 1]) } }, ui: { ...p.ui, ses: { ...ses, q, n: ses.n + (g ? 1 : 0) } } })); active(); setFlip(false); if (q.length) say(plain(byId[q[0]].j)); else stop(); };
+      set(p => ({ cards: { ...p.cards, [c.id]: { box, ok: g === 2, due: g === 0 ? day() : g === 1 ? day(1) : day(GAP[box - 1]) } }, ui: { ...p.ui, ses: { ...ses, q, n: ses.n + (g ? 1 : 0) } } })); active(); setFlip(false); if (q.length) say(plain(byId[q[0]].j)); else { stop(); cheer('fin'); } if (g === 0) missed(); };
     return html`<div className="space-y-5 max-w-3xl mx-auto"><div className="flex items-center justify-between"><button type="button" className=${SOFT} onClick=${() => { stop(); setSes(null); }}><${Ic} n="ArrowLeft"/>Quitter</button><span className="text-mute">${ses.n} sur ${ses.tot}</span></div><${Bar} v=${ses.n / ses.tot}/>
       <section className=${CARD + '!border-ink overflow-hidden relative pb-14! min-h-[25rem] flex flex-col justify-center gap-6 ' + (flip ? 'items-start' : 'items-center')}>
         ${!flip ? html`<${React.Fragment}><span className="w-32 h-32 rounded-full bg-red text-[#FFFDF9] grid place-items-center"><${Ic} n="Ear" s=${68}/></span><h1 className="text-2xl font-bold">Écoute. Que veut dire ce son ?</h1><${Listen} t=${plain(c.j)}/><button type="button" className=${MAIN + 'min-h-14 text-lg !bg-ink !text-bg'} onClick=${() => setFlip(true)}><${Ic} n="RefreshCw"/>Retourner la carte</button><//>`
@@ -586,8 +638,11 @@ function Kanji() { const [open, setOpen] = useState({ 休: 1 });
 /* ============================ CADRE ============================ */
 const TABS = [['parcours', 'Parcours', 'BookOpen', Lesson], ['parler', 'Parler', 'MessageCircle', Talk], ['ecouter', 'Écouter', 'Headphones', Cards], ['lire', 'Lire', 'Languages', Read]];
 const Tog = ({ k, n, d }) => { const s = useS(); return html`<button type="button" aria-pressed=${s[k]} onClick=${() => set({ [k]: !s[k] })} className=${'min-h-12 px-3.5 rounded-2xl border-2 font-medium inline-flex items-center gap-2 ' + (s[k] ? 'bg-card border-ink' : 'border-line text-mute')}><${Ic} n=${s[k] ? 'Eye' : 'EyeOff'} s=${20}/>${n}${d && html`<span className="jp hidden sm:inline">${d}</span>`}</button>`; };
-function Comfort() { const s = useS(), a = useA();
+function Comfort() { const s = useS(), a = useA(); const [mk, setMk] = useState(false);
+  if (mk) return html`<div className="mb-8"><${ChibiMaker} close=${() => setMk(false)}/></div>`;
   return html`<section className=${CARD + 'grid md:grid-cols-2 gap-6 mb-8'} aria-label="Réglages de confort">
+    <div className="space-y-2"><b className="font-semibold">Mon chibi</b><div className="flex items-center gap-3"><${Chibi} c=${s.chibi || CH0} cls="w-16 shrink-0"/><button type="button" className=${SOFT} onClick=${() => setMk(true)}><${Ic} n="Smile"/>Modifier</button></div></div>
+    <div className="space-y-2"><b className="font-semibold">Encouragements</b><${Seg} label="Encouragements" v=${s.cheer} on=${v => set({ cheer: v })} items=${[[true, 'De temps en temps'], [false, 'Jamais']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Affichage</b><${Seg} label="Affichage" v=${s.focus} on=${v => set({ focus: v })} items=${[[true, 'Une chose à la fois'], [false, 'Tout montrer']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Taille du texte</b><${Seg} label="Taille du texte" v=${s.size} on=${v => set({ size: v })} items=${[[1, 'Normal'], [1.125, 'Grand'], [1.25, 'Très grand']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Espacement</b><${Seg} label="Espacement" v=${s.wide} on=${v => set({ wide: v })} items=${[[false, 'Aéré'], [true, 'Très aéré']]}/></div>
@@ -607,7 +662,7 @@ function App() {
     <div className="sticky top-0 z-20 bg-bg border-b-3 border-ink mb-7"><div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <nav aria-label="Onglets" className="fixed md:static inset-x-0 bottom-0 z-30 bg-card md:bg-transparent border-t md:border-0 border-line grid grid-cols-4 md:flex md:gap-1.5 p-1.5 md:p-0">${TABS.map(([k, t, ic]) => html`<button type="button" key=${k} onClick=${() => go(k)} aria-current=${s.tab === k ? 'page' : null} className=${'min-h-14 md:min-h-12 rounded-2xl px-1 md:px-4 flex flex-col md:flex-row items-center justify-center md:gap-2 font-medium text-[15px] tracking-normal ' + (s.tab === k ? 'bg-red text-[#FFFDF9]' : 'hover:bg-soft')}><${Ic} n=${ic}/>${t}</button>`)}</nav>
       <div className="flex flex-wrap gap-2 w-full md:w-auto"><${Tog} k="furi" n="Furigana"/><${Tog} k="ro" n="Romaji"/><button type="button" aria-expanded=${cf} aria-label="Confort" title="Confort" onClick=${() => { setCf(!cf); scrollTo(0, 0); }} className=${'min-h-12 w-12 shrink-0 ml-auto rounded-2xl grid place-items-center ' + (cf ? 'bg-ink text-bg' : 'bg-soft')}><${Ic} n="Settings2"/></button></div></div></div>
-    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}<${V}/></main><${Foot}/></div>`;
+    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}<${V}/></main><${Foot}/><${Bubble}/></div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 </script>
