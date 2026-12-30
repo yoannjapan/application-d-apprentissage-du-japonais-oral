@@ -17,7 +17,7 @@ Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branch
 ## Bon à savoir
 
 - La progression reste sur l'appareil. Rien n'est envoyé.
-- Les voix japonaises sont enregistrées dans l'app (VOICEVOX:冥鳴ひまり et VOICEVOX:玄野武宏). Les voix françaises aussi : Siwis (Kokoro, corpus SIWIS), Jessica et Pierre (Piper, corpus UPMC). Seule la voix choisie est téléchargée. La reconnaissance vocale, elle, peut passer par le service du navigateur.
+- Les voix japonaises sont enregistrées dans l'app (VOICEVOX:冥鳴ひまり et VOICEVOX:玄野武宏). Les voix françaises aussi : Siwis (Kokoro, corpus SIWIS), Jessica et Pierre (Piper, corpus UPMC). Seule la voix choisie est téléchargée. Au micro, la voix enregistrée reste sur l'appareil. Le bouton « Vérifier mes mots », lui, peut passer par le service du navigateur.
 - Cette branche est fabriquée par `build.sh`, dans la branche `main`. Ne la modifie pas à la main.
 
 ## Droits d'auteur
