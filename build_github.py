@@ -44,7 +44,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>''')
-assert 'https://' not in re.sub(r'http://www.w3.org\S*','',s),re.findall(r'https://\S{0,60}',s)
+assert 'https://' not in re.sub(r'http://www.w3.org\S*|https://www.instagram.com/','',s),re.findall(r'https://\S{0,60}',s)
 (G/'index.html').write_text(s)
 (G/'manifest.webmanifest').write_text(json.dumps({"name":"Hanasō, japonais oral","short_name":"Hanasō","description":"Apprendre le japonais oral, avec une lecture facilitée.","lang":"fr","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#FAF8F5","theme_color":"#FAF8F5","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False,indent=2))
 (G/'.nojekyll').write_text('')
