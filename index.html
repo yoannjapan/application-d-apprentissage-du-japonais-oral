@@ -372,7 +372,7 @@ const day = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); r
 
 /* Petit magasin d'état partagé, sauvegardé dans localStorage */
 const KEY = 'hanaso-v1';
-const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, trad:true, son:'koto', faux:'ohoh', news:'', voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, test:{}, jours:[], scenes:{}, ui:{} };
+const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, trad:true, son:'koto', faux:'ohoh', auto:true, news:'', voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, test:{}, jours:[], scenes:{}, ui:{} };
 let S; try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = { ...DEF }; }
 S.son = { cloche: 'koto', etoile: 'furin' }[S.son] || S.son;   // anciens sons, remplacés
 const subs = new Set();
@@ -512,6 +512,11 @@ async function say(txt, rate = 1, key = [].concat(txt).join('') + rate) {
 }
 /* Explication mélangée : la voix française lit le français, la voix japonaise lit le japonais */
 const frParts = (t, part) => t.replace(/\*/g, '').replace(/[«»～]/g, ' ').split(/([ぁ-ゖァ-ヶー一-龯々゛゜]+(?:[、。？][ぁ-ゖァ-ヶー一-龯々]+)*)/).map((x, i) => i % 2 ? [x === 'は' && part ? 'わ' : x.length === 1 ? toKata(x).replace('ヲ', 'オ') : x, 'ja'] : [x.replace(/\s+/g, ' ').trim(), 'fr']).filter(x => /[\p{L}\d]/u.test(x[0]));
+/* Écoute automatique : le son part tout seul à l'arrivée sur un écran d'écoute.
+   L'iPhone n'accepte cela qu'après un premier toucher : on ouvre alors le lecteur avec un silence. */
+let touche = false;
+addEventListener('click', () => { touche = true; if (V.el) return; const el = V.el = new Audio(); el.src = V.url = URL.createObjectURL(new Blob([wav(new Float32Array(400), 8000)], { type: 'audio/wav' })); el.play().catch(() => {}); }, { capture: true, once: true });
+const ecoute = t => { if (t && S.auto && touche) say(t); };
 const sayFr = (t, part) => { const k = 'fr' + t; if (A.key === k) return stop(); say(frParts(t, part), .85, k); };
 const SAYP = { は:'わ', 'は？':'わ', を:'お', へ:'え' };
 const sayTok = t => say(t.c === 'p' && SAYP[t.j] || plain(t.j), .8);
@@ -768,14 +773,16 @@ const Sign = ({ kana, ro, fr, prev, next }) => html`<div className="bg-card bord
 /* ============================ 1. PARCOURS ============================ */
 const STEPS = ['Phrase', 'Mots', 'Dialogue', 'À toi', 'Test'];
 const PARTS = [3, 4, 5, 1, 1];
+/* Le son d'un écran de la leçon. « À toi » et « Test » lancent le leur, car les questions changent. */
+const sonDe = (l, n, p) => n === 0 ? (p === 1 ? text(l.ex[0]) : p === 2 && text(l.casual)) : n === 1 ? p != null && plain(l.words[p][0]) : n === 2 && (p ? text(l.dia[p - 1][1]) : l.dia.map(d => text(d[1])));
 function Lesson() {
   const s = useS(), foc = s.focus; const todo = LESSONS.findIndex(l => !s.done[l.id]); const [first] = useState(Math.max(0, todo)); const [li] = useUi('lesson', first); const [step] = useUi('step', 0); const [part0] = useUi('part', 0); const [run] = useUi('run', false);
   const l = LESSONS[li], part = foc ? Math.min(part0, PARTS[step] - 1) : null, top = useRef(); const ui = o => set(p => ({ ui: { ...p.ui, lesson: li, ...o } }));
   const pick = i => { stop(); setFerme(false); ui({ lesson: i, step: 0, part: 0, run: false }); if (foc) scrollTo(0, 0); };
-  const go = (n, p = 0) => { stop(); active(); ui({ step: n, part: p, run: true }); monte(top); };
+  const go = (n, p = 0) => { stop(); active(); ui({ step: n, part: p, run: true }); monte(top); ecoute(sonDe(l, n, foc ? p : null)); };
   const next = () => foc && part + 1 < PARTS[step] ? go(step, part + 1) : go(step + 1), back = () => foc && part > 0 ? go(step, part - 1) : go(step - 1, PARTS[step - 1] - 1);
   const fini = step === 4 && s.done[l.id], ouvert = i => !i || i === li || s.done[LESSONS[i].id] || s.done[LESSONS[i - 1].id], [ferme, setFerme] = useState(false);
-  const home = !foc || !run, body = !foc || run, P = { l, part, key: l.id + step };
+  const home = !foc || !run, body = !foc || run, P = { l, part, key: l.id + step + (step ? '' : part) };
   return html`<div className="space-y-7">${home && html`<${React.Fragment}><${Head} k="parcours" t="Leçon du jour">Dix minutes, à voix haute. Une étape à la fois.<//>
     <${Sign} kana=${l.sign} ro=${l.ro} fr=${l.name} prev=${LESSONS[li - 1]?.name || 'Départ'} next=${LESSONS[li + 1]?.name || 'Terminus'}/>
     ${foc && html`<div className="flex flex-wrap gap-3"><button type="button" className=${MAIN + 'min-h-16 text-xl px-7'} onClick=${() => go(fini ? 0 : step, fini ? 0 : part)}><${Ic} n="Play"/>${(step || part) && !fini ? 'Reprendre' : 'Commencer'} la leçon</button><button type="button" className=${SOFT + 'min-h-16'} onClick=${openSuivi}><${Ic} n="ChartNoAxesColumn"/>Mes progrès</button></div>`}
@@ -807,12 +814,12 @@ const StepDia = ({ l, part }) => { const [fr, setFr] = useState(true); const all
   return html`<div className="space-y-5">${part == null && html`<div className="flex flex-wrap items-center gap-3"><${Listen} t=${all}/><button type="button" className=${SOFT + 'min-h-14'} aria-pressed=${fr} onClick=${() => setFr(!fr)}><${Ic} n=${fr ? 'EyeOff' : 'Eye'}/>${fr ? 'Cacher' : 'Voir'} le français</button></div>`}
   ${l.dia.map(([w, x], i) => (part == null || part === i + 1) && html`<div key=${i} className=${CARD + 'space-y-4 ' + (part == null ? 'sm:w-[88%] ' + (i % 2 ? 'sm:ml-auto' : '') : '')}><b className="text-mute font-medium">${w}</b><${Sent} l=${x} big=${part != null}/><${Listen} t=${text(x)}/>${fr && html`<${Fr} t=${x.fr} c="text-lg"/>`}</div>`)}</div>`; };
 const StepYou = ({ l, onDone }) => { const haut = useRef(); const [qs] = useState(() => shuffle([0, 1, 2])); const [q, setQ] = useState(0); const [ans, setAns] = useState(null); const s = useS();
-  const over = q >= 3; const e = l.ex[qs[q]];
+  const over = q >= 3; const e = l.ex[qs[q]]; useEffect(() => { if (e) ecoute(text(e)); }, [q]);
   if (over) return html`<div ref=${haut} className=${CARD + 'space-y-5 scroll-mt-28'}><h2 className="text-2xl font-bold">Bravo ! Il reste le petit test.</h2><${Fr} t="Dernier défi. Dis cette phrase en japonais."/><${Fr} t=${l.dia[1][1].fr} c="text-xl font-semibold"/><${Say} j=${l.dia[1][1].t.map(t => t.j).join('')}/><${Listen} t=${text(l.dia[1][1])}/><${Fr} t="Les quatre mots de la leçon t’attendent dans l’onglet Écouter." c="text-mute"/></div>`;
   return html`<div ref=${haut} className=${CARD + 'space-y-5 scroll-mt-28'}><h2 className="text-xl font-semibold">Qu’est-ce que tu entends ? <span className="text-mute font-normal">${q + 1} sur 3</span></h2><${Listen} t=${text(e)}/>
     <div className="grid gap-3">${l.ex.map((x, i) => { const good = i === qs[q], sh = ans !== null && (good || i === ans); return html`<div key=${i} className="flex items-center gap-3"><${FrBtn} t=${x.fr}/><button type="button" disabled=${ans === qs[q]} onClick=${() => { setAns(i); if (good) bravo(); else oups(() => say(text(e), .7, text(e) + .7)); }} className=${'flex-1 min-h-14 px-5 py-3 rounded-2xl border-2 text-left text-lg flex items-center justify-between ' + (sh && good && ans === i ? 'bg-goodbg border-good text-good font-semibold' : ans === i ? 'bg-warnbg border-warn text-warn' : 'border-line hover:bg-soft')}>${x.fr}${ans === i && html`<${Ic} n=${good ? 'Check' : 'RotateCcw'}/>`}</button></div>`; })}</div>
     <div role="status">${ans !== null && ans !== qs[q] && html`<${Fr} t="Pas celle-ci. Réécoute en lent, puis réessaie." c="text-warn"/>`}
-    ${ans === qs[q] && html`<div className="space-y-4"><${Sent} l=${e}/><button type="button" className=${MAIN} onClick=${() => { if (q === 2) onDone(); else say(text(l.ex[qs[q + 1]])); setQ(q + 1); setAns(null); monte(haut); }}>${q === 2 ? 'Terminer' : 'Suivant'}<${Ic} n="ArrowRight"/></button></div>`}</div></div>`; };
+    ${ans === qs[q] && html`<div className="space-y-4"><${Sent} l=${e}/><button type="button" className=${MAIN} onClick=${() => { stop(); if (q === 2) onDone(); setQ(q + 1); setAns(null); monte(haut); }}>${q === 2 ? 'Terminer' : 'Suivant'}<${Ic} n="ArrowRight"/></button></div>`}</div></div>`; };
 
 /* Fleur de sakura : un pétale rose par bonne réponse, les autres restent en pointillés */
 const Sakura = ({ n = 5, cls, label }) => html`<svg viewBox="-52 -52 104 104" className=${cls} role=${label ? 'img' : null} aria-label=${label} aria-hidden=${label ? null : 'true'}>
@@ -832,7 +839,7 @@ function questions(l) {
 }
 const StepTest = ({ l, onDone, dernier, revoir }) => { const { trad } = useS(), [qs, setQs] = useState(null), [q, setQ] = useState(0), [ans, setAns] = useState(null), [picked, setPicked] = useState([]), [rate, setRate] = useState([]), haut = useRef();
   const lance = () => { stop(); setQs(questions(l)); setQ(0); setAns(null); setPicked([]); setRate([]); monte(haut); };
-  const x = qs?.[q], ok = ans !== null && (x.k === 'blocs' ? ans === 'ok' : x.opts[ans] === x.bon);
+  const x = qs?.[q]; useEffect(() => { if (x?.k === 'sens') ecoute(x.bon.t); }, [qs, q]); const ok = ans !== null && (x.k === 'blocs' ? ans === 'ok' : x.opts[ans] === x.bon);
   const repond = (a, juste) => { setAns(a); if (juste) bravo(() => say(x.bon.t)); else { setRate([...rate, x.bon]); oups(() => say(x.bon.t)); } };
   const suite = () => { stop(); if (q === 4) onDone(5 - rate.length); setQ(q + 1); setAns(null); setPicked([]); monte(haut); };
   const Rep = ({ r }) => html`<div className="space-y-3"><div><${J} s=${r.j} c="text-3xl font-bold"/><${Ro} c="text-lg">${r.ro}<//></div><${Fr} t=${r.fr} c="text-lg font-medium"/><${Listen} small t=${r.t}/></div>`;
@@ -1002,6 +1009,7 @@ function Comfort() { const s = useS(), a = useA();
     <div className="space-y-2"><b className="font-semibold">Mon chibi</b><div className="flex items-center gap-3"><${Chibi} c=${s.chibi || CH0} cls="w-16 shrink-0"/><button type="button" className=${SOFT} onClick=${openChibi}><${Ic} n="Smile"/>Modifier</button></div></div>
     <div className="space-y-2"><b className="font-semibold">Son de bonne réponse</b><${Seg} label="Son de bonne réponse" v=${s.son} on=${v => { set({ son: v }); joueSon(v); }} items=${[...Object.entries(SONS).map(([k, x]) => [k, x[0]]), ['', 'Aucun']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Son d’erreur</b><${Seg} label="Son d’erreur" v=${s.faux} on=${v => { set({ faux: v }); joueSon(v); }} items=${[...Object.entries(FAUX).map(([k, x]) => [k, x[0]]), ['', 'Aucun']]}/></div>
+    <div className="space-y-2"><b className="font-semibold">Écoute automatique</b><${Seg} label="Écoute automatique" v=${s.auto} on=${v => set({ auto: v })} items=${[[true, 'Oui'], [false, 'Non']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Encouragements</b><${Seg} label="Encouragements" v=${s.cheer} on=${v => set({ cheer: v })} items=${[[true, 'De temps en temps'], [false, 'Jamais']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Affichage</b><${Seg} label="Affichage" v=${s.focus} on=${v => set({ focus: v })} items=${[[true, 'Une chose à la fois'], [false, 'Tout montrer']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Taille du texte</b><${Seg} label="Taille du texte" v=${s.size} on=${v => set({ size: v })} items=${[[1, 'Normal'], [1.125, 'Grand'], [1.25, 'Très grand']]}/></div>
