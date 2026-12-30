@@ -393,10 +393,10 @@ try { window.claude?.use?.('tts').then(t => { if (t) aSet({ tts: t }); }).catch(
    Un texte absent, ou un fichier pas encore chargé, passe à la voix du téléphone. */
 const V = { ix: null, buf: null, el: null, url: '' };
 if (/^http/.test(location.protocol)) fetch('voix/voix.json').then(r => r.ok ? r.json() : Promise.reject()).then(x => fetch('voix/' + x.f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { V.buf = b; V.ix = x; aSet({ rec: true }); })).catch(() => {});
-function playClip(buf, at, n, id, begin) {
+function playClip(buf, at, n, id, begin, type = 'audio/mpeg') {
   return new Promise((res, bad) => {
     const el = V.el ||= new Audio(); let over = false;
-    if (V.url) URL.revokeObjectURL(V.url); el.src = V.url = URL.createObjectURL(new Blob([buf.slice(at, at + n)], { type: 'audio/mpeg' }));
+    if (V.url) URL.revokeObjectURL(V.url); el.src = V.url = URL.createObjectURL(new Blob([buf.slice(at, at + n)], { type }));
     const end = f => { if (over) return; over = true; if (id === A.seq) dark(); f(); };
     el.onplaying = () => { if (over || id !== A.seq) return; if (A.msg) aSet({ msg: '' }); begin?.(el.currentTime * 1000); };
     el.onended = () => end(res); el.onpause = () => { if (id !== A.seq) end(res); }; el.onerror = () => id === A.seq ? end(bad) : end(res);
@@ -513,19 +513,53 @@ const Sent = ({ l, big }) => { const a = useA(), { trad } = useS(), on = a.now =
     ${m ? html`<div role="status" className="mot rounded-2xl border-2 border-ink bg-card p-4 space-y-2"><div className="flex items-start justify-between gap-3"><p className="text-lg"><${J} s=${t.j.replace(/[、。！？…]/g, '')} c="text-2xl font-bold"/> <b className="font-semibold">${m[0]}</b></p><button type="button" aria-label="Fermer l’explication" onClick=${() => setK(null)} className="w-11 h-11 shrink-0 rounded-full grid place-items-center hover:bg-soft"><${Ic} n="X"/></button></div><${Fr} t=${m[1]}/></div>` : html`<p className="text-mute">Touche un mot pour l’explication.</p>`}</div>`; };
 const Legend = () => html`<ul className="flex flex-wrap gap-x-5 gap-y-1 text-[.95rem] list-none p-0" aria-label="Code couleur">${Object.entries(ROLE).map(([k, n]) => html`<li key=${k} className="inline-flex items-center gap-2 font-medium" style=${{ color: `var(--${k})` }}><span className=${'w-5 h-4 border-2 ' + (k === 'p' ? 'rounded-full' : 'rounded-sm')} style=${{ background: `var(--${k}b)`, borderColor: `var(--${k})` }}></span>${n}</li>`)}</ul>`;
 
-/* Parler au micro : compare ce que le navigateur a entendu avec la phrase */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* Parler au micro. On enregistre la voix, puis on l'écoute à côté du modèle : cela marche aussi dans l'app installée sur iPhone.
+   La reconnaissance vocale, elle, y est bloquée par Apple : elle n'est proposée qu'ailleurs. */
+const IOSAPP = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.standalone === true;
+const SR = !IOSAPP && (window.SpeechRecognition || window.webkitSpeechRecognition);
+const MIC = { bloque: 'Le micro est bloqué. Ferme l’application, ouvre-la à nouveau, puis autorise le micro quand le téléphone le demande.',
+  absent: 'Je ne trouve pas de micro ici. Répète à voix haute, puis écoute le modèle.', vide: 'Je n’ai presque rien entendu. Rapproche-toi du micro, puis réessaie.', rate: 'L’enregistrement n’a pas marché. Réessaie, ou va dans l’onglet Aide.' };
+const canal = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
+/* Garde seulement la voix : sans les silences du début et de la fin, et assez fort. Rend un petit fichier WAV. */
+async function propre(blob) {
+  const d = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await blob.arrayBuffer()), x = d.getChannelData(0), n = 480, lv = [];
+  for (let i = 0; i + n <= x.length; i += n) { let q = 0; for (let k = i; k < i + n; k++) q += x[k] * x[k]; lv.push(Math.sqrt(q / n)); }
+  const top = lv.reduce((a, b) => Math.max(a, b), 0), on = lv.map((v, i) => v > Math.max(.004, top * .12) ? i : -1).filter(i => i >= 0); if (top < .008 || on.length < 8) return null;
+  const y = x.slice(Math.max(0, on[0] - 8) * n, Math.min(lv.length, on[on.length - 1] + 14) * n), pk = y.reduce((a, b) => Math.max(a, Math.abs(b)), 0), g = Math.min(12, .85 / pk);
+  const v = new DataView(new ArrayBuffer(44 + y.length * 2)), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + y.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, d.sampleRate, true); v.setUint32(28, d.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, y.length * 2, true);
+  y.forEach((q, i) => v.setInt16(44 + i * 2, q * g * 32767, true)); return v.buffer;
+}
+const Say = ({ j }) => { const a = useA(), [st, setSt] = useState(''), [err, setErr] = useState(''), [moi, setMoi] = useState(null), r = useRef({ n: 0 });
+  const coupe = () => { const q = r.current; clearTimeout(q.t); q.s?.getTracks().forEach(t => t.stop()); q.s = null; canal('playback'); };
+  useEffect(() => { setSt(''); setErr(''); setMoi(null); return () => { const q = r.current; q.n++; try { if (q.m?.state === 'recording') q.m.stop(); } catch {} coupe(); }; }, [j]);
+  const fin = () => { const m = r.current.m; if (m?.state === 'recording') m.stop(); };
+  const go = async () => { if (st === 'on') return fin(); if (st) return; const q = r.current, n = ++q.n; stop(); setErr(''); setMoi(null);
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return setErr('absent');
+    setSt('ouvre'); canal('play-and-record');
+    try { const f = await navigator.mediaDevices.getUserMedia({ audio: true }); if (n !== q.n) return f.getTracks().forEach(t => t.stop()); q.s = f;
+      const m = q.m = new MediaRecorder(f), parts = []; m.ondataavailable = e => e.data.size && parts.push(e.data);
+      m.onerror = () => { if (n !== q.n) return; q.n++; coupe(); setSt(''); setErr('rate'); };
+      m.onstop = async () => { if (n !== q.n) return; coupe(); setSt('range'); let b, bad; try { b = await propre(new Blob(parts, { type: m.mimeType })); } catch { bad = 1; } if (n !== q.n) return; setSt(''); if (b) { setMoi(b); active(); } else setErr(bad ? 'rate' : 'vide'); };
+      m.start(); setSt('on'); q.t = setTimeout(fin, 10000);
+    } catch (e) { if (n !== q.n) return; coupe(); setSt(''); setErr(e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'bloque' : e.name === 'NotFoundError' ? 'absent' : 'rate'); } };
+  const joue = async deux => { const k = (deux ? 'deux' : 'moi') + j; if (A.key === k) return stop(); stop(); const id = A.seq; aSet({ key: k }); if (deux) { await speakOne(plain(j), 1, id); await new Promise(z => setTimeout(z, 350)); if (id !== A.seq) return; }
+    await playClip(moi, 0, moi.byteLength, id, null, 'audio/wav').catch(() => setErr('rate')); if (id === A.seq) aSet({ key: '' }); };
+  return html`<div className="space-y-3"><button type="button" onClick=${go} className=${SOFT + 'min-h-14 ' + (st === 'on' ? 'on ring-3 ring-red' : '')}><${Ic} n=${st === 'on' ? 'Square' : 'Mic'}/>${st === 'on' ? 'Je t’écoute… Touche pour finir' : st ? 'Un instant…' : moi ? 'Recommencer' : 'Dis-le au micro'}</button>
+    <div role="status" className="space-y-3">${err && html`<${Fr} t=${MIC[err]}/>`}
+    ${moi && !st && html`<div className="rounded-2xl border-2 border-ink bg-card text-ink p-4 space-y-3"><${Fr} t="Écoute le modèle, puis ta voix. Est-ce que le rythme se ressemble ?"/><div className="flex flex-wrap gap-3"><button type="button" className=${MAIN + 'min-h-14 ' + (a.key === 'deux' + j ? 'on' : '')} onClick=${() => joue(true)}><${Ic} n="Volume2"/>Comparer</button><button type="button" className=${SOFT + 'min-h-14 ' + (a.key === 'moi' + j ? 'on' : '')} onClick=${() => joue()}><${Ic} n="User"/>Ma voix</button></div><p className="text-mute">Ta voix reste sur ton appareil. Elle s’efface quand tu quittes la page.</p></div>`}</div>
+    ${SR && !st && html`<${Check} j=${j}/>`}</div>`; };
+/* Hors app iPhone : le navigateur écrit ce qu'il a entendu, et on compare avec la phrase */
 const norm = s => s.replace(/[\s、。！？!?…,.・]/g, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 const close = (a, b) => { a = norm(a); b = norm(b); if (!a || !b) return 0; let p = Array(b.length + 1).fill(0); for (const x of a) { const n = [0]; for (let j = 1; j <= b.length; j++) n[j] = x === b[j - 1] ? p[j - 1] + 1 : Math.max(p[j], n[j - 1]); p = n; } return 2 * p[b.length] / (a.length + b.length); };
-const Say = ({ j }) => { const [st, setSt] = useState({}); const r = useRef();
+const Check = ({ j }) => { const [st, setSt] = useState({}); const r = useRef();
   useEffect(() => { setSt({}); return () => { try { r.current?.abort(); } catch {} }; }, [j]);
-  const go = () => { if (st.on) return r.current.stop(); stop(); const x = r.current = new SR(); x.lang = 'ja-JP'; x.maxAlternatives = 3; let got = false;
-    x.onresult = e => { got = true; const alts = [...e.results[0]].map(a => a.transcript); const sc = alts.map(a => Math.max(close(a, plain(j)), close(a, reading(j)))); const b = sc.indexOf(Math.max(...sc)); setSt({ heard: alts[b], sc: sc[b] }); active(); };
-    x.onerror = e => { got = true; setSt({ off: e.error === 'no-speech' ? 'Je n’ai rien entendu. Essaie encore, plus près du micro.' : 'Le micro n’est pas disponible ici. Répète à voix haute, puis compare avec l’audio.' }); };
-    x.onend = () => { if (!got) setSt({ off: 'Je n’ai rien entendu. Essaie encore.' }); };
-    try { x.start(); setSt({ on: 1 }); } catch { setSt({ off: 'Le micro n’est pas disponible ici.' }); } };
-  if (!SR) return html`<p className="text-mute flex items-start gap-2"><${Ic} n="Mic" className="shrink-0 mt-1"/>À toi : répète à voix haute, deux fois.</p>`;
-  return html`<div className="space-y-2"><button type="button" onClick=${go} className=${SOFT + (st.on ? 'on ring-3 ring-ink' : '')}><${Ic} n="Mic"/>${st.on ? 'Je t’écoute…' : 'Dis-le au micro'}</button>
+  const go = () => { if (st.on) return r.current.stop(); stop(); const x = r.current = new SR(); x.lang = 'ja-JP'; x.maxAlternatives = 3; let got = false; const w = setTimeout(() => { if (!got) { got = true; try { x.abort(); } catch {} setSt({ off: 'Je n’ai rien entendu. Essaie encore.' }); } }, 12000);
+    x.onresult = e => { got = true; clearTimeout(w); const alts = [...e.results[0]].map(a => a.transcript); const sc = alts.map(a => Math.max(close(a, plain(j)), close(a, reading(j)))); const b = sc.indexOf(Math.max(...sc)); setSt({ heard: alts[b], sc: sc[b] }); active(); };
+    x.onerror = e => { if (got) return; got = true; clearTimeout(w); setSt({ off: e.error === 'no-speech' ? 'Je n’ai rien entendu. Essaie encore, plus près du micro.' : 'La vérification ne marche pas ici. Utilise plutôt « Dis-le au micro ».' }); };
+    x.onend = () => { clearTimeout(w); if (!got) setSt({ off: 'Je n’ai rien entendu. Essaie encore.' }); };
+    try { x.start(); setSt({ on: 1 }); } catch { setSt({ off: 'La vérification ne marche pas ici.' }); } };
+  return html`<div className="space-y-2"><button type="button" onClick=${go} className=${SOFT + (st.on ? 'on ring-3 ring-ink' : '')}><${Ic} n="SpellCheck"/>${st.on ? 'Je t’écoute…' : 'Vérifier mes mots'}</button>
     <div role="status">${st.heard && html`<p>J’ai entendu : <span lang="ja" className="jp text-xl font-bold">${st.heard}</span><br/><b style=${{ color: st.sc > .75 ? 'var(--o)' : 'var(--v)' }}>${st.sc > .75 ? 'Très clair, bravo !' : st.sc > .45 ? 'Presque. Écoute en lent, puis réessaie.' : 'Pas encore. Écoute en lent, morceau par morceau.'}</b></p>`}
     ${st.off && html`<p className="text-mute">${st.off}</p>`}</div></div>`; };
 
@@ -808,6 +842,7 @@ function Kanji() { const [open, setOpen] = useState({ 休: 1 });
 /* ============================ 5. AIDE ============================ */
 const INSTA = 'yoannjapan'; /* compte Instagram pour les problèmes */
 const AIDE = [['VolumeX','Je n’entends rien','Monte le volume du téléphone. Puis ferme l’application et ouvre-la à nouveau.'],
+  ['Mic','Le micro ne marche pas','Autorise le micro quand le téléphone le demande. Si tu as refusé, ferme l’application et ouvre-la à nouveau.'],
   ['RefreshCw','Je n’ai pas les nouveautés','Ouvre l’application avec le Wi-Fi. Ensuite, touche le bouton pour chercher une mise à jour.'],
   ['Smartphone','Je n’arrive pas à l’installer','Sur iPhone, utilise Safari. Sur Android, utilise Chrome.']];
 const appareil = () => { const u = navigator.userAgent, i = u.match(/iPhone OS (\d+)/), a = u.match(/Android (\d+)/); return i ? 'iPhone, iOS ' + i[1] : a ? 'Android ' + a[1] : /iPad/.test(u) ? 'iPad' : /Mac/.test(u) ? 'Mac ou iPad' : 'ordinateur'; };
@@ -818,7 +853,7 @@ function Aide() { const [m, setM] = useState(''); const msg = 'Bonjour\u00a0! J�
       <p className="whitespace-pre-line select-text bg-soft rounded-2xl p-4">${msg}</p>
       <div className="flex flex-wrap gap-3"><button type="button" className=${SOFT + 'min-h-14'} onClick=${copie}><${Ic} n="Copy"/>Copier le message</button><a href=${'https://www.instagram.com/' + INSTA + '/'} target="_blank" rel="noopener noreferrer" className=${MAIN + 'min-h-14 no-underline'}><${Ic} n="Instagram"/>Ouvrir @${INSTA}</a></div>
       <p role="status" className="font-medium">${m}</p><${Fr} t="N’écris jamais de mot de passe dans ton message." c="text-mute"/></section>
-    <section className="space-y-4"><h2 className="text-2xl font-bold">À essayer d’abord</h2><div className="grid md:grid-cols-3 gap-4">${AIDE.map(([ic, t, x], i) => html`<article key=${t} className=${CARD + 'space-y-3'}><h3 className="text-lg font-semibold flex items-center gap-3"><${Ic} n=${ic}/>${t}</h3><${Fr} t=${x}/>${i === 1 && html`<${Update}/>`}</article>`)}</div></section></div>`; }
+    <section className="space-y-4"><h2 className="text-2xl font-bold">À essayer d’abord</h2><div className="grid md:grid-cols-2 gap-4">${AIDE.map(([ic, t, x], i) => html`<article key=${t} className=${CARD + 'space-y-3'}><h3 className="text-lg font-semibold flex items-center gap-3"><${Ic} n=${ic}/>${t}</h3><${Fr} t=${x}/>${ic === 'RefreshCw' && html`<${Update}/>`}</article>`)}</div></section></div>`; }
 const TABS = [['parcours', 'Parcours', 'BookOpen', Lesson], ['parler', 'Parler', 'MessageCircle', Talk], ['ecouter', 'Écouter', 'Headphones', Cards], ['lire', 'Lire', 'Languages', Read], ['aide', 'Aide', 'LifeBuoy', Aide]];
 const Tog = ({ k, n, d }) => { const s = useS(); return html`<button type="button" aria-pressed=${s[k]} onClick=${() => set({ [k]: !s[k] })} className=${'min-h-12 px-3.5 rounded-2xl border-2 font-medium inline-flex items-center gap-2 ' + (s[k] ? 'bg-card border-ink' : 'border-line text-mute')}><${Ic} n=${s[k] ? 'Eye' : 'EyeOff'} s=${20}/>${n}${d && html`<span className="jp hidden sm:inline">${d}</span>`}</button>`; };
 const Update = () => { const [m, setM] = useState(''); return window.hanasoUpdate ? html`<div className="space-y-2"><b className="font-semibold block">Mise à jour</b><button type="button" className=${SOFT} onClick=${async () => { setM('Je cherche…'); setM(await window.hanasoUpdate()); }}><${Ic} n="RefreshCw"/>Chercher une mise à jour</button><p role="status">${m}</p></div>` : null; };
