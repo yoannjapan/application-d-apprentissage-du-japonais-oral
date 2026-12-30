@@ -1,0 +1,25 @@
+# Hanasō 話そう
+
+Une application pour apprendre le **japonais oral**, en français, avec une lecture facilitée.
+
+## L'installer sur iPhone
+
+1. Ouvre l'adresse du site dans **Safari**.
+2. Touche **Partager**, puis **Sur l'écran d'accueil**.
+3. Touche **Ajouter**.
+
+Après la première ouverture, elle marche sans internet.
+
+## La mettre en ligne
+
+Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branche `gh-pages`, dossier `/ (root)`.
+
+## Bon à savoir
+
+- La progression reste sur l'appareil. Rien n'est envoyé.
+- Les voix sont celles du téléphone. La reconnaissance vocale, elle, peut passer par le service du navigateur.
+- Cette branche est fabriquée par `build.sh`, dans la branche `main`. Ne la modifie pas à la main.
+
+## Licences
+
+React, Lucide, Tailwind CSS et htm gardent leurs licences libres. Polices Lexend et M PLUS Rounded 1c : licence OFL, dans `fonts/`.
