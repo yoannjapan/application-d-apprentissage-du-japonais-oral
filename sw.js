@@ -1,6 +1,6 @@
 /* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
-const V = 'hanaso-cc24d3a2c9';
+const V = 'hanaso-ce04e0ea14';
 const FILES = [
   "./",
   "fonts/lexend.woff2",
