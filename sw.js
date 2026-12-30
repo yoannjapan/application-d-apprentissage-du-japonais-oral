@@ -1,6 +1,6 @@
 /* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
-const V = 'hanaso-405558506d';
+const V = 'hanaso-afc810f6dd';
 const FILES = [
   "./",
   "ecoute/oreille.js",
