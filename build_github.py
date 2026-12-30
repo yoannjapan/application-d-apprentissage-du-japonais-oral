@@ -24,6 +24,7 @@ assert 'https://' not in re.sub(r'http://www.w3.org\S*','',s),re.findall(r'https
 (G/'index.html').write_text(s)
 (G/'manifest.webmanifest').write_text(json.dumps({"name":"Hanasō, japonais oral","short_name":"Hanasō","description":"Apprendre le japonais oral, avec une lecture facilitée.","lang":"fr","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#FAF8F5","theme_color":"#FAF8F5","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False,indent=2))
 (G/'.nojekyll').write_text('')
+for n in ('LICENSE','LICENCES-TIERCES.txt'): (G/n).write_text(open(n).read())
 files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest') and p.name!='sw.js')
 v=hashlib.sha256(b''.join((G/f).read_bytes() for f in files)).hexdigest()[:10]
 (G/'sw.js').write_text(f'''/* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
@@ -59,7 +60,8 @@ Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branch
 - Les voix sont celles du téléphone. La reconnaissance vocale, elle, peut passer par le service du navigateur.
 - Cette branche est fabriquée par `build.sh`, dans la branche `main`. Ne la modifie pas à la main.
 
-## Licences
+## Droits d'auteur
 
-React, Lucide, Tailwind CSS et htm gardent leurs licences libres. Polices Lexend et M PLUS Rounded 1c : licence OFL, dans `fonts/`.
+© 2026 YoannJapan. Tous droits réservés. Copie, modification et réutilisation interdites sans accord écrit : voir `LICENSE`.
+Les outils et polices de tiers gardent leurs licences : voir `LICENCES-TIERCES.txt`.
 ''')

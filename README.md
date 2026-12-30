@@ -36,3 +36,8 @@ node tests/pwa.cjs captures   # après ./build.sh
 ## Prévu pour la prochaine mise à jour
 
 - Tracer les kana au doigt.
+
+## Droits d'auteur
+
+© 2026 YoannJapan. Tous droits réservés. Copie, modification et réutilisation interdites sans accord écrit : voir `LICENSE`.
+Les outils et polices de tiers gardent leurs licences : voir `LICENCES-TIERCES.txt`.
