@@ -279,7 +279,7 @@ const day = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); r
 
 /* Petit magasin d'état partagé, sauvegardé dans localStorage */
 const KEY = 'hanaso-v1';
-const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, scenes:{}, ui:{} };
+const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, scenes:{}, ui:{} };
 let S; try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = { ...DEF }; }
 const subs = new Set();
 const set = p => { S = { ...S, ...(typeof p === 'function' ? p(S) : p) }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} subs.forEach(f => f()); };
@@ -298,11 +298,25 @@ const useA = () => { const [, f] = useState(0); useEffect(() => { const g = () =
 const loadVoices = () => { try { aSet({ all: synth.getVoices().length, voices: synth.getVoices().filter(v => /^ja/i.test(v.lang)), fr: synth.getVoices().filter(v => /^fr/i.test(v.lang)) }); } catch {} };
 if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
 try { window.claude?.use?.('tts').then(t => { if (t) aSet({ tts: t }); }).catch(() => {}); } catch {}
+/* Voix enregistrées : Yumi et Ken. Un seul fichier de sons, gardé en mémoire ; voix.json dit où est chaque phrase.
+   Un texte absent, ou un fichier pas encore chargé, passe à la voix du téléphone. */
+const V = { ix: null, buf: null, el: null, url: '' };
+if (/^http/.test(location.protocol)) fetch('voix/voix.json').then(r => r.ok ? r.json() : Promise.reject()).then(x => fetch('voix/' + x.f).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => { V.buf = b; V.ix = x; aSet({ rec: true }); })).catch(() => {});
+function playRec(txt, rate, id) {
+  return new Promise((res, bad) => {
+    const [o, n, m, times] = V.ix.t[txt], slow = rate <= .8, at = slow ? o + n : o, k = slow ? V.ix.lent : 1; const el = V.el ||= new Audio(); let over = false;
+    if (V.url) URL.revokeObjectURL(V.url); el.src = V.url = URL.createObjectURL(new Blob([V.buf.slice(at, at + (slow ? m : n))], { type: 'audio/mpeg' }));
+    const end = f => { if (over) return; over = true; if (id === A.seq) dark(); f(); };
+    el.onplaying = () => { if (over || id !== A.seq) return; timers.forEach(clearTimeout); timers = []; if (A.msg) aSet({ msg: '' }); aSet({ now: txt, tok: times ? 0 : -1 }); const p = el.currentTime * 1000; (times || []).forEach((t, i) => { if (i) timers.push(setTimeout(() => aSet({ tok: i }), Math.max(0, t * k - p))); }); };
+    el.onended = () => end(res); el.onpause = () => { if (id !== A.seq) end(res); }; el.onerror = () => id === A.seq ? end(bad) : end(res);
+    el.play().catch(() => id === A.seq ? end(bad) : end(res));
+  });
+}
 const NOVOICE = 'Aucune voix japonaise n’a répondu. Ouvre l’aide « Confort » pour l’installer.';
 const NOFR = 'Aucune voix française n’a répondu. Vérifie les voix de ton appareil dans « Confort ».';
 let timers = [];
 const dark = () => { timers.forEach(clearTimeout); timers = []; if (A.now || A.tok >= 0) aSet({ now: '', tok: -1 }); };
-const stop = () => { A.seq++; try { synth?.cancel(); } catch {} try { A.tts?.stop(); } catch {} dark(); aSet({ key: '' }); };
+const stop = () => { A.seq++; try { synth?.cancel(); } catch {} try { A.tts?.stop(); } catch {} try { V.el?.pause(); } catch {} dark(); aSet({ key: '' }); };
 /* Durée d'un bloc en temps (mores) ; une virgule ou un point = une pause */
 const beats = j => { const x = reading(j); return x.replace(/[ゃゅょャュョぁぃぅぇぉ、。！？…\s]/g, '').length + (/[、。！？…]/.test(x) ? 2 : 0); };
 /* Allume les blocs : au rythme estimé, puis selon la voix si elle donne sa position */
@@ -313,7 +327,8 @@ function follow(txt, rate) {
   return { at(c) { if (!(c > 0)) return; timers.forEach(clearTimeout); timers = []; let n = 0, i = 0; for (; i < toks.length - 1; i++) { n += plain(toks[i].j).length; if (c < n) break; } if (A.tok !== i) aSet({ tok: i }); },
     end() { const ms = (performance.now() - t0) * rate / sum; if (ms > 70 && ms < 350) set({ cal: Math.round((S.cal + ms) / 2) }); } };
 }
-function speakOne(txt, rate, id, lang = 'ja') {
+function speakOne(txt, rate, id, lang = 'ja', dev) {
+  if (lang === 'ja' && !dev && S.rec && V.ix && Object.hasOwn(V.ix.t, txt)) return playRec(txt, rate, id).catch(() => speakOne(txt, rate, id, lang, true));
   return new Promise(res => {
     const ja = lang === 'ja', list = ja ? A.voices : A.fr, none = ja ? NOVOICE : NOFR; let fo;
     const done = () => { if (id === A.seq) dark(); res(); };
@@ -665,7 +680,7 @@ function Comfort() { const s = useS(), a = useA();
     <div className="space-y-2"><b className="font-semibold">Espacement</b><${Seg} label="Espacement" v=${s.wide} on=${v => set({ wide: v })} items=${[[false, 'Aéré'], [true, 'Très aéré']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Fond</b><${Seg} label="Fond" v=${s.mode} on=${v => set({ mode: v })} items=${[['auto', 'Automatique'], ['clair', 'Crème'], ['sombre', 'Sombre doux']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Décor</b><${Seg} label="Décor" v=${s.deco} on=${v => set({ deco: v })} items=${[[true, 'Estampe'], [false, 'Calme']]}/></div>
-    <div className="space-y-2"><b className="font-semibold">Voix japonaise</b>${a.voices.length ? html`<select id="voix" aria-label="Voix japonaise" value=${s.voice} onChange=${e => { set({ voice: e.target.value }); say('こんにちは'); }} className="block w-full min-h-12 rounded-2xl border-2 border-line bg-card px-3 text-ink"><option value="">Choix automatique</option>${a.voices.map(v => html`<option key=${v.voiceURI} value=${v.voiceURI}>${v.name}</option>`)}</select>` : html`<p>Ton appareil n’annonce pas de voix japonaise. Tu peux en ajouter une :</p>`}
+    <div className="space-y-2"><b className="font-semibold">Voix japonaise</b>${a.rec && html`<${Seg} label="Type de voix" v=${s.rec} on=${v => { set({ rec: v }); say('はじめまして'); }} items=${[[true, 'Yumi et Ken'], [false, 'Voix du téléphone']]}/>`}${a.rec && s.rec ? html`<p>Des voix naturelles, déjà dans l’app.</p>` : a.voices.length ? html`<select id="voix" aria-label="Voix japonaise" value=${s.voice} onChange=${e => { set({ voice: e.target.value }); say('こんにちは'); }} className="block w-full min-h-12 rounded-2xl border-2 border-line bg-card px-3 text-ink"><option value="">Choix automatique</option>${a.voices.map(v => html`<option key=${v.voiceURI} value=${v.voiceURI}>${v.name}</option>`)}</select>` : html`<p>Ton appareil n’annonce pas de voix japonaise. Tu peux en ajouter une :</p>`}
       <details className="text-[.95rem]"><summary className="cursor-pointer min-h-11 py-2 font-medium">Installer une voix</summary><ul className="pl-5 list-disc space-y-1"><li>iPhone, iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Japonais.</li><li>Mac : Réglages Système, Accessibilité, Contenu énoncé, Voix système.</li><li>Android : Paramètres, Synthèse vocale, installer le japonais.</li><li>Windows : Paramètres, Heure et langue, Voix, ajouter le japonais.</li><li>Puis recharge la page.</li></ul></details></div><${Update}/></section>`; }
 function App() {
   const s = useS(), a = useA(); const [cf, setCf] = useState(false); const [mk, setMk] = useState(false);
@@ -681,7 +696,7 @@ function App() {
     <div className="sticky top-0 z-20 bg-bg border-b-3 border-ink mb-7"><div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <nav aria-label="Onglets" className="fixed md:static inset-x-0 bottom-0 z-30 bg-card md:bg-transparent border-t md:border-0 border-line grid grid-cols-4 md:flex md:gap-1.5 p-1.5 md:p-0">${TABS.map(([k, t, ic]) => html`<button type="button" key=${k} onClick=${() => go(k)} aria-current=${s.tab === k ? 'page' : null} className=${'min-h-14 md:min-h-12 rounded-2xl px-1 md:px-4 flex flex-col md:flex-row items-center justify-center md:gap-2 font-medium text-[15px] tracking-normal ' + (s.tab === k ? 'bg-red text-[#FFFDF9]' : 'hover:bg-soft')}><${Ic} n=${ic}/>${t}</button>`)}</nav>
       <div className="flex flex-wrap gap-2 w-full md:w-auto"><${Tog} k="furi" n="Furigana"/><${Tog} k="ro" n="Romaji"/><button type="button" aria-expanded=${cf} aria-label="Confort" title="Confort" onClick=${() => { setCf(!cf); scrollTo(0, 0); }} className=${'min-h-12 w-12 shrink-0 ml-auto rounded-2xl grid place-items-center ' + (cf ? 'bg-ink text-bg' : 'bg-soft')}><${Ic} n="Settings2"/></button></div></div></div>
-    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}${mk ? html`<${ChibiMaker} close=${() => { setMk(false); scrollTo(0, 0); }}/>` : html`<${V}/>`}</main><footer className="max-w-5xl mx-auto px-4 sm:px-6 mt-12 text-[.95rem] text-mute"><p>© 2026 <b className="font-semibold text-ink">YoannJapan</b>. Tous droits réservés.</p></footer><${Foot}/><${Bubble}/></div>`;
+    <main className="max-w-5xl mx-auto px-4 sm:px-6">${a.msg && html`<div role="alert" className="mb-6 rounded-2xl bg-warnbg p-4 flex items-start justify-between gap-3"><p>${a.msg}</p><button type="button" aria-label="Fermer" className="min-h-11 min-w-11 grid place-items-center" onClick=${() => aSet({ msg: '' })}><${Ic} n="X"/></button></div>`}${cf && html`<${Comfort}/>`}${mk ? html`<${ChibiMaker} close=${() => { setMk(false); scrollTo(0, 0); }}/>` : html`<${V}/>`}</main><footer className="max-w-5xl mx-auto px-4 sm:px-6 mt-12 text-[.95rem] text-mute"><p>© 2026 <b className="font-semibold text-ink">YoannJapan</b>. Tous droits réservés.</p><p className="mt-1">Voix japonaises : <span lang="ja">VOICEVOX:冥鳴ひまり</span> (Yumi), <span lang="ja">VOICEVOX:玄野武宏</span> (Ken).</p></footer><${Foot}/><${Bubble}/></div>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
 </script>

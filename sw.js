@@ -1,6 +1,6 @@
 /* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
-const V = 'hanaso-d8eccca06f';
+const V = 'hanaso-0765d8b5c7';
 const FILES = [
   "./",
   "fonts/lexend.woff2",
@@ -17,9 +17,15 @@ const FILES = [
   "vendor/lucide-react.min.js",
   "vendor/react-dom.production.min.js",
   "vendor/react.production.min.js",
-  "vendor/tailwind.js"
+  "vendor/tailwind.js",
+  "voix/voix-1237572bb9.mp3",
+  "voix/voix.json"
 ];
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.all(FILES.map(async f => {
+  /* Les sons sont lourds : si le téléphone les a déjà, on ne les télécharge pas à nouveau. */
+  const old = f.endsWith('.mp3') && await caches.match(f); if (old) return c.put(f, old);
+  return c.add(new Request(f, f.endsWith('.mp3') ? {} : { cache: 'reload' }));
+}))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('hanaso-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
