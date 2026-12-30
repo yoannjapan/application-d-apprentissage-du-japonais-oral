@@ -37,6 +37,17 @@ node tests/pwa.cjs captures   # après ./build.sh
 
 - Tracer les kana au doigt.
 
+## Les voix
+
+Les phrases japonaises sont enregistrées : **VOICEVOX:冥鳴ひまり** (Yumi) et **VOICEVOX:玄野武宏** (Ken).
+Un texte sans enregistrement est lu par la voix du téléphone. Après un changement de phrase dans `index.html` :
+
+1. `node voix/liste.cjs liste.json` dresse la liste des phrases.
+2. `python voix/voix.py <dossier VOICEVOX> liste.json verifier` compare les lectures aux furigana.
+3. La même commande sans `verifier` fabrique les sons (plusieurs minutes).
+
+`voix/corrections.json` impose une lecture, `voix/accents.json` impose une mélodie. Test : `node tests/voix.cjs captures`, après `./build.sh`.
+
 ## Droits d'auteur
 
 © 2026 YoannJapan. Tous droits réservés. Copie, modification et réutilisation interdites sans accord écrit : voir `LICENSE`.

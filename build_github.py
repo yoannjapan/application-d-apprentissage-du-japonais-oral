@@ -49,13 +49,21 @@ assert 'https://' not in re.sub(r'http://www.w3.org\S*','',s),re.findall(r'https
 (G/'manifest.webmanifest').write_text(json.dumps({"name":"Hanasō, japonais oral","short_name":"Hanasō","description":"Apprendre le japonais oral, avec une lecture facilitée.","lang":"fr","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#FAF8F5","theme_color":"#FAF8F5","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False,indent=2))
 (G/'.nojekyll').write_text('')
 for n in ('LICENSE','LICENCES-TIERCES.txt'): (G/n).write_text(open(n).read())
-files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest') and p.name!='sw.js')
+import shutil
+(G/'voix').mkdir(exist_ok=True)
+for p in (G/'voix').iterdir(): p.unlink()
+for p in [pathlib.Path('voix/voix.json'),*pathlib.Path('voix').glob('voix-*.mp3')]: shutil.copy(p,G/'voix')
+files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest','.json','.mp3') and p.name!='sw.js')
 v=hashlib.sha256(b''.join((G/f).read_bytes() for f in files)).hexdigest()[:10]
 (G/'sw.js').write_text(f'''/* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
 const V = 'hanaso-{v}';
 const FILES = {json.dumps(['./']+files,indent=2)};
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {{ cache: 'reload' }})))).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.all(FILES.map(async f => {{
+  /* Les sons sont lourds : si le téléphone les a déjà, on ne les télécharge pas à nouveau. */
+  const old = f.endsWith('.mp3') && await caches.match(f); if (old) return c.put(f, old);
+  return c.add(new Request(f, f.endsWith('.mp3') ? {{}} : {{ cache: 'reload' }}));
+}}))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('hanaso-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {{
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
@@ -81,7 +89,7 @@ Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branch
 ## Bon à savoir
 
 - La progression reste sur l'appareil. Rien n'est envoyé.
-- Les voix sont celles du téléphone. La reconnaissance vocale, elle, peut passer par le service du navigateur.
+- Les voix japonaises sont enregistrées dans l'app (VOICEVOX:冥鳴ひまり et VOICEVOX:玄野武宏). La voix française est celle du téléphone. La reconnaissance vocale, elle, peut passer par le service du navigateur.
 - Cette branche est fabriquée par `build.sh`, dans la branche `main`. Ne la modifie pas à la main.
 
 ## Droits d'auteur
