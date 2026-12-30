@@ -28,7 +28,7 @@ La branche `gh-pages` contient seulement le site fabriqué. Dans GitHub : **Sett
 
 ```sh
 mkdir -p captures
-for i in 1 2 3 4 5 6 7; do node tests/test.cjs captures $i; done
+for i in 1 2 3 4 5 6 7 8; do node tests/test.cjs captures $i; done
 node tests/persist.cjs
 node tests/pwa.cjs captures   # après ./build.sh
 ```

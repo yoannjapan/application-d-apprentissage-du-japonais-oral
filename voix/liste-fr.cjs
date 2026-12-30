@@ -17,9 +17,12 @@ const map = { 'react.production': 'react/umd/react.production.min.js', 'react-do
     for (const c of SCENES) { add(c.sub); for (const t of c.turns) { add(t.q.fr); add(t.alt[2]); if (t.build) add(t.build.fr); add(t.note, 1); (t.opts || []).forEach(o => { add(o[2]); add(o[4], 1); add('« ' + o[2] + ' ». ' + o[4]); }); } }
     EXPR.forEach(e => { add(e[2]); add(e[3]); }); REG.forEach(r => add(r[5])); KANJI.forEach(k => { add(k[3]); add(k[6]); });
     [...HIRA, ...KATA].flat().forEach(r => r && add(r.split('/').slice(2).join('/')));
+    Object.values(DICO).forEach(d => add(d[1])); [...NEWS.neuf, ...NEWS.maj, NEWS.tous].forEach(x => add(x));
     PAIRS.forEach(q => { add(q.tip); q.k.forEach(k => add(k[3])); }); Object.values(CHEERS).flat().forEach(c => all.add(c[2]));
     return [...all];
   }, src);
+  /* les anciens textes gardent leur numéro : seuls les nouveaux sont à fabriquer */
+  try { const old = JSON.parse(fs.readFileSync('voix/profs.json', 'utf8')).textes; out.splice(0, out.length, ...new Set([...old, ...out])); } catch {}
   if (process.argv[3]) { const vu = [...new Set(fs.readFileSync(process.argv[3], 'utf8').split('\n').filter(x => x.startsWith('VU ')).map(x => x.slice(3)))]; const miss = await p.evaluate(([vu, out]) => vu.flatMap(v => frParts(v.replace('@@', ''), v.endsWith('@@')).filter(x => x[1] === 'fr' && !out.includes(x[0])).map(x => x[0])), [vu, out]); console.log('vus à l’écran :', vu.length, '| absents de la liste :', JSON.stringify(miss)); }
   fs.writeFileSync(process.argv[2], JSON.stringify(out, null, 1)); await b.close(); console.log(out.length, 'textes,', out.join('').length, 'lettres');
 })().catch(e => { console.log('FAIL', e.message); process.exit(1); });

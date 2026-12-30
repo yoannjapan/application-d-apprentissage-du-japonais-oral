@@ -49,7 +49,8 @@ if W!='assembler':
                 if z[0]>best[0]: best=z; f.write_bytes(b)
             H[i]=[round(first,2),round(best[0],2),best[1]]; J.write_text(json.dumps(H,ensure_ascii=False))
         print(W,len(H),'notées, reste',sum(1 for i,t in enumerate(L) if len(t.split())>2 and str(i) not in H and i not in H)); sys.exit()
-    for i,t in enumerate([f"Bonjour ! Je m'appelle {NOMS[W]}. On apprend le japonais ensemble ?"]+L): (d/f'{i:03d}.mp3').write_bytes(mp3(lire(dire(t))))
+    for i,t in enumerate([f"Bonjour ! Je m'appelle {NOMS[W]}. On apprend le japonais ensemble ?"]+L):
+        if not (d/f'{i:03d}.mp3').exists(): (d/f'{i:03d}.mp3').write_bytes(mp3(lire(dire(t))))
     print(W,len(L),'textes'); sys.exit()
 out={'textes':L}; es=b''
 for w in NOMS:
