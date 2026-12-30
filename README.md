@@ -18,6 +18,10 @@
 
 Le dossier `hanaso-github/` contient alors le site complet. Il s'ouvre sans internet après la première visite.
 
+## Mettre en ligne
+
+La branche `gh-pages` contient seulement le site fabriqué. Dans GitHub : **Settings**, **Pages**, **Deploy from a branch**, `gh-pages`, `/ (root)`.
+
 ## Lancer les tests
 
 À lancer depuis ce dossier, après `npm ci`. Il faut Playwright avec Chromium.

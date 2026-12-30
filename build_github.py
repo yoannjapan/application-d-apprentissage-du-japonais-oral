@@ -51,13 +51,13 @@ Après la première ouverture, elle marche sans internet.
 
 ## La mettre en ligne
 
-Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branche `main`, dossier `/ (root)`.
+Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branche `gh-pages`, dossier `/ (root)`.
 
 ## Bon à savoir
 
 - La progression reste sur l'appareil. Rien n'est envoyé.
 - Les voix sont celles du téléphone. La reconnaissance vocale, elle, peut passer par le service du navigateur.
-- Après un changement de fichier, change la version `V` en haut de `sw.js`.
+- Cette branche est fabriquée par `build.sh`, dans la branche `main`. Ne la modifie pas à la main.
 
 ## Licences
 
