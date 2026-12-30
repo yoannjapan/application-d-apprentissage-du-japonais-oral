@@ -560,7 +560,7 @@ const Say = ({ j }) => { const a = useA(), [st, setSt] = useState(''), [err, set
   const coupe = () => { const q = r.current; clearTimeout(q.t); q.s?.getTracks().forEach(t => t.stop()); q.s = null; canal('playback'); };
   useEffect(() => { setSt(''); setErr(''); setMoi(null); setAv(null); return () => { const q = r.current; q.n++; try { if (q.m?.state === 'recording') q.m.stop(); } catch {} coupe(); }; }, [j]);
   const fin = () => { const m = r.current.m; if (m?.state === 'recording') m.stop(); };
-  const juge = async b => { const n = r.current.n; setAv({ niv: 'attend' }); const x = await entend(b).catch(() => null); if (n !== r.current.n) return; if (!x) return setAv({ niv: 'panne' }); const o = note(j, x); setAv(o); if (o.niv === 'bien') bravo(); else if (o.niv === 'non') missed(); };
+  const juge = async b => { const n = r.current.n; setAv({ niv: 'attend' }); const x = await entend(b).catch(() => null); if (n !== r.current.n) return; if (!x) return setAv({ niv: 'panne' }); if (!x.kana.replace(/[_？\s]/g, '')) return setAv({ niv: 'flou' }); const o = note(j, x); setAv(o); if (o.niv === 'bien') bravo(); else if (o.niv === 'non') missed(); };
   const go = async () => { if (st === 'on') return fin(); if (st) return; const q = r.current, n = ++q.n; stop(); setErr(''); setCode(''); setMoi(null); setAv(null);
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return setErr('absent');
     setSt('ouvre');
@@ -575,12 +575,12 @@ const Say = ({ j }) => { const a = useA(), [st, setSt] = useState(''), [err, set
   return html`<div className="space-y-3"><button type="button" onClick=${go} className=${SOFT + 'min-h-14 ' + (st === 'on' ? 'on ring-3 ring-red' : '')}><${Ic} n=${st === 'on' ? 'Square' : 'Mic'}/>${st === 'on' ? 'Je t’écoute… Touche pour finir' : st ? 'Un instant…' : moi ? 'Recommencer' : 'Dis-le au micro'}</button>
     <div role="status" className="space-y-3">${err && html`<${Fr} t=${MIC[err]}/>`}${err && code && html`<p className="text-mute text-[.95rem]">Code de panne : ${code}</p>`}
     ${moi && !st && av && html`<div data-avis=${av.niv} className="rounded-2xl border-2 border-ink bg-card text-ink p-4 space-y-4">
-      ${av.niv !== 'attend' ? html`<${Fr} t=${AVIS[av.niv]} c="text-xl font-bold"/>` : or.etat === 'charge' && or.p < 100 && or.p > 0 ? html`<div className="space-y-2"><${Fr} t=${AVIS.charge}/><${Bar} v=${or.p / 100}/><p className="text-mute">${or.p} % de 30 Mo</p></div>` : html`<p className="text-lg font-medium">J’écoute ta voix…</p>`}
+      ${av.niv !== 'attend' ? html`<${Fr} t=${AVIS[av.niv]} c="text-xl font-bold"/>` : or.etat === 'charge' && or.p < 100 && or.p > 0 ? html`<div className="space-y-2"><${Fr} t=${AVIS.charge}/><${Bar} v=${or.p / 100}/><p className="text-mute">${or.p} % de 18 Mo</p></div>` : html`<p className="text-lg font-medium">J’écoute ta voix…</p>`}
       ${av.sons && html`<div lang="ja" className="jp flex flex-wrap gap-1.5" aria-label="Sons de la phrase">${av.sons.map(([x, ok], i) => html`<span key=${i} className="min-w-10 px-2 pt-1 pb-1.5 rounded-xl text-center text-2xl font-bold" style=${ok ? { color: 'var(--o)', background: 'var(--ob)' } : { color: 'var(--v)', background: 'var(--vb)', boxShadow: 'inset 0 -4px 0 var(--v)' }}>${x}</span>`)}</div>`}
       <div className="flex flex-wrap gap-3"><button type="button" className=${MAIN + 'min-h-14 ' + (a.key === 'deux' + j ? 'on' : '')} onClick=${() => joue(true)}><${Ic} n="Volume2"/>Comparer</button><button type="button" className=${SOFT + 'min-h-14 ' + (a.key === 'moi' + j ? 'on' : '')} onClick=${() => joue()}><${Ic} n="User"/>Ma voix</button></div>
       ${av.sons && html`<${Fr} t=${AVIS.musique}/>`}<p className="text-mute">Ta voix reste sur ton appareil. Elle s’efface quand tu quittes la page.</p></div>`}</div></div>`; };
 /* L'oreille : elle écrit en kana ce qu'elle entend. Chargée au premier usage du micro, puis gardée sur l'appareil. */
-const OR = { f: 'ecoute/MODELE', taille: 0, w: null, etat: '', p: 0, n: 0, att: {}, subs: new Set() };
+const OR = { f: 'ecoute/chibi-asr-1d64ede8a7.gguf', taille: 17991840, w: null, etat: '', p: 0, n: 0, att: {}, subs: new Set() };
 const orSet = o => { Object.assign(OR, o); OR.subs.forEach(f => f()); };
 const useOreille = () => { const [, f] = useState(0); useEffect(() => { const g = () => f(x => x + 1); OR.subs.add(g); return () => { OR.subs.delete(g); }; }, []); return OR; };
 function oreille() {
@@ -605,7 +605,7 @@ function cible(j) {
   const e = s.match(/[ぁ-ゖァ-ヴー\u0003\u0004][ゃゅょャュョぁぃぅぇぉァィゥェォ]?/g) || [];
   const d = dit(e.map(x => kat(x.replace('\u0003', 'わ').replace('\u0004', 'え')))); return e.map((x, i) => [x.replace('\u0003', 'は').replace('\u0004', 'へ'), d[i]]);
 }
-/* Compare son par son. Un son voisin (même voyelle), une longueur ou un petit っ oublié coûtent moins cher. */
+/* Compare son par son. Deux sons de suite manqués = un mot à refaire, jamais « bravo ». Un son voisin (même voyelle), une longueur ou un petit っ oublié coûtent moins cher. */
 function note(j, r) {
   const T = cible(j), a = T.map(x => x[1]), b = dit(coupeSons(kat(r.kana))), v = x => VOY[x[x.length - 1]] || x, faible = (l, i) => l[i] === 'ッ' || l[i] === 'ン' || (i > 0 && l[i].length === 1 && 'アイウエオ'.includes(l[i]) && v(l[i - 1]) === l[i]);
   const D = [[0]]; for (let i = 1; i <= a.length; i++) D[i] = [D[i - 1][0] + (faible(a, i - 1) ? .5 : 1)]; for (let k = 1; k <= b.length; k++) D[0][k] = D[0][k - 1] + (faible(b, k - 1) ? .4 : .8);
@@ -613,10 +613,10 @@ function note(j, r) {
   for (let i = 1; i <= a.length; i++) for (let k = 1; k <= b.length; k++) D[i][k] = Math.min(D[i - 1][k - 1] + sub(a[i - 1], b[k - 1]), D[i - 1][k] + (faible(a, i - 1) ? .5 : 1), D[i][k - 1] + (faible(b, k - 1) ? .4 : .8));
   const ok = Array(a.length).fill(false); let i = a.length, k = b.length; while (i > 0 && k > 0) { const e = 1e-9; if (Math.abs(D[i][k] - D[i - 1][k - 1] - sub(a[i - 1], b[k - 1])) < e) { ok[i - 1] = a[i - 1] === b[k - 1]; i--; k--; } else if (Math.abs(D[i][k] - D[i - 1][k] - (faible(a, i - 1) ? .5 : 1)) < e) i--; else k--; }
   const net = x => x.replace(/[\s、。！？!?…,.・「」]/g, ''), pareil = net(r.texte || '') === net(plain(j)); let sc = Math.max(0, 1 - D[a.length][b.length] / a.length); if (pareil) { sc = 1; ok.fill(true); }
-  return { sc, sons: T.map((x, i) => [x[0], ok[i]]), niv: sc >= SEUIL[0] ? 'bien' : sc >= SEUIL[1] ? 'presque' : 'non' };
+  return { sc, sons: T.map((x, i) => [x[0], ok[i]]), niv: sc >= SEUIL[0] && !ok.some((x, i) => !x && ok[i + 1] === false) ? 'bien' : sc >= SEUIL[1] ? 'presque' : 'non' };
 }
-const SEUIL = [.8, .5];
-const AVIS = { bien: 'Très clair, bravo !', presque: 'Presque ! Redis bien les sons en orange.', non: 'Pas encore. Écoute en lent, puis répète morceau par morceau.',
+const SEUIL = [.8, .45];
+const AVIS = { flou: MIC.vide, bien: 'Très clair, bravo !', presque: 'Presque ! Redis bien les sons en orange.', non: 'Pas encore. Écoute en lent, puis répète morceau par morceau.',
   charge: 'Je prépare l’oreille de l’application. C’est une seule fois. En attendant, compare ta voix avec le modèle.', panne: 'Je ne peux pas vérifier ici. Compare ta voix avec le modèle.', musique: 'Je vérifie les sons, pas la mélodie. Pour la mélodie, écoute et compare.' };
 
 /* ============================ DÉCOR : estampe pop ============================ */
