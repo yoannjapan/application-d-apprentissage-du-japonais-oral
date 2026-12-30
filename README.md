@@ -20,6 +20,7 @@ Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branch
 - Les voix sont celles du téléphone. La reconnaissance vocale, elle, peut passer par le service du navigateur.
 - Cette branche est fabriquée par `build.sh`, dans la branche `main`. Ne la modifie pas à la main.
 
-## Licences
+## Droits d'auteur
 
-React, Lucide, Tailwind CSS et htm gardent leurs licences libres. Polices Lexend et M PLUS Rounded 1c : licence OFL, dans `fonts/`.
+© 2026 YoannJapan. Tous droits réservés. Copie, modification et réutilisation interdites sans accord écrit : voir `LICENSE`.
+Les outils et polices de tiers gardent leurs licences : voir `LICENCES-TIERCES.txt`.
