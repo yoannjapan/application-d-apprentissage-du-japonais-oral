@@ -42,7 +42,7 @@ self.addEventListener('fetch', e => {
 /* Les rappels (voir serveur/). L'iPhone exige d'afficher un message à chaque envoi reçu. */
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(m.titre || 'Hanasō', { body: m.texte || 'Ton chibi t’attend !', icon: 'icons/icon-192.png', lang: 'fr', tag: 'hanaso' }));
+  e.waitUntil(self.registration.showNotification(m.titre || 'Hanasō', { body: m.texte || 'Ton chibi t’attend !', icon: 'icons/icon-192.png', lang: 'fr', tag: 'hanaso', renotify: true }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
