@@ -18,7 +18,7 @@ const map = { 'react.production': 'react/umd/react.production.min.js', 'react-do
     Object.values(MOTS).flat().forEach(m => { add(m[2]); add(m[3]); add(m[4]); });
     EXPR.forEach(e => { add(e[2]); add(e[3]); }); REG.forEach(r => add(r[5])); KANJI.forEach(k => { add(k[3]); add(k[6]); });
     [...HIRA, ...KATA].flat().forEach(r => r && add(r.split('/').slice(2).join('/')));
-    Object.values(DICO).forEach(d => add(d[1])); [...NEWS.neuf, ...NEWS.maj, NEWS.tous, ...AIDE.map(a => a[2]), ...Object.values(MIC), ...Object.values(AVIS), ...Object.values(TEST), NOUV.intro, ...NOUV.l.map(x => x[1]), HUMEUR.q[2], HUMEUR.aide, ...HUMEUR.l.flatMap(x => [x[2], x[6]])].forEach(x => add(x));
+    Object.values(DICO).forEach(d => add(d[1])); [...NEWS.neuf, ...NEWS.maj, NEWS.tous, ...AIDE.map(a => a[2]), ...Object.values(MIC), ...Object.values(AVIS), ...Object.values(TEST), NOUV.intro, ...NOUV.l.map(x => x[1]), HUMEUR.q[2], HUMEUR.aide, ...Object.values(SERIE), PRIX.t, PRIX.k, PRIX.but, ...HUMEUR.l.flatMap(x => [x[2], x[6]])].forEach(x => add(x));
     PAIRS.forEach(q => { add(q.tip); q.k.forEach(k => add(k[3])); }); Object.values(CHEERS).flat().forEach(c => all.add(c[2]));
     return [...all];
   }, src);
