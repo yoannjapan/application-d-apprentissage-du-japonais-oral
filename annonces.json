@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-31-vote",
+    "texte": "Vous aimeriez parler avec de vrais professeurs japonais ? Ouvrez l’app et votez !",
+    "debut": "2026-12-31",
+    "fin": "2026-12-31",
+    "maintenant": true
+  },
+  {
     "id": "2026-12-31-sensei",
     "titre": "Yoann Sensei 🎌",
     "texte": "N’oubliez pas vos cinq minutes de japonais avant les fêtes ce soir !",
