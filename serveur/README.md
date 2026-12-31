@@ -17,8 +17,9 @@ Chaque envoi sur `main` le met à jour.
 ## Envoyer une annonce
 
 Le fichier `annonces.json`, à la racine du dépôt, est une liste. `build.sh` le copie dans l'app :
-`[{ "id": "2027-01-lecon5", "titre": "…", "texte": "…", "debut": "2027-01-05", "fin": "2027-01-31" }]`.
+`[{ "id": "2027-01-lecon5", "texte": "…", "debut": "2027-01-05", "fin": "2027-01-31" }]`.
 
+- **Toujours signée « Yoann Sensei 🎌 »** : ne pas mettre de titre, le serveur l'ajoute.
 - Chaque personne la reçoit une fois, à son heure, entre « debut » et « fin » compris.
 - Avec `"maintenant": true`, elle part tout de suite (entre 8 h et 21 h chez la personne) et remplace le rappel du jour. Toujours mettre « debut » et « fin ».
 

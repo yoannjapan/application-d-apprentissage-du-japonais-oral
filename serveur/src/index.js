@@ -16,6 +16,8 @@ export const prochain = (t, heure, decal) => { let d = jourDe(t, decal) * JOUR +
 /* Une annonce part entre « debut » et « fin » compris, au jour de la personne */
 const jourTexte = d => d ? Date.parse(d + 'T00:00:00Z') / JOUR : null;
 export const active = (a, J) => !!a && !(a.debut && !(jourTexte(a.debut) <= J)) && !(a.fin && !(jourTexte(a.fin) >= J));
+/* Les annonces sont toujours signées par le professeur. Les rappels du jour restent ceux du chibi. */
+const SIGNATURE = 'Yoann Sensei 🎌';
 /* Les annonces déjà reçues, dans une seule case : |id|id| (les 6 dernières) */
 const vue = (p, a) => p.annonce.includes('|' + a.id + '|'), ajoute = (p, a) => '|' + [...p.annonce.split('|').filter(Boolean).slice(-5), a.id].join('|') + '|';
 export class Carnet extends DurableObject {
@@ -44,7 +46,7 @@ export class Carnet extends DurableObject {
   nombre() { return this.sql.exec('SELECT COUNT(*) n FROM abonnes').one().n; }
   /* annonces.json, dans l'app : [{ "id": "…", "titre": "…", "texte": "…", "debut": "2027-01-01", "fin": "2027-01-31", "maintenant": true }] */
   async annonces() {
-    try { const r = await fetch(this.env.APP + 'annonces.json', { cf: { cacheTtl: 60 } }); if (!r.ok) return []; return [].concat(await r.json()).filter(a => a && typeof a.id === 'string' && !a.id.includes('|') && a.titre && a.texte); } catch { return []; }
+    try { const r = await fetch(this.env.APP + 'annonces.json', { cf: { cacheTtl: 60 } }); if (!r.ok) return []; return [].concat(await r.json()).filter(a => a && typeof a.id === 'string' && !a.id.includes('|') && a.texte).map(a => ({ ...a, titre: a.titre || SIGNATURE })); } catch { return []; }
   }
   async tour(t = Date.now()) {
     const A = await this.annonces(); let n = 0;
