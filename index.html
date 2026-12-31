@@ -932,8 +932,9 @@ const IOSAPP = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.st
 const MIC = { bloque: 'Le micro est bloqué. Ferme l’application, ouvre-la à nouveau, puis autorise le micro quand le téléphone le demande.',
   iphone: 'L’iPhone bloque le micro. Ouvre Réglages, puis Apps, puis Safari. Touche Microphone, et choisis Demander. Ensuite, ferme Hanasō et ouvre-la à nouveau.',
   android: 'Le téléphone bloque le micro. Dans Chrome, ouvre Paramètres, puis Paramètres des sites, puis Micro, et autorise Hanasō.',
+  apk: 'Le téléphone bloque le micro. Ouvre Paramètres, puis Applications, puis Hanasō. Touche Autorisations, et autorise le micro.',
   absent: 'Je ne trouve pas de micro ici. Répète à voix haute, puis écoute le modèle.', vide: 'Je n’ai presque rien entendu. Rapproche-toi du micro, puis réessaie.', rate: 'L’enregistrement n’a pas marché. Réessaie, ou va dans l’onglet Aide.' };
-const BLOC = /iPhone|iPad/.test(navigator.userAgent) || IOSAPP ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : 'bloque';
+const BLOC = /iPhone|iPad/.test(navigator.userAgent) || IOSAPP ? 'iphone' : /HanasoAPK/.test(navigator.userAgent) ? 'apk' : /Android/.test(navigator.userAgent) ? 'android' : 'bloque';
 /* Refus immédiat = réglage du téléphone, sans question posée. On réessaie une fois, sans toucher au mode audio. */
 async function ouvreMicro() {
   const t = performance.now(), go = () => navigator.mediaDevices.getUserMedia({ audio: true });
