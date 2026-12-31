@@ -1,6 +1,6 @@
 /* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
-const V = 'hanaso-a1659eb05f';
+const V = 'hanaso-aa9f19347f';
 const FILES = [
   "./",
   "ecoute/oreille.js",
@@ -25,7 +25,7 @@ const FILES = [
   "vendor/tailwind.js",
   "voix/essai-60ca601699.mp3",
   "voix/profs.json",
-  "voix/voix-a6b3911c4f.mp3",
+  "voix/voix-6ac90b9d79.mp3",
   "voix/voix.json"
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.all(FILES.map(async f => {
