@@ -1,6 +1,6 @@
 /* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
-const V = 'hanaso-e99faf2b26';
+const V = 'hanaso-b1ddcfd5eb';
 const FILES = [
   "./",
   "ecoute/oreille.js",
@@ -23,6 +23,7 @@ const FILES = [
   "vendor/react-dom.production.min.js",
   "vendor/react.production.min.js",
   "vendor/tailwind.js",
+  "voix/depart.mp3",
   "voix/essai-60ca601699.mp3",
   "voix/profs.json",
   "voix/voix-b2d1d07c5f.mp3",
