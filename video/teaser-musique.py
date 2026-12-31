@@ -1,7 +1,8 @@
 """Musique du teaser : trap et instruments japonais, entièrement calculée (aucun extrait, aucun droit à payer).
    144 à la minute, 9 mesures = 15 s. Gamme miyako-bushi : ré mi♭ sol la si♭.   python video/teaser-musique.py"""
-import wave,numpy as np
-r=44100; bat=60/144; pas=bat/4; mes=4*bat; N=15*r; rng=np.random.default_rng(3)
+import wave,sys,numpy as np
+LONG='suivre' in sys.argv; FIN=10 if LONG else 8   # « suivre » : deux mesures de plus, 18,3 s
+r=44100; bat=60/144; pas=bat/4; mes=4*bat; N=round((FIN+1)*mes*r); rng=np.random.default_rng(3)
 T=lambda d:np.arange(int(d*r))/r
 H=lambda s:440*2**((s-69)/12)
 def filtre(x,bas=0,haut=99999):
@@ -48,8 +49,8 @@ G=grosse(); C=clap(); D1,E1,G1,A1=H(26),H(27),H(31),H(33)
 LIGNE=[[(0,7,D1,0),(7,3,D1,0),(10,6,D1,E1)],[(0,6,D1,0),(6,4,D1,0),(11,5,E1,D1)],[(0,7,G1,0),(7,3,G1,0),(10,6,G1,A1)],[(0,6,A1,0),(6,4,A1,0),(11,5,A1,E1)],[(0,7,D1,0),(7,3,D1,0),(10,6,D1,E1)],[(0,6,D1,0),(6,4,E1,0),(10,3,G1,0)]]
 RIFF=[[(0,69),(3,70),(6,69),(8,67),(10,63),(12,62),(14,63)],[(0,67),(3,69),(6,74),(8,75),(10,74),(12,70),(14,69)]]
 frappes=[]
-for m in range(6):
-    M=m+2
+for m0 in range(FIN-2):
+    M=m0+2; m=m0%6
     for s,l,f,g in LIGNE[m]: met('basse',basse(f*2 if f<30 else f,l*pas*.98,(g*2 if g and g<30 else g) or None),at(M,s),.62); met('bat',G,at(M,s),.75); frappes.append(at(M,s))
     met('bat',C,at(M,8),.62); met('bat',taiko(92,.5),at(M,8),.3)
     for s in range(0,16,2): met('bat',charley(.05 if s%4 else .03),at(M,s),.3 if s%4 else .22,.15)
@@ -60,11 +61,12 @@ for m in range(6):
     if m in (0,2,4): met('mel',flute((81,79,81)[m//2],mes*.8),at(M,4),.2,.35); met('air',cloche(),at(M),.16)
     if m in (3,): [met('bat',taiko(74+8*i,.5),at(M,12+i),.4,(-.4,.4)[i%2]) for i in range(4)]
 met('bat',taiko(50,1.6),at(2),1)
-for i in range(6): met('bat',taiko(66+7*i,.45),at(7,13+i*.5),.34+.05*i,(-.4,.4)[i%2])
+for i in range(6): met('bat',taiko(66+7*i,.45),at(FIN-1,13+i*.5),.34+.05*i,(-.4,.4)[i%2])
 # --- mesure 8 : le dernier coup, le nom de l'app
-met('basse',basse(D1*2,1.6),at(8),.7); met('bat',G,at(8),.9); met('bat',taiko(50,1.6),at(8),1); met('air',cloche(),at(8),.3)
-for i,n in enumerate((62,69,74,75,81,86)): met('mel',koto(n,1.6),at(8)+i*.035,.42,-.4+i*.16)
-met('bat',bois(1.2),at(8,8),.34); met('bat',bois(1.2),at(8,10),.4)
+met('basse',basse(D1*2,1.6),at(FIN),.7); met('bat',G,at(FIN),.9); met('bat',taiko(50,1.6),at(FIN),1); met('air',cloche(),at(FIN),.3)
+if LONG: met('bat',taiko(50,1.6),at(8),.8)
+for i,n in enumerate((62,69,74,75,81,86)): met('mel',koto(n,1.6),at(FIN)+i*.035,.42,-.4+i*.16)
+met('bat',bois(1.2),at(FIN,8),.34); met('bat',bois(1.2),at(FIN,10),.4)
 # --- la batterie fait respirer la mélodie, puis un écho et une salle
 t=np.arange(N+4*r)/r; creux=np.ones(len(t))
 for f in frappes: a=int(f*r); z=T(.2); creux[a:a+len(z)]=np.minimum(creux[a:a+len(z)],.4+.6*z/.2)
@@ -76,11 +78,10 @@ def salle(x,d,g):
 V=dict(basse=.8,bat=1.05,mel=1.5,air=1)
 for k in P: P[k]=P[k]*V[k]
 mel=mel*V['mel']
-import sys
-if len(sys.argv)>1:
+if len(sys.argv)>1 and not LONG:
     for k,x in (*P.items(),('mel',mel)): w=wave.open(f'{sys.argv[1]}/{k}.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(r); w.writeframes((np.clip(x[:,:N].T/4,-1,1)*32767).astype('<i2').tobytes()); w.close()
 mix=P['basse']+P['bat']+mel+P['air']+salle(mel,1.6,.32)+salle(P['bat'],1.1,.1)
 a=int((at(2)-.13)*r); mix[:,a:int(at(2)*r)]*=np.linspace(1,0,int(at(2)*r)-a)**2   # un souffle de silence avant la chute
 mix=mix[:,:N]; mix[:,:int(at(2)*r)]*=.72   # le début reste doux, la chute frappe
 mix=np.tanh(mix*.8/np.percentile(abs(mix),99.7)); z=int(.35*r); mix[:,-z:]*=np.linspace(1,0,z)
-w=wave.open('video/sons/teaser.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(r); w.writeframes((mix.T/abs(mix).max()*.93*32767).astype('<i2').tobytes()); w.close(); print('teaser.wav',mix.shape[1]/r,'s')
+w=wave.open('video/sons/teaser-suivre.wav' if LONG else 'video/sons/teaser.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(r); w.writeframes((mix.T/abs(mix).max()*.93*32767).astype('<i2').tobytes()); w.close(); print('teaser.wav',mix.shape[1]/r,'s')
