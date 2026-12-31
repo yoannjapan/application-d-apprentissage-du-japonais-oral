@@ -9,6 +9,8 @@
 .mot{left:90px;width:900px;height:270px;border-radius:52px;border:8px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 56px}.mot .jp{font-size:128px;white-space:nowrap}.mot b{white-space:nowrap;font-size:54px;font-weight:600}
 .logo{display:inline-block;background:var(--red);color:var(--foam);border-radius:56px;padding:14px 60px 24px;border:10px solid var(--ink);line-height:1.2}
 svg{display:block}
+/* version « bientôt » : teaser.html?bientot */
+.bientot #l2{top:130px!important}.bientot #disque{top:560px!important}.bientot #fin{top:665px!important}.bientot #pied{top:1262px!important}
 </style><body>
 <div class="s" style="background:#17151B"><div class="a" id="soleil" style="left:190px;top:610px;width:700px;height:700px;border-radius:50%;background:var(--red)"></div><div class="a jp c k" style="top:300px">日</div><div class="a jp c k" style="top:730px">本</div><div class="a jp c k" style="top:1160px">語</div></div>
 <div class="s" style="background:var(--red)"><div class="a c" id="et" style="top:700px;font-size:150px;line-height:1.16;font-weight:700;color:var(--foam)">Et si tu<br>le parlais&nbsp;?</div></div>
@@ -25,11 +27,12 @@ svg{display:block}
 const M = 60 / 144 * 4, S = [...document.querySelectorAll('.s')], $ = q => document.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], lim = x => Math.max(0, Math.min(1, x));
 const sort = x => 1 - (1 - lim(x)) ** 4, bond = x => { x = lim(x); return x === 0 ? 0 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; };
 let H = [], P = [];
+if (location.search === '?bientot') { document.body.classList.add('bientot'); $('#pied span').innerHTML = '<span class="jp" style="display:block;font-size:124px;line-height:1.15;color:#E0123C">もうすぐ！</span><b style="display:block;font-size:72px;line-height:1.3">Ça arrive bientôt</b><span style="display:block;font-size:52px;line-height:1.35">@yoannjapan</span>'; }
 /* rideau du théâtre kabuki : noir, orange, vert */
 $('#rg').style.background = $('#rd').style.background = 'repeating-linear-gradient(90deg,#1B181F 0 94px,#C8642B 94px 188px,#2F6B4F 188px 282px)';
 function pret(D) { $$('.fuji').forEach(e => { e.innerHTML = D.fuji; Object.assign(e.style, { left: '-804px', top: '960px', width: '2400px', height: '720px' }); }); $$('.vagues').forEach(e => e.innerHTML = D.vagues); $('#fin').innerHTML = D.chibis[0];
   D.chibis.forEach(x => { const e = document.createElement('div'); e.className = 'a'; e.style.cssText = 'left:200px;top:600px;width:680px'; e.innerHTML = x; $('#hab').append(e); H.push(e); });
-  $('#petales').innerHTML = Array.from({ length: 22 }, () => '<svg class="a" viewBox="-12 -12 24 24" style="left:0;top:0;width:58px"><path d="M0-11C9-9 9 5 0 11C-9 5-9-9 0-11Z" fill="#FFE3EE" stroke="#2B2730" stroke-width="1"/></svg>').join(''); P = $$('#petales svg'); return Promise.all([document.fonts.load('800 80px M', '話そう日本語海に行'), document.fonts.load('600 60px Lexend'), ...$$('img').map(i => i.decode())]); }
+  $('#petales').innerHTML = Array.from({ length: 22 }, () => '<svg class="a" viewBox="-12 -12 24 24" style="left:0;top:0;width:58px"><path d="M0-11C9-9 9 5 0 11C-9 5-9-9 0-11Z" fill="#FFE3EE" stroke="#2B2730" stroke-width="1"/></svg>').join(''); P = $$('#petales svg'); return Promise.all([document.fonts.load('800 80px M', '話そう日本語海に行もうすぐ！'), document.fonts.load('600 60px Lexend'), ...$$('img').map(i => i.decode())]); }
 const T = (e, x) => e.style.transform = x;
 /* Une image à l'instant t. Un seul changement de plan par mesure (1,7 s) : aucun clignotement. */
 function image(t) {
