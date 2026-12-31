@@ -72,7 +72,7 @@ export class Carnet extends DurableObject {
   async pousse(p, m) {
     try {
       const aud = new URL(p.adresse).origin, j = this.jetons[aud]; if (!j || Date.now() - j[1] > 6 * 36e5) this.jetons[aud] = [await jeton(this.cles, aud, this.env.APP), Date.now()];
-      const r = await fetch(p.adresse, { method: 'POST', redirect: 'manual', headers: { authorization: `vapid t=${this.jetons[aud][0]}, k=${this.cles.publique}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '14400', urgency: 'normal' }, body: await chiffre(JSON.stringify({ titre: m.titre, texte: m.texte }), p.p256dh, p.auth) });
+      const r = await fetch(p.adresse, { method: 'POST', redirect: 'manual', headers: { authorization: `vapid t=${this.jetons[aud][0]}, k=${this.cles.publique}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '14400', urgency: 'normal' }, body: await chiffre(JSON.stringify({ titre: m.titre, texte: m.texte, ouvre: m.ouvre }), p.p256dh, p.auth) });
       if (r.ok) { this.sql.exec('UPDATE abonnes SET rates = 0 WHERE adresse = ?', p.adresse); return true; }
       if (r.status === 404 || r.status === 410) { this.arrete(p.adresse); return false; }   // désinstallé, ou refusé dans le téléphone
       console.log('refus', aud, r.status, (await r.text()).slice(0, 200));

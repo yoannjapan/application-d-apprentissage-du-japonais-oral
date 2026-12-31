@@ -23,7 +23,7 @@ r('</body>','''<script>
 /* Mises à jour : au démarrage, la nouvelle version s'affiche toute seule.
    Pendant l'utilisation, un bouton la propose pour ne pas couper une leçon. */
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, had = !!sw.controller, t0 = Date.now(); let reg, used = false, force = false;
+  const sw = navigator.serviceWorker, had = !!sw.controller; let cache = 0, t0 = Date.now(), reg, used = false, force = false;
   addEventListener('pointerdown', e => { if (!e.target.closest('#accueil')) used = true; }, true);
   sw.addEventListener('controllerchange', () => {
     if (!had) return;
@@ -35,7 +35,8 @@ if ('serviceWorker' in navigator) {
   });
   const check = () => reg && reg.update().catch(() => {});
   sw.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; check(); }).catch(() => {});
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  /* De retour après 5 minutes : comme un nouveau démarrage, la nouvelle version s'affiche toute seule */
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return cache = Date.now(); if (cache && Date.now() - cache > 3e5) { used = false; t0 = Date.now(); } cache = 0; check(); });
   window.hanasoUpdate = async () => {
     if (document.getElementById('maj')) { location.reload(); return 'Je l’installe…'; }
     try { force = true; const r = await reg.update(); if (r.installing || r.waiting) { setTimeout(() => { force = false; }, 60000); return 'Nouvelle version trouvée. Je l’installe…'; } force = false; return 'Tu as déjà la dernière version.'; }
@@ -75,11 +76,18 @@ self.addEventListener('fetch', e => {{
 /* Les rappels (voir serveur/). L'iPhone exige d'afficher un message à chaque envoi reçu. */
 self.addEventListener('push', e => {{
   let m = {{}}; try {{ m = e.data.json(); }} catch {{}}
-  e.waitUntil(self.registration.showNotification(m.titre || 'Hanasō', {{ body: m.texte || 'Ton chibi t’attend !', icon: 'icons/icon-192.png', lang: 'fr', tag: 'hanaso', renotify: true }}));
+  e.waitUntil(self.registration.showNotification(m.titre || 'Hanasō', {{ body: m.texte || 'Ton chibi t’attend !', icon: 'icons/icon-192.png', lang: 'fr', tag: 'hanaso', renotify: true, data: {{ ouvre: m.ouvre || '' }} }}));
 }});
 self.addEventListener('notificationclick', e => {{
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({{ type: 'window', includeUncontrolled: true }}).then(l => l.length ? l[0].focus() : self.clients.openWindow('./')));
+  /* « ouvre » : la fenêtre à montrer. On la note dans un petit cache, que l'app lit en s'ouvrant ou en revenant. */
+  const o = e.notification.data?.ouvre;
+  e.waitUntil((async () => {{
+    if (o) await caches.open('ouvre').then(c => c.put('ouvre', new Response(JSON.stringify({{ o, t: Date.now() }})))).catch(() => {{}});
+    const l = (await self.clients.matchAll({{ type: 'window', includeUncontrolled: true }})).filter(c => !c.url.includes('/installer/'));
+    if (!l.length) return self.clients.openWindow(o ? './?ouvre=' + o : './');
+    l[0].postMessage({{ ouvre: o || '' }}); return l[0].focus();
+  }})());
 }});
 ''')
 (G/'README.md').write_text('''# Hanasō 話そう

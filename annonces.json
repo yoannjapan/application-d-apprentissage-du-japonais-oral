@@ -4,7 +4,8 @@
     "texte": "Vous aimeriez parler avec de vrais professeurs japonais ? Ouvrez l’app et votez !",
     "debut": "2026-12-31",
     "fin": "2026-12-31",
-    "maintenant": true
+    "maintenant": true,
+    "ouvre": "vote"
   },
   {
     "id": "2026-12-31-sensei",

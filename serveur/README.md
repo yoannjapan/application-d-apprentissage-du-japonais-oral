@@ -21,6 +21,7 @@ Le fichier `annonces.json`, à la racine du dépôt, est une liste. `build.sh` l
 
 - **Toujours signée « Yoann Sensei 🎌 »** : ne pas mettre de titre, le serveur l'ajoute.
 - Chaque personne la reçoit une fois, à son heure, entre « debut » et « fin » compris.
+- Avec `"ouvre": "vote"`, toucher la notification montre la fenêtre du sondage.
 - Avec `"maintenant": true`, elle part tout de suite (entre 8 h et 21 h chez la personne) et remplace le rappel du jour. Toujours mettre « debut » et « fin ».
 
 ## Ce qui est gardé
