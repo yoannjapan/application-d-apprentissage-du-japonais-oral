@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.9.2' }
+android {
+  namespace 'io.github.yoannjapan.hanaso'
+  compileSdk 35
+  defaultConfig { applicationId 'io.github.yoannjapan.hanaso'; minSdk 24; targetSdk 35; versionCode 1; versionName '1.0' }
+  // La clé reste hors du dépôt, qui est public.
+  signingConfigs { release { if (System.getenv('HANASO_CLE')) { storeFile file(System.getenv('HANASO_CLE')); storePassword System.getenv('HANASO_MDP'); keyAlias 'hanaso'; keyPassword System.getenv('HANASO_MDP') } } }
+  buildTypes { release { minifyEnabled false; signingConfig System.getenv('HANASO_CLE') ? signingConfigs.release : null } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  testOptions { unitTests { includeAndroidResources = true } }
+}
+dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.robolectric:robolectric:4.14.1' }

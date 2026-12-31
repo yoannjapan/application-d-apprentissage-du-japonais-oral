@@ -85,3 +85,11 @@ Les outils et polices de tiers gardent leurs licences : voir `LICENCES-TIERCES.t
 `video/hanaso-30s.mp4` : 30 secondes, verticale. Pour la refaire : `./build.sh`, `node site/faire.cjs`, `python video/voix.py <dossier contenant ko/>` (musique), `python video/voix2.py` (voix française, Supertonic 3), puis `node video/faire.cjs <travail> - <dossier de la voix> <vidéo>`.
 
 `video/hanaso-teaser-15s.mp4` : 15 secondes, verticale, sans paroles. Musique trap japonaise entièrement calculée, sans extrait. Pour la refaire : `./build.sh`, `python video/teaser-musique.py`, `node video/teaser-captures.cjs <captures>`, puis `node video/teaser.cjs <captures> <travail>`. Avec `BIENTOT=1` devant : `video/hanaso-teaser-bientot.mp4`, qui finit par « Ça arrive bientôt ». Avec `SUIVRE=1` (et `python video/teaser-musique.py suivre`) : `video/hanaso-teaser-suivre.mp4`, 18 secondes, qui invite à suivre @yoannjapan.
+
+## Application Android (APK)
+
+Le dossier `android/` contient une petite application qui ouvre Hanasō depuis le site : les mises à jour du site arrivent donc toutes seules, sans refaire l’APK. Il faut Java 17 ou plus, Gradle 8.14 et le SDK Android 35.
+
+`cd android && HANASO_CLE=<hanaso.keystore> HANASO_MDP=<mot de passe> gradle :app:testDebugUnitTest :app:assembleRelease`
+
+L’APK arrive dans `android/app/build/outputs/apk/release/`. La clé de signature ne doit jamais entrer dans ce dépôt, qui est public. Pour une nouvelle version, garder la même clé et augmenter `versionCode`.
