@@ -44,7 +44,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>''')
-assert 'https://' not in re.sub(r'http://www.w3.org\S*|https://www.instagram.com/','',s),re.findall(r'https://\S{0,60}',s)
+assert 'https://' not in re.sub(r'http://www.w3.org\S*|https://www.instagram.com/|https://[\w.-]+\.workers\.dev','',s),re.findall(r'https://\S{0,60}',s)
 (G/'index.html').write_text(s)
 (G/'manifest.webmanifest').write_text(json.dumps({"name":"Hanasō, japonais oral","short_name":"Hanasō","description":"Apprendre le japonais oral, avec une lecture facilitée.","lang":"fr","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#FAF8F5","theme_color":"#FAF8F5","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},ensure_ascii=False,indent=2))
 (G/'.nojekyll').write_text('')
@@ -55,7 +55,8 @@ for p in (G/'voix').iterdir(): p.unlink()
 for p in [pathlib.Path('voix/voix.json'),pathlib.Path('voix/profs.json'),*pathlib.Path('voix').glob('*.mp3')]: shutil.copy(p,G/'voix')
 shutil.rmtree(G/'ecoute',ignore_errors=True); shutil.copytree('ecoute',G/'ecoute')
 shutil.copytree('installer',G/'installer',dirs_exist_ok=True)   # page d'installation : jamais gardée hors ligne
-files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest','.json','.mp3','.wasm') and p.name!='sw.js' and not p.name.startswith('prof-') and 'installer' not in p.parts)   # voix des professeurs : téléchargées au choix
+if pathlib.Path('annonces.json').exists(): shutil.copy('annonces.json',G)
+files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest','.json','.mp3','.wasm') and p.name not in('sw.js','annonces.json') and not p.name.startswith('prof-') and 'installer' not in p.parts)   # voix des professeurs : téléchargées au choix
 v=hashlib.sha256(b''.join((G/f).read_bytes() for f in files)).hexdigest()[:10]
 (G/'sw.js').write_text(f'''/* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
@@ -70,6 +71,15 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 self.addEventListener('fetch', e => {{
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin || e.request.url.includes('/installer/')) return;
   e.respondWith(caches.open(V).then(c => c.match(e.request.mode === 'navigate' ? './' : e.request, {{ ignoreSearch: true }})).then(r => r || fetch(e.request)));
+}});
+/* Les rappels (voir serveur/). L'iPhone exige d'afficher un message à chaque envoi reçu. */
+self.addEventListener('push', e => {{
+  let m = {{}}; try {{ m = e.data.json(); }} catch {{}}
+  e.waitUntil(self.registration.showNotification(m.titre || 'Hanasō', {{ body: m.texte || 'Ton chibi t’attend !', icon: 'icons/icon-192.png', lang: 'fr', tag: 'hanaso' }}));
+}});
+self.addEventListener('notificationclick', e => {{
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({{ type: 'window', includeUncontrolled: true }}).then(l => l.length ? l[0].focus() : self.clients.openWindow('./')));
 }});
 ''')
 (G/'README.md').write_text('''# Hanasō 話そう
@@ -90,7 +100,7 @@ Dans ce dépôt : **Settings**, **Pages**, puis **Deploy from a branch**, branch
 
 ## Bon à savoir
 
-- La progression reste sur l'appareil. Rien n'est envoyé.
+- La progression reste sur l'appareil. Si tu actives les rappels, un serveur garde une adresse technique, tes choix, ton fuseau horaire, ton dernier jour d'activité et ta série. Ni nom, ni e-mail.
 - Les voix japonaises sont enregistrées dans l'app (VOICEVOX:冥鳴ひまり et VOICEVOX:玄野武宏). Les voix françaises aussi : Siwis (Kokoro, corpus SIWIS), Jessica et Pierre (Piper, corpus UPMC). Seule la voix choisie est téléchargée. Au micro, la voix est vérifiée sur l'appareil : elle n'est envoyée nulle part. Le modèle d'écoute (18 Mo) est téléchargé au premier usage.
 - Cette branche est fabriquée par `build.sh`, dans la branche `main`. Ne la modifie pas à la main.
 
