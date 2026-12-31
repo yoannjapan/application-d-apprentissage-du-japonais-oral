@@ -1,6 +1,6 @@
 /* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
-const V = 'hanaso-c60fab6bba';
+const V = 'hanaso-92d6c34558';
 const FILES = [
   "./",
   "ecoute/oreille.js",
@@ -38,4 +38,13 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin || e.request.url.includes('/installer/')) return;
   e.respondWith(caches.open(V).then(c => c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+});
+/* Les rappels (voir serveur/). L'iPhone exige d'afficher un message à chaque envoi reçu. */
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(m.titre || 'Hanasō', { body: m.texte || 'Ton chibi t’attend !', icon: 'icons/icon-192.png', lang: 'fr', tag: 'hanaso' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./')));
 });
