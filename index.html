@@ -296,6 +296,295 @@ const LESSONS = [
        ['Yumi',L('x:いいですね。/ii desu ne | x:一緒[いっしょ]に/issho ni | v:行[い]きましょう！/ikimashō','Bonne idée. Allons-y ensemble !')],
        ['Léo',L('x:はい！/hai | v:楽[たの]しみです。/tanoshimi desu','Oui ! J’ai hâte.')]] }
 ];
+/* Les leçons suivantes. Elles sont prêtes, mais fermées pour tout le monde.
+   Pour en ouvrir : augmenter OUVERTES (4 = seulement les premières), puis refaire les voix (voir README).
+   Chaque leçon apporte aussi ses fiches (mots), ses explications (dico) et ses dessins. */
+const OUVERTES = 4;
+const SUITE = [
+{ id:'l5', name:'Commander', sign:'ください', ro:'kudasai', sub:'Au café, au restaurant',
+  pattern:'o:Chose | p:を/o | v:ください/kudasai',
+  why:['ください veut dire « donnez-moi, s’il vous plaît ».','Montre la carte du doigt et dis « これをください ». Ça marche partout.'],
+  oral:'À l’oral, を disparaît souvent : « おみず、ください ».',
+  casual:L('o:お水[みず]、/o-mizu/eau | v:ちょうだい！/chōdai/donne','Entre amis : donne-moi de l’eau !'),
+  ex:[L('o:これ/kore/ceci | p:を/o/objet | v:ください/kudasai/donnez','Je voudrais ceci, s’il vous plaît.'),
+      L('o:お水[みず]/o-mizu/eau | p:を/o/objet | v:ください/kudasai/donnez','De l’eau, s’il vous plaît.'),
+      L('o:メニュー/menyū/carte | p:を/o/objet | v:ください/kudasai/donnez','La carte, s’il vous plaît.')],
+  words:[['いくらですか','ikura desu ka','Combien ça coûte ?','Montre l’objet en le disant.'],
+         ['注文[ちゅうもん]','chūmon','La commande','Le serveur ajoute « go » devant, par politesse.'],
+         ['おいしい','oishii','C’est bon','À dire dès la première bouchée.'],
+         ['お会計[かいけい]','o-kaikei','L’addition','Ajoute « onegai shimasu » pour la demander.']],
+  dia:[['Yumi',L('x:いらっしゃいませ！/irasshaimase | s:ご注文[ちゅうもん]/go-chūmon | p:は？/wa','Bienvenue ! Vous avez choisi ?')],
+       ['Léo',L('o:ラーメン/rāmen | p:を/o | x:一[ひと]つ/hitotsu | v:ください。/kudasai','Un ramen, s’il vous plaît.')],
+       ['Yumi',L('s:お飲[の]み物[もの]/o-nomimono | p:は？/wa','Et comme boisson ?')],
+       ['Léo',L('o:お茶[ちゃ]/o-cha | p:を/o | v:お願[ねが]いします。/onegai shimasu','Du thé, je vous prie.')]],
+  mots:[
+['いくらですか','ikura desu ka','Combien ça coûte ?','Au magasin, montre l’objet et demande.','Pense aux œufs de saumon rouges, qui s’appellent aussi « ikoura ». Ils coûtent cher !','いくら/ikura/combien | ですか/desu ka/question'],
+['注文[ちゅうもん]','chūmon','La commande','Ce que tu demandes au restaurant ou sur internet.','Au restaurant, tu entendras ce mot juste après t’être assis.'],
+['おいしい','oishii','C’est bon','Pour un plat ou une boisson. Tiens bien le « i » de la fin.','Plus le « i » est long, plus c’est bon !'],
+['お会計[かいけい]','o-kaikei','L’addition','Au Japon, on paie souvent à la caisse, près de la sortie.','Croise tes deux index en forme de X. C’est le geste pour demander l’addition.','お/o/respect | 会計[かいけい]/kaikei/addition'],
+['これ','kore','Ceci','Pour une chose près de toi. Montre-la du doigt.','Avec ce seul mot, tu peux commander sans savoir lire la carte.'],
+['お水[みず]','o-mizu','De l’eau','Au restaurant, l’eau est offerte, et souvent glacée.','Le petit « o » du début est là par politesse.','お/o/respect | 水[みず]/mizu/eau'],
+['メニュー','menyū','La carte, le menu','La liste des plats. Le mot vient de l’étranger.','C’est presque « menu ». Tiens juste la fin plus longtemps.'],
+['一[ひと]つ','hitotsu','Un, une seule chose','Sert à compter les objets. Pratique pour commander.','Lève un doigt en le disant.'],
+['お茶[ちゃ]','o-cha','Le thé','Le plus souvent, c’est du thé vert, sans sucre.','La fin se dit « tcha ». On l’entend aussi dans « matcha ».','お/o/respect | 茶[ちゃ]/cha/thé']],
+  dessin:['bento','#FFE2C9','yen carnet miam note pointe eau menu un the'],
+  dico:{ 'これ':['ceci','Montre une chose près de toi.'], 'お水':['eau','Le petit « o » du début rend le mot poli.'], 'メニュー':['carte, menu','La liste des plats. Le mot vient de l’étranger.'], 'ください':['s’il vous plaît','Mot à mot : « donnez-moi ». La demande est polie.'], 'ちょうだい':['donne-moi','La version entre amis, ou en famille.'],
+    'いらっしゃいませ':['bienvenue','Se dit seulement par les commerçants. Tu n’as pas besoin de répondre.'], 'ご注文':['votre commande','Le petit « go » du début montre du respect.'], '一つ':['un, une','Sert à compter les objets.'], 'お飲み物':['une boisson','Mot à mot : « chose à boire ».'], 'お茶':['thé','Le plus souvent, du thé vert.'] } },
+{ id:'l6', name:'Demander son chemin', sign:'どこですか', ro:'doko desu ka', sub:'Trouver un lieu',
+  pattern:'s:Lieu | p:は/wa | x:どこ/doko | v:ですか/desu ka',
+  why:['どこ veut dire « où ». Il prend la place de la réponse.','Commence par すみません. C’est la façon douce d’arrêter quelqu’un.'],
+  oral:'Dire juste « トイレは？ » suffit souvent. La voix monte à la fin.',
+  casual:L('s:トイレ、/toire/toilettes | x:どこ？/doko/où','Entre amis : c’est où, les toilettes ?'),
+  ex:[L('s:駅[えき]/eki/gare | p:は/wa/thème | x:どこ/doko/où | v:ですか/desu ka/est-ce','Où est la gare ?'),
+      L('s:トイレ/toire/toilettes | p:は/wa/thème | x:どこ/doko/où | v:ですか/desu ka/est-ce','Où sont les toilettes ?'),
+      L('s:出口[でぐち]/deguchi/sortie | p:は/wa/thème | x:どこ/doko/où | v:ですか/desu ka/est-ce','Où est la sortie ?')],
+  words:[['右[みぎ]','migi','À droite','Souvent montré avec la main.'],
+         ['左[ひだり]','hidari','À gauche','L’opposé de « migi ».'],
+         ['まっすぐ','massugu','Tout droit','Marque la petite pause au milieu.'],
+         ['近[ちか]い','chikai','Proche','Pour savoir si tu peux y aller à pied.']],
+  dia:[['Yumi',L('x:どう/dō | v:しましたか。/shimashita ka','Vous avez besoin d’aide ?')],
+       ['Léo',L('x:すみません、/sumimasen | s:バス停[てい]/basu-tei | p:は/wa | x:どこ/doko | v:ですか。/desu ka','Excusez-moi, où est l’arrêt de bus ?')],
+       ['Yumi',L('x:まっすぐ/massugu | v:行[い]って、/itte | x:右[みぎ]/migi | v:です。/desu','Allez tout droit, puis c’est à droite.')],
+       ['Léo',L('x:ありがとうございます。/arigatō gozaimasu | v:助[たす]かりました。/tasukarimashita','Merci beaucoup. Vous m’avez bien aidé.')]],
+  mots:[
+['右[みぎ]','migi','À droite','Le côté droit, ou la direction.','Lève la main droite en le disant. Fais-le trois fois.'],
+['左[ひだり]','hidari','À gauche','Le côté gauche, ou la direction.','Le mot est plus long que « droite ». Lève la main gauche à chaque fois.'],
+['まっすぐ','massugu','Tout droit','Pour un chemin, mais aussi pour une ligne droite.','Tends le bras devant toi en marquant la petite pause.'],
+['近[ちか]い','chikai','Proche','Dit que ce n’est pas loin.','Pense : « c’est ici, tout près ». On entend « tchi ».'],
+['駅[えき]','eki','La gare, la station','Pour le train et pour le métro.','Un mot très court : deux sons. Tu le verras partout au Japon.'],
+['どこ','doko','Où','Se met à la place du lieu que tu cherches.','Le début « do » sert à poser des questions : lequel, où, comment.'],
+['トイレ','toire','Les toilettes','Le mot courant, simple et correct.','C’est le début de « toilettes », dit à la japonaise.'],
+['出口[でぐち]','deguchi','La sortie','Écrit en jaune dans les gares japonaises.','Mot à mot : « la bouche pour sortir ».','出[で]/de/sortir | 口[ぐち]/guchi/bouche'],
+['バス停[てい]','basu-tei','L’arrêt de bus','Là où le bus s’arrête.','Le début, c’est « bus ». La fin veut dire « arrêt ».','バス/basu/bus | 停[てい]/tei/arrêt']],
+  dessin:['ou','#CDF1F4','droite gauche droit pres train ou toilettes porte bus'],
+  dico:{ '駅':['gare','Pour le train et pour le métro.'], 'どこ':['où','Se met à la place du lieu qu’on cherche.'], 'トイレ':['toilettes','Le mot vient de l’étranger. Il est simple et correct.'], '出口':['sortie','Mot à mot : « la bouche pour sortir ».'], 'どう':['comment','Sert à demander comment sont les choses.'], 'しましたか':['avez-vous fait ?','Avec « comment » juste avant, cela veut dire : « que se passe-t-il ? »'], 'バス停':['arrêt de bus','Le mot « bus », puis le mot « arrêt ».'],
+    'まっすぐ':['tout droit','Marque bien la petite pause au milieu.'], '行って':['allez, puis','Le verbe « aller ». La fin en « té » annonce une suite.'], '右':['droite','Le côté droit.'], '助かりました':['ça m’a aidé','Mot à mot : « j’ai été sauvé ». Un merci très chaleureux.'] } },
+{ id:'l7', name:'Dire ce qu’il y a', sign:'あります', ro:'arimasu', sub:'Choses, gens, animaux',
+  pattern:'s:Ce qu’il y a | p:が/ga | v:あります/arimasu',
+  why:['あります sert pour les choses : un café, un parc, du temps.','Pour les gens et les animaux, on dit います.'],
+  oral:'Dans un magasin, « ありますか » veut dire : « vous en avez ? »',
+  casual:L('s:時間[じかん]、/jikan/temps | v:ある？/aru/il y a','Entre amis : tu as le temps ?'),
+  ex:[L('s:コンビニ/konbini/supérette | p:が/ga/sujet | v:あります/arimasu/il y a','Il y a une supérette.'),
+      L('s:猫[ねこ]/neko/chat | p:が/ga/sujet | v:います/imasu/il y a','Il y a un chat.'),
+      L('s:時間[じかん]/jikan/temps | p:が/ga/sujet | v:あります/arimasu/il y a','J’ai du temps.')],
+  words:[['あそこ','asoko','Là-bas','Loin de toi, et loin de l’autre.'],
+         ['たくさん','takusan','Beaucoup','Pour les choses et pour les gens.'],
+         ['近[ちか]く','chikaku','Tout près','Très utile pour chercher un lieu.'],
+         ['何[なに]か','nani ka','Quelque chose','Une chose, sans dire laquelle.']],
+  dia:[['Yumi',L('x:近[ちか]くに/chikaku ni | s:何[なに]/nani | p:が/ga | v:ありますか。/arimasu ka','Qu’est-ce qu’il y a près d’ici ?')],
+       ['Léo',L('s:公園[こうえん]/kōen | p:が/ga | v:あります。/arimasu','Il y a un parc.')],
+       ['Yumi',L('s:猫[ねこ]/neko | p:も/mo | v:いますか。/imasu ka','Il y a aussi des chats ?')],
+       ['Léo',L('x:はい、/hai | x:たくさん/takusan | v:います。/imasu','Oui, il y en a beaucoup.')]],
+  mots:[
+['あそこ','asoko','Là-bas','Un lieu loin de vous deux. Montre-le de la main.','Pour « ici », on dit « koko ». Pour « là-bas », le mot s’allonge, comme la distance.'],
+['たくさん','takusan','Beaucoup','Se place juste avant le verbe.','Ouvre grand les bras en le disant.'],
+['近[ちか]く','chikaku','Tout près','Le lieu autour de toi.','Tu connais « tchikaï », proche. Ici, la fin change en « kou ».'],
+['何[なに]か','nani ka','Quelque chose','Une chose qu’on ne précise pas.','D’abord « quoi », puis un petit « ka » qui laisse planer le doute.','何[なに]/nani/quoi | か/ka/doute'],
+['あります','arimasu','Il y a (une chose)','Pour ce qui ne bouge pas tout seul. Il veut aussi dire « avoir ».','Pense à un arbre : il est là, et il ne bouge pas.'],
+['います','imasu','Il y a (quelqu’un)','Pour les gens et les animaux.','Le « i » est vif, comme ce qui est vivant.'],
+['コンビニ','konbini','La supérette','Ouverte jour et nuit. On y trouve de tout, même des repas chauds.','C’est le début du mot anglais « convenience ».'],
+['時間[じかん]','jikan','Le temps, l’heure','Le temps qui passe, celui qu’on a ou qu’on n’a pas.','Le début veut dire « heure ». Tu le retrouves dans « trois heures ».'],
+['公園[こうえん]','kōen','Le parc','Au printemps, on y pique-nique sous les cerisiers.','Tiens bien le « o ». Imagine une longue allée dans le parc.']],
+  dessin:['arbre','#FFD6E4','labas plein pres paquet theiere chat boutique horloge arbre'],
+  dico:{ 'コンビニ':['supérette','Un petit magasin ouvert jour et nuit.'], 'あります':['il y a','Pour les choses. Il veut aussi dire « avoir ».'], 'います':['il y a','Pour les gens et les animaux.'], '時間':['temps','Le temps qui passe, ou celui dont on dispose.'], 'ある':['il y a','La forme courte, entre amis, pour les choses.'], '近くに':['tout près','Dit que la chose se trouve dans les environs.'], 'ありますか':['y a-t-il ?','Avec « ka » à la fin, pour la question. Pour les choses.'], '公園':['parc','Un parc, un jardin public.'], 'いますか':['y a-t-il ?','Avec « ka » à la fin, pour la question. Pour les gens et les animaux.'], 'たくさん':['beaucoup','Se place juste avant le verbe.'] } },
+{ id:'l8', name:'Prendre rendez-vous', sign:'なんじ', ro:'nanji', sub:'Dire l’heure et le jour',
+  pattern:'x:Heure | p:に/ni | v:Verbe + ます/masu',
+  why:['に fixe le moment précis : à trois heures, à dix heures.','Avec « demain » ou « aujourd’hui », on n’ajoute pas に.'],
+  oral:'Pour dire « et demie », ajoute はん : « さんじはん ».',
+  casual:L('x:何時[なんじ]に/nanji ni/à quelle heure | v:会[あ]う？/au/se voir','Entre amis : on se voit à quelle heure ?'),
+  ex:[L('x:七時[しちじ]に/shichi-ji ni/à sept heures | v:起[お]きます/okimasu/se lever','Je me lève à sept heures.'),
+      L('x:十時[じゅうじ]に/jū-ji ni/à dix heures | v:寝[ね]ます/nemasu/dormir','Je me couche à dix heures.'),
+      L('x:三時[さんじ]に/san-ji ni/à trois heures | v:会[あ]います/aimasu/se voir','On se voit à trois heures.')],
+  words:[['今[いま]','ima','Maintenant','En ce moment même.'],
+         ['明日[あした]','ashita','Demain','Le « i » est presque muet.'],
+         ['今日[きょう]','kyō','Aujourd’hui','Un seul temps, bien tenu.'],
+         ['約束[やくそく]','yakusoku','Une promesse, un rendez-vous','Avec un ami, c’est le même mot.']],
+  dia:[['Yumi',L('x:明日[あした]、/ashita | x:何時[なんじ]に/nanji ni | v:会[あ]いますか。/aimasu ka','On se voit à quelle heure demain ?')],
+       ['Léo',L('x:三時[さんじ]/san-ji | p:は/wa | v:どうですか。/dō desu ka','Trois heures, ça vous va ?')],
+       ['Yumi',L('x:いいですね。/ii desu ne | x:駅[えき]で/eki de | v:会[あ]いましょう。/aimashō','Très bien. Retrouvons-nous à la gare.')],
+       ['Léo',L('x:はい。/hai | x:また/mata | x:明日[あした]！/ashita','D’accord. À demain !')]],
+  mots:[
+['今[いま]','ima','Maintenant','Ce moment précis. Pratique pour demander l’heure.','Deux sons, très courts. Comme un instant.'],
+['明日[あした]','ashita','Demain','Le jour d’après. À l’oral, on entend « ashta ».','Dis « ashta » d’un seul souffle : on est déjà demain.'],
+['今日[きょう]','kyō','Aujourd’hui','Le jour où l’on est.','Tu le connais déjà : le chibi te demande comment tu vas « kyō ».'],
+['約束[やくそく]','yakusoku','Une promesse, un rendez-vous','Quand on fixe un moment avec un ami, on lui fait une promesse.','Au Japon, les enfants croisent leurs petits doigts en le disant.'],
+['会[あ]います','aimasu','Se voir, rencontrer','La forme polie. Pour une rencontre prévue ou par hasard.','On entend presque « aimer ». On voit ceux qu’on aime !'],
+['起[お]きます','okimasu','Se lever, se réveiller','Le moment où l’on ouvre les yeux, ou celui où l’on sort du lit.','Au réveil, on dit « OK ». Le mot commence par « oki ».'],
+['寝[ね]ます','nemasu','Se coucher, dormir','Aller au lit, ou être en train de dormir.','Le début, « né », ressemble à un petit bâillement.'],
+['三時[さんじ]','san-ji','Trois heures','Le chiffre, puis « heure ». Le même modèle pour presque toutes les heures.','Au Japon, trois heures est l’heure du goûter.','三[さん]/san/trois | 時[じ]/ji/heure']],
+  dessin:['reveil','#E7DCFF','maintenant demain aujourdhui noeud deux reveil futon trois'],
+  dico:{ '七時に':['à sept heures','Le chiffre sept, le mot « heure », puis « à ».'], '起きます':['je me lève','La forme polie de « se lever ».'], '十時に':['à dix heures','Le chiffre dix, le mot « heure », puis « à ».'], '寝ます':['je me couche','La forme polie de « dormir ».'], '三時に':['à trois heures','Le chiffre trois, le mot « heure », puis « à ».'], '会います':['on se voit','La forme polie de « rencontrer ».'], '何時に':['à quelle heure','« Quoi », le mot « heure », puis « à ».'], '会う':['se voir','La forme courte, entre amis.'], '明日':['demain','Le jour d’après.'], '会いますか':['se voit-on ?','La forme polie de « rencontrer », avec « ka » pour la question.'],
+    'どうですか':['qu’en dites-vous ?','Sert à proposer quelque chose avec douceur.'], '駅で':['à la gare','Le mot « gare », puis le lieu où se passe l’action.'], '会いましょう':['voyons-nous','La fin de ce verbe veut dire : « faisons-le ensemble ».'], 'また':['encore','Suivi d’un moment, il veut dire « à bientôt ».'] } },
+{ id:'l9', name:'Raconter hier', sign:'きのう', ro:'kinō', sub:'Parler du passé',
+  pattern:'o:Objet | p:を/o | v:Verbe + ました/mashita',
+  why:['Pour parler du passé, ます devient ました.','La fin ne change jamais : moi, toi ou nous, c’est pareil.'],
+  oral:'Le « i » de ました est presque muet. On entend « mashta ».',
+  casual:L('x:昨日[きのう]、/kinō/hier | o:何[なに]/nani/quoi | v:した？/shita/fait','Entre amis : tu as fait quoi hier ?'),
+  ex:[L('o:寿司[すし]/sushi/sushi | p:を/o/objet | v:食[た]べました/tabemashita/mangé','J’ai mangé des sushis.'),
+      L('o:映画[えいが]/eiga/film | p:を/o/objet | v:見[み]ました/mimashita/vu','J’ai vu un film.'),
+      L('o:本[ほん]/hon/livre | p:を/o/objet | v:買[か]いました/kaimashita/acheté','J’ai acheté un livre.')],
+  words:[['昨日[きのう]','kinō','Hier','Tiens bien le « o » de la fin.'],
+         ['先週[せんしゅう]','senshū','La semaine dernière','Se met au début de la phrase.'],
+         ['もう','mō','Déjà','Pour dire que c’est fait.'],
+         ['楽[たの]しかった','tanoshikatta','C’était amusant','Le passé de « amusant ».']],
+  dia:[['Yumi',L('x:昨日[きのう]、/kinō | o:何[なに]/nani | p:を/o | v:しましたか。/shimashita ka','Vous avez fait quoi hier ?')],
+       ['Léo',L('x:友達[ともだち]と/tomodachi to | x:京都[きょうと]に/Kyōto ni | v:行[い]きました。/ikimashita','Je suis allé à Kyoto avec un ami.')],
+       ['Yumi',L('x:いいですね。/ii desu ne | o:何[なに]/nani | p:を/o | v:食[た]べましたか。/tabemashita ka','Super ! Vous avez mangé quoi ?')],
+       ['Léo',L('x:抹茶[まっちゃ]アイス/matcha aisu | v:です。/desu | v:おいしかったです。/oishikatta desu','Une glace au matcha. C’était bon.')]],
+  mots:[
+['昨日[きのう]','kinō','Hier','Le jour d’avant. Sans petit mot après.','Pense : « hier, j’étais au ciné ». Le début sonne pareil.'],
+['先週[せんしゅう]','senshū','La semaine dernière','Une semaine avant aujourd’hui.','Tu connais « shūmatsu », le week-end. « Shū » veut dire « semaine ».','先[せん]/sen/avant | 週[しゅう]/shū/semaine'],
+['もう','mō','Déjà','Se place avant le verbe au passé.','Un seul son, bien long. Comme un soupir : « c’est déjà fini ! »'],
+['楽[たの]しかった','tanoshikatta','C’était amusant','À dire en rentrant d’une sortie. Ajoute « dèss » pour être poli.','La fin « katta » met l’adjectif au passé.','楽[たの]し/tanoshi/amusant | かった/katta/passé'],
+['食[た]べました','tabemashita','J’ai mangé','Le verbe « manger », au passé poli.','Garde le début, change juste la fin : « mass » devient « mashta ».','食[た]べ/tabe/manger | ました/mashita/passé'],
+['見[み]ました','mimashita','J’ai vu, j’ai regardé','Pour un film, la télé ou un paysage.','Un « mi » très court, puis la fin du passé.','見[み]/mi/voir | ました/mashita/passé'],
+['買[か]いました','kaimashita','J’ai acheté','Le verbe « acheter », au passé poli.','Le caractère contient un coquillage. Autrefois, il servait de monnaie !','買[か]い/kai/acheter | ました/mashita/passé'],
+['寿司[すし]','sushi','Des sushis','Du riz vinaigré, avec du poisson dessus.','Tu le connais déjà ! Le « ou » du début est très court.'],
+['本[ほん]','hon','Un livre','Un livre, de n’importe quelle sorte.','Tu l’as déjà vu : c’est le deuxième signe du mot « Japon ».']],
+  dessin:['lune','#CDF1F4','lune semaine fait hanabi assiette oeil achat sushi livre'],
+  dico:{ '寿司':['sushi','Du riz vinaigré, avec du poisson dessus.'], '食べました':['j’ai mangé','La fin « mashita » met le verbe au passé.'], '見ました':['j’ai vu','La fin « mashita » met le verbe au passé.'], '本':['livre','Un livre, de n’importe quelle sorte.'], '買いました':['j’ai acheté','La fin « mashita » met le verbe au passé.'], '昨日':['hier','Le jour d’avant.'], 'した':['fait','Le passé de « faire ». Forme courte, entre amis.'], '友達と':['avec un ami','Le mot « ami », puis « avec ».'], '京都に':['à Kyoto','L’ancienne capitale, puis la direction.'], '行きました':['je suis allé','La fin « mashita » met le verbe au passé.'], '食べましたか':['avez-vous mangé ?','Le passé, avec « ka » pour la question.'], '抹茶アイス':['glace au matcha','Une glace au thé vert en poudre.'], 'おいしかったです':['c’était bon','La fin « katta » met l’adjectif au passé.'] } },
+{ id:'l10', name:'Dire non', sign:'ちょっと', ro:'chotto', sub:'Refuser avec douceur',
+  pattern:'o:Chose | p:は/wa | v:Verbe + ません/masen',
+  why:['Pour dire non, ます devient ません.','は remplace souvent を : la viande, je n’en mange pas.'],
+  oral:'Un « non » direct est rare. Dis plutôt « ちょっと… » et laisse la phrase en l’air.',
+  casual:L('o:お酒[さけ]、/o-sake/alcool | v:飲[の]まない。/nomanai/ne pas boire','Entre amis : moi, l’alcool, non.'),
+  ex:[L('o:肉[にく]/niku/viande | p:は/wa/thème | v:食[た]べません/tabemasen/ne pas manger','Je ne mange pas de viande.'),
+      L('o:お酒[さけ]/o-sake/alcool | p:は/wa/thème | v:飲[の]みません/nomimasen/ne pas boire','Je ne bois pas d’alcool.'),
+      L('o:テレビ/terebi/télé | p:は/wa/thème | v:見[み]ません/mimasen/ne pas regarder','Je ne regarde pas la télé.')],
+  words:[['いいえ','iie','Non','Poli, mais assez direct. Tiens bien le « i ».'],
+         ['ちょっと','chotto','Un peu…','Dit en traînant, il devient un refus doux.'],
+         ['全然[ぜんぜん]','zenzen','Pas du tout','Se place avant un verbe négatif.'],
+         ['結構[けっこう]です','kekkō desu','Non merci','Au magasin ou au restaurant.']],
+  dia:[['Yumi',L('o:お酒[さけ]/o-sake | p:を/o | v:飲[の]みますか。/nomimasu ka','Vous buvez de l’alcool ?')],
+       ['Léo',L('x:いいえ、/iie | v:飲[の]みません。/nomimasen','Non, je n’en bois pas.')],
+       ['Yumi',L('s:お肉[にく]/o-niku | p:は/wa | v:大丈夫[だいじょうぶ]ですか。/daijōbu desu ka','La viande, ça vous va ?')],
+       ['Léo',L('x:すみません、/sumimasen | s:お肉[にく]/o-niku | p:は/wa | x:ちょっと…。/chotto','Désolé, la viande, c’est un peu difficile.')]],
+  mots:[
+['いいえ','iie','Non','Pour répondre à une question. Entre amis, on dit plutôt « ouun ».','Le « i » est long. S’il est trop court, on entend « maison » !'],
+['ちょっと','chotto','Un peu…','Au sens simple : « un peu ». Pour refuser, laisse la phrase en suspens.','Penche la tête et souris : tout le monde comprend que c’est non.'],
+['全然[ぜんぜん]','zenzen','Pas du tout','Renforce le non.','Le même son deux fois. Zéro, et encore zéro !'],
+['結構[けっこう]です','kekkō desu','Non merci','Pour refuser un sac ou un dessert. Lève un peu la main.','Marque la petite pause au milieu. Le ton reste souriant.'],
+['肉[にく]','niku','La viande','Toutes les viandes. Avec « o » devant, c’est plus poli.','Beaucoup de plats finissent par ce mot. Écoute-le au restaurant.'],
+['お酒[さけ]','o-sake','L’alcool','Tous les alcools, pas seulement celui de riz.','Tu connais déjà « saké ». Au Japon, son sens est plus large.','お/o/respect | 酒[さけ]/sake/alcool'],
+['食[た]べません','tabemasen','Ne pas manger','Le verbe « manger », avec un non poli.','Le « n » de la fin fait penser à « non ».','食[た]べ/tabe/manger | ません/masen/non'],
+['飲[の]みません','nomimasen','Ne pas boire','Le verbe « boire », avec un non poli.','Même modèle : garde le début, finis par « massèn ».','飲[の]み/nomi/boire | ません/masen/non'],
+['テレビ','terebi','La télé','Le mot vient de l’étranger.','C’est le début de « télévision », dit à la japonaise.']],
+  dessin:['stop','#FFE2C9','non hesite zero stop viande sake sansviande sanssake tele'],
+  dico:{ '肉':['viande','Toutes les viandes.'], '食べません':['je ne mange pas','La fin « masen » veut dire non.'], 'お酒':['alcool','Tous les alcools, pas seulement celui de riz.'], '飲みません':['je ne bois pas','La fin « masen » veut dire non.'], 'テレビ':['télé','Le mot vient de l’étranger.'], '見ません':['je ne regarde pas','La fin « masen » veut dire non.'], '飲まない':['ne pas boire','Le non en forme courte, entre amis.'], 'いいえ':['non','Un non poli, mais assez direct.'], 'お肉':['viande','Le petit « o » du début rend le mot poli.'], '大丈夫ですか':['ça vous va ?','Pour vérifier que tout va bien, ou que la chose convient.'], 'ちょっと':['un peu','Veut dire « un peu ». Dit en traînant, c’est un refus doux.'] } },
+{ id:'l11', name:'Donner ses impressions', sign:'すごい', ro:'sugoi', sub:'Décrire et réagir',
+  pattern:'s:Chose | p:は/wa | v:Adjectif + です/desu',
+  why:['Beaucoup d’adjectifs finissent par い. On ajoute juste です.','Pour le passé, い devient かった : すごい, puis すごかった.'],
+  oral:'Entre amis, on enlève です. Dire juste « おいしい！ » suffit.',
+  casual:L('s:これ、/kore/ceci | v:かわいい！/kawaii/mignon','Entre amis : trop mignon !'),
+  ex:[L('s:富士山[ふじさん]/Fuji-san/mont Fuji | p:は/wa/thème | v:高[たか]いです/takai desu/haut','Le mont Fuji est haut.'),
+      L('s:今日[きょう]/kyō/aujourd’hui | p:は/wa/thème | v:暑[あつ]いです/atsui desu/chaud','Il fait chaud aujourd’hui.'),
+      L('s:日本語[にほんご]/nihongo/japonais | p:は/wa/thème | v:おもしろいです/omoshiroi desu/intéressant','Le japonais, c’est intéressant.')],
+  words:[['すごい','sugoi','Incroyable !','Pour tout ce qui t’impressionne.'],
+         ['とても','totemo','Très','Se place avant l’adjectif.'],
+         ['きれい','kirei','Beau, propre','Pour un lieu, une fleur ou une personne.'],
+         ['寒[さむ]い','samui','Froid','Seulement pour le temps qu’il fait.']],
+  dia:[['Yumi',L('s:旅行[りょこう]/ryokō | p:は/wa | v:どうでしたか。/dō deshita ka','Comment était le voyage ?')],
+       ['Léo',L('x:とても/totemo | v:楽[たの]しかったです。/tanoshikatta desu','C’était très amusant.')],
+       ['Yumi',L('s:食[た]べ物[もの]/tabemono | p:は/wa | v:おいしかったですか。/oishikatta desu ka','Est-ce que la nourriture était bonne ?')],
+       ['Léo',L('x:はい、/hai | x:すごく/sugoku | v:おいしかったです。/oishikatta desu','Oui, vraiment délicieuse.')]],
+  mots:[
+['すごい','sugoi','Incroyable !','Une réaction très courante. Entre amis, il suffit tout seul.','Ouvre grand les yeux et tiens la fin : « sougoooï ! »'],
+['とても','totemo','Très','Rend l’adjectif plus fort. Le ton est poli.','Trois petits coups réguliers, comme sur un tambour : to, té, mo.'],
+['きれい','kirei','Beau, propre','Les deux sens vont ensemble : ce qui est propre est beau.','Attention, il finit par « i », mais il ne suit pas la règle. Au passé : « kirei deshita ».'],
+['寒[さむ]い','samui','Froid','Pour l’air et la saison. Pour une boisson froide, c’est un autre mot.','Frotte tes bras en disant « sa-mou-i ».'],
+['富士山[ふじさん]','Fuji-san','Le mont Fuji','La plus haute montagne du Japon.','Ici, « san » veut dire « montagne ». Ce n’est pas le « san » des personnes.','富士[ふじ]/Fuji/Fuji | 山[さん]/san/montagne'],
+['高[たか]いです','takai desu','C’est haut, c’est cher','Deux sens : la hauteur et le prix.','Quand le prix monte, il devient haut !'],
+['暑[あつ]いです','atsui desu','Il fait chaud','Pour le temps qu’il fait.','Agite un éventail en le disant.'],
+['おもしろいです','omoshiroi desu','C’est intéressant','Pour ce qui capte ton attention. Aussi pour ce qui fait rire.','Il finit par « shiroï », qui veut dire « blanc ». Imagine un visage qui s’éclaire.'],
+['旅行[りょこう]','ryokō','Le voyage','Un voyage pour le plaisir, court ou long.','Tiens bien la fin. Un long voyage, un long « o ».']],
+  dessin:['eventail','#FFD6E4','etoile grand fleur neige montagne pagode chaud idee voyage'],
+  dico:{ '富士山':['mont Fuji','La plus haute montagne du Japon.'], '高いです':['c’est haut','Veut dire « haut », et aussi « cher ».'], '今日':['aujourd’hui','Le jour où l’on est.'], '暑いです':['il fait chaud','Seulement pour le temps qu’il fait.'], 'おもしろいです':['c’est intéressant','Intéressant, ou amusant.'], 'かわいい':['mignon','Très courant ! Pour un animal, un objet ou un vêtement.'], '旅行':['voyage','Un voyage pour le plaisir.'], 'どうでしたか':['c’était comment ?','Sert à demander des nouvelles d’un moment passé.'], 'とても':['très','Se place avant l’adjectif.'], '楽しかったです':['c’était amusant','La fin « katta » met l’adjectif au passé.'], '食べ物':['nourriture','Mot à mot : « chose à manger ».'], 'おいしかったですか':['était-ce bon ?','Le passé, avec « ka » pour la question.'], 'すごく':['vraiment','Rend le mot suivant plus fort.'] } },
+{ id:'l12', name:'Demander de l’aide', sign:'てつだって', ro:'tetsudatte', sub:'Quand on ne comprend pas',
+  pattern:'x:Détail | v:Verbe en て/te | v:ください/kudasai',
+  why:['Le verbe finit en て, puis on ajoute ください.','もういちど veut dire « encore une fois ». Garde-le toujours en poche !'],
+  oral:'Entre amis, on enlève ください. Dire juste « まって！ » suffit.',
+  casual:L('x:ちょっと、/chotto/un peu | v:待[ま]って！/matte/attends','Entre amis : attends un peu !'),
+  ex:[L('x:ゆっくり/yukkuri/lentement | v:話[はな]して/hanashite/parler | v:ください/kudasai/s’il vous plaît','Parlez lentement, s’il vous plaît.'),
+      L('x:もう一度[いちど]/mō ichido/encore une fois | v:言[い]って/itte/dire | v:ください/kudasai/s’il vous plaît','Redites-le, s’il vous plaît.'),
+      L('x:ここに/koko ni/ici | v:書[か]いて/kaite/écrire | v:ください/kudasai/s’il vous plaît','Écrivez-le ici, s’il vous plaît.')],
+  words:[['手伝[てつだ]って','tetsudatte','Aide-moi','Entre amis. Ajoute « koudassaï » pour être poli.'],
+         ['わかりません','wakarimasen','Je ne comprends pas','Aussi : « je ne sais pas ».'],
+         ['ゆっくり','yukkuri','Lentement','Marque la petite pause au milieu.'],
+         ['大丈夫[だいじょうぶ]です','daijōbu desu','Ça va, pas de souci','Aussi pour refuser gentiment.']],
+  dia:[['Yumi',L('v:わかりますか。/wakarimasu ka','Vous comprenez ?')],
+       ['Léo',L('x:すみません、/sumimasen | x:もう一度[いちど]/mō ichido | v:お願[ねが]いします。/onegai shimasu','Pardon, encore une fois, s’il vous plaît.')],
+       ['Yumi',L('x:はい。/hai | x:ゆっくり/yukkuri | v:話[はな]します。/hanashimasu','D’accord. Je vais parler lentement.')],
+       ['Léo',L('x:ありがとうございます。/arigatō gozaimasu | v:わかりました！/wakarimashita','Merci beaucoup. J’ai compris !')]],
+  mots:[
+['手伝[てつだ]って','tetsudatte','Aide-moi','Pour un coup de main : porter, ranger, cuisiner.','Le premier signe veut dire « main ». On demande un coup de main !'],
+['わかりません','wakarimasen','Je ne comprends pas','Personne ne t’en voudra. On t’expliquera autrement.','La fin « massèn » veut dire non. Tu la connais déjà.','わかり/wakari/comprendre | ません/masen/non'],
+['ゆっくり','yukkuri','Lentement','Pour la parole et pour les gestes. Aussi : « prends ton temps ».','Dis-le… très… lentement. Le mot fait ce qu’il dit.'],
+['大丈夫[だいじょうぶ]です','daijōbu desu','Ça va, pas de souci','Pour rassurer. Au magasin, il veut souvent dire « non merci ».','Fais un petit rond avec tes doigts, comme pour dire « OK ».'],
+['もう一度[いちど]','mō ichido','Encore une fois','La phrase magique quand on apprend une langue.','Le premier mot veut dire « encore ». La suite veut dire « une fois ».','もう/mō/encore | 一度[いちど]/ichido/une fois'],
+['話[はな]して','hanashite','Parle','Le verbe « parler », prêt à recevoir « s’il vous plaît ».','C’est la même famille que le nom de cette application.'],
+['言[い]って','itte','Dis-le','Le verbe « dire ». Attention à la petite pause.','Ce son existe aussi pour « aller ». La phrase t’aide à choisir.'],
+['書[か]いて','kaite','Écris-le','Pour demander une adresse ou un mot difficile.','Mime un stylo dans ta main en le disant.'],
+['待[ま]って','matte','Attends','Entre amis. Avec « koudassaï », il devient poli.','Tends la paume devant toi. Un geste, un mot.']],
+  dessin:['aide','#CDF1F4','aide perdu tortue oui encore parler dire ecrire attendre'],
+  dico:{ 'ゆっくり':['lentement','Se place avant le verbe.'], '話して':['parler','La fin en « té » prépare une demande.'], 'もう一度':['encore une fois','Une phrase à garder toujours en poche.'], '言って':['dire','La fin en « té » prépare une demande.'], 'ここに':['ici','L’endroit où tu es, ou celui que tu montres.'], '書いて':['écrire','La fin en « té » prépare une demande.'], '待って':['attends','La fin en « té », seule, suffit entre amis.'], 'わかりますか':['comprenez-vous ?','La forme polie de « comprendre », avec « ka » pour la question.'], '話します':['je parle','La forme polie de « parler ».'], 'わかりました':['j’ai compris','La fin « mashita » met le verbe au passé.'] } },
+{ id:'l13', name:'Dire ce qu’on sait faire', sign:'できます', ro:'dekimasu', sub:'Parler de ses talents',
+  pattern:'s:Activité | p:が/ga | v:できます/dekimasu',
+  why:['できます veut dire « savoir faire », ou « pouvoir faire ».','L’activité prend が, comme avec すきです.'],
+  oral:'Par modestie, on ajoute souvent すこし. Les Japonais apprécient beaucoup.',
+  casual:L('s:料理[りょうり]、/ryōri/cuisine | v:できる？/dekiru/savoir faire','Entre amis : tu sais faire à manger ?'),
+  ex:[L('s:日本語[にほんご]/nihongo/japonais | p:が/ga/sujet | v:できます/dekimasu/savoir faire','Je parle japonais.'),
+      L('s:料理[りょうり]/ryōri/cuisine | p:が/ga/sujet | v:できます/dekimasu/savoir faire','Je sais cuisiner.'),
+      L('s:運転[うんてん]/unten/conduite | p:が/ga/sujet | v:できます/dekimasu/savoir faire','Je sais conduire.')],
+  words:[['少[すこ]し','sukoshi','Un peu','Le « ou » est presque muet.'],
+         ['上手[じょうず]','jōzu','Doué(e)','Pour les autres, jamais pour soi.'],
+         ['練習[れんしゅう]','renshū','L’entraînement','Ce que tu fais en ce moment !'],
+         ['頑張[がんば]ります','ganbarimasu','Je vais faire de mon mieux','Une réponse que tout le monde aime.']],
+  dia:[['Yumi',L('s:日本語[にほんご]/nihongo | p:が/ga | v:できますか。/dekimasu ka','Vous parlez japonais ?')],
+       ['Léo',L('x:はい、/hai | x:少[すこ]し/sukoshi | v:できます。/dekimasu','Oui, un peu.')],
+       ['Yumi',L('x:とても/totemo | v:上手[じょうず]ですね！/jōzu desu ne','Vous parlez très bien !')],
+       ['Léo',L('x:まだまだです。/madamada desu | v:頑張[がんば]ります！/ganbarimasu','Pas encore. Mais je fais de mon mieux !')]],
+  mots:[
+['少[すこ]し','sukoshi','Un peu','Une petite quantité. Plus poli que « chotto ».','Rapproche ton pouce et ton index. On entend « skoshi ».'],
+['上手[じょうず]','jōzu','Doué(e)','Un compliment pour quelqu’un d’autre.','Mot à mot : « main du haut ». Celui qui a la main habile.'],
+['練習[れんしゅう]','renshū','L’entraînement','Pour une langue, un sport ou un instrument.','Cinq minutes par jour valent mieux qu’une heure par mois.'],
+['頑張[がんば]ります','ganbarimasu','Je vais faire de mon mieux','Pour promettre un effort.','Serre le poing, comme ton chibi.'],
+['できます','dekimasu','Savoir faire, pouvoir','Pour un talent, ou pour dire que c’est possible.','Le début, « déki », vient du verbe « sortir ». Le résultat sort de tes mains !'],
+['日本語[にほんご]','nihongo','Le japonais (la langue)','Le nom du pays, puis « langue ».','Remplace le pays, et tu as une autre langue.','日本[にほん]/Nihon/Japon | 語[ご]/go/langue'],
+['料理[りょうり]','ryōri','La cuisine','Le fait de cuisiner.','Tu l’as vu dans la première leçon. Il revient souvent !'],
+['運転[うんてん]','unten','La conduite','Le fait de conduire une voiture ou un bus.','Tiens un volant invisible en le disant.'],
+['まだまだです','madamada desu','J’ai encore à apprendre','La réponse modeste à un compliment.','« Mada » veut dire « pas encore ». On le dit deux fois !']],
+  dessin:['bandeau','#E7DCFF','graine pouce entraine bandeau premier langue miam voiture tortue'],
+  dico:{ 'できます':['je sais faire','Pour un talent, ou pour dire que c’est possible.'], '運転':['conduite','Le fait de conduire une voiture.'], 'できる':['savoir faire','La forme courte, entre amis.'], 'できますか':['savez-vous faire ?','Avec « ka » à la fin, pour la question.'], '少し':['un peu','Une petite quantité.'], 'まだまだです':['pas encore','La réponse modeste à un compliment.'], '頑張ります':['je fais de mon mieux','Une promesse d’effort. Très apprécié.'] } },
+{ id:'l14', name:'Donner son avis', sign:'おもいます', ro:'omoimasu', sub:'Dire ce qu’on pense',
+  pattern:'x:Idée | p:と/to | v:思います/omoimasu',
+  why:['D’abord l’idée, puis « je pense que » à la fin.','Devant と, l’adjectif reste seul, sans です.'],
+  oral:'Finir par « とおもいます » rend un avis plus doux. C’est très apprécié.',
+  casual:L('x:いい/ii/bien | v:と思[おも]うよ。/to omou yo/je pense que','Entre amis : je trouve ça bien.'),
+  ex:[L('x:おいしい/oishii/bon | v:と思[おも]います/to omoimasu/je pense que','Je pense que c’est bon.'),
+      L('x:難[むずか]しい/muzukashii/difficile | v:と思[おも]います/to omoimasu/je pense que','Je pense que c’est difficile.'),
+      L('x:安[やす]い/yasui/pas cher | v:と思[おも]います/to omoimasu/je pense que','Je pense que ce n’est pas cher.')],
+  words:[['どうして','dōshite','Pourquoi ?','Tout seul, il suffit.'],
+         ['だから','dakara','Donc, c’est pourquoi','Relie une raison à sa suite.'],
+         ['たぶん','tabun','Peut-être','Quand tu es presque sûr(e).'],
+         ['私[わたし]も','watashi mo','Moi aussi','Pour dire que tu es d’accord.']],
+  dia:[['Yumi',L('x:この/kono | s:映画[えいが]、/eiga | x:どう/dō | v:思[おも]いますか。/omoimasu ka','Que pensez-vous de ce film ?')],
+       ['Léo',L('x:おもしろい/omoshiroi | v:と思[おも]います。/to omoimasu','Je le trouve intéressant.')],
+       ['Yumi',L('x:どうして/dōshite | v:ですか。/desu ka','Pour quelle raison ?')],
+       ['Léo',L('s:音楽[おんがく]/ongaku | p:が/ga | x:きれい/kirei | v:だからです。/dakara desu','Parce que la musique est belle.')]],
+  mots:[
+['どうして','dōshite','Pourquoi ?','Avec « dèss ka » à la fin, la question est polie.','Le début « dō » veut dire « comment ». Comment ça se fait ?'],
+['だから','dakara','Donc, c’est pourquoi','Au début d’une phrase, il annonce la conséquence.','La fin « kara » veut dire « à cause de ».'],
+['たぶん','tabun','Peut-être','Plutôt sûr, mais pas tout à fait.','Se met au début. Ta voix reste en suspens.'],
+['私[わたし]も','watashi mo','Moi aussi','Pour partager un avis ou un goût.','Le petit « mo » veut dire « aussi ». Il marche avec tous les mots.','私[わたし]/watashi/moi | も/mo/aussi'],
+['と思[おも]います','to omoimasu','Je pense que…','Se met à la toute fin, après ton idée.','Le caractère contient un cœur. Au Japon, on pense aussi avec le cœur.','と/to/que | 思[おも]います/omoimasu/penser'],
+['おいしい','oishii','C’est bon','Devant « je pense que », il ne change pas.','Une vieille connaissance ! Tu l’as vu en commandant.'],
+['難[むずか]しい','muzukashii','Difficile','Dit d’une demande, c’est souvent un refus poli.','Le mot est long et un peu difficile. C’est logique !'],
+['安[やす]い','yasui','Pas cher','Le contraire de « cher ».','Cherche ce signe sur les affiches des magasins.']],
+  dessin:['pensee','#FFE2C9','pourquoi donc peutetre aussi pensee miam hesite prix'],
+  dico:{ 'と思うよ':['je trouve','La forme courte de « je pense que ». Le « yo » partage ton avis.'], 'おいしい':['bon','Pour un plat ou une boisson.'], 'と思います':['je pense que','Se place après l’idée. Il rend l’avis plus doux.'], '難しい':['difficile','Dit d’une demande, c’est souvent un refus poli.'], '安い':['pas cher','Le contraire de « cher ».'], 'この':['ce, cette','Se place avant un nom, pour une chose près de toi.'], '思いますか':['pensez-vous ?','La forme polie de « penser », avec « ka » pour la question.'], 'おもしろい':['intéressant','Intéressant, ou amusant.'], 'どうして':['pourquoi','Sert à demander une raison.'], 'きれい':['beau, propre','Pour un lieu, une fleur ou une personne.'], 'だからです':['parce que','Se place après la raison, à la fin de la phrase.'] } }
+];
+/* Une leçon ouverte rejoint le parcours, avec ses fiches, ses explications et ses dessins. */
+LESSONS.push(...SUITE.slice(0, OUVERTES - 4)); LESSONS.slice(4).forEach(l => Object.assign(DICO, l.dico));
 
 /* 15 expressions : japonais, romaji, sens, quand l'utiliser, version familière */
 const EXPR = [
@@ -875,12 +1164,12 @@ const sonDe = (l, n, p) => n === 0 ? (p === 1 ? text(l.ex[0]) : p === 2 && text(
 /* Les jours d'affilée, dans la même fenêtre */
 const SERIE = { un: 'Premier jour. Bienvenue !', re: 'Quel plaisir de te revoir ! On reprend tranquillement.', n: 'Bravo, tu reviens jour après jour !', s: 'Une semaine de plus. Quelle régularité !' };
 /* Avant la première leçon du jour, le chibi demande comment on va. La réponse n'est ni gardée ni envoyée : seule la date l'est.
-   [japonais, romaji, français, image, réponse du chibi (japonais, romaji, français), visage] */
+   [japonais, romaji, français, dessin, réponse du chibi (japonais, romaji, français), visage] */
 const HUMEUR = { q: ['今日[きょう]は元気[げんき]ですか？', 'kyō wa genki desu ka?', 'Comment ça va aujourd’hui ?'], aide: 'À ton tour ! Dis ta réponse à voix haute.', l: [
-  ['元気[げんき]です', 'genki desu', 'Ça va bien', '😊', 'その調子[ちょうし]！', 'sono chōshi!', 'Super ! Gardons cette énergie pour la leçon.', 'joie'],
-  ['まあまあです', 'māmā desu', 'Comme ci, comme ça', '🙂', '一歩[いっぽ]ずつ', 'ippo zutsu', 'D’accord. On avance un pas après l’autre.', ''],
-  ['ちょっと疲[つか]れています', 'chotto tsukarete imasu', 'Je suis un peu fatigué(e)', '😴', 'ゆっくりでいいよ', 'yukkuri de ii yo', 'Prends ton temps. Une seule étape, c’est déjà bien.', ''],
-  ['あまり元気[げんき]じゃないです', 'amari genki ja nai desu', 'Ça ne va pas trop', '😔', '大丈夫[だいじょうぶ]！', 'daijōbu!', 'Merci de me le dire. On y va doucement, et tu peux t’arrêter quand tu veux.', 'triste']] };
+  ['元気[げんき]です', 'genki desu', 'Ça va bien', 'daruma', 'その調子[ちょうし]！', 'sono chōshi!', 'Super ! Gardons cette énergie pour la leçon.', 'joie'],
+  ['まあまあです', 'māmā desu', 'Comme ci, comme ça', 'onigiri', '一歩[いっぽ]ずつ', 'ippo zutsu', 'D’accord. On avance un pas après l’autre.', ''],
+  ['ちょっと疲[つか]れています', 'chotto tsukarete imasu', 'Je suis un peu fatigué(e)', 'dodo', 'ゆっくりでいいよ', 'yukkuri de ii yo', 'Prends ton temps. Une seule étape, c’est déjà bien.', ''],
+  ['あまり元気[げんき]じゃないです', 'amari genki ja nai desu', 'Ça ne va pas trop', 'pluie', '大丈夫[だいじょうぶ]！', 'daijōbu!', 'Merci de me le dire. On y va doucement, et tu peux t’arrêter quand tu veux.', 'triste']] };
 const Humeur = ({ go, quit }) => { const s = useS(), [r, setR] = useState(null), haut = useRef(), x = r === null ? null : HUMEUR.l[r], c = s.chibi || CH0, n = s.last === day() ? s.streak : s.last === day(-1) ? s.streak + 1 : 1;
   const remonte = () => haut.current?.scrollTo(0, 0), choisit = i => { setR(i); remonte(); say([plain(HUMEUR.l[i][0]), plain(HUMEUR.l[i][4])]); }, m = x ? x.slice(4, 7) : HUMEUR.q;
   useEffect(() => { ecoute(plain(HUMEUR.q[0])); }, []);
@@ -888,9 +1177,9 @@ const Humeur = ({ go, quit }) => { const s = useS(), [r, setR] = useState(null),
     ${!x && html`<div data-serie className="rounded-2xl bg-soft px-4 py-3 space-y-2"><p className="text-xl font-bold flex items-center gap-2"><${Ic} n="Flame" color="var(--v)" fill="var(--sun)"/>${n > 1 ? n + ' jours d’affilée !' : 'Jour 1'}</p><${Semaine} auj/></div>`}
     <div className="flex flex-wrap items-center gap-3"><${Chibi} key=${r} c=${c} pose=${x?.[7] === 'joie' ? 'bras' : 'poing'} joy=${x?.[7] === 'joie'} triste=${x?.[7] === 'triste'} cls="pop w-20 sm:w-28 shrink-0"/><div className="flex-1 min-w-[12rem] space-y-2"><h2 id="humeur" className="leading-snug"><${J} s=${m[0]} c="text-xl sm:text-2xl font-bold"/></h2><${Ro}>${m[1]}<//><${Fr} t=${m[2]} c="font-medium"/></div></div>
     ${x ? html`<div className="rounded-2xl bg-soft p-4 space-y-3"><${Fr} t=${HUMEUR.aide} c="font-semibold"/><div><${J} s=${x[0]} c="text-2xl font-bold"/><${Ro} c="text-lg">${x[1]}<//></div><${Listen} t=${plain(x[0])}/><${Fr} t=${x[2]}/></div><div data-mot-serie className="flex items-start gap-3"><span className="pt-2.5"><${Ic} n="Flame" color="var(--v)" fill="var(--sun)"/></span><${Fr} t=${n < 2 ? (s.last ? SERIE.re : SERIE.un) : n % 7 ? SERIE.n : SERIE.s} c="font-medium"/></div>`
-    : html`<div className="grid gap-2.5">${HUMEUR.l.map((h, i) => html`<button type="button" key=${i} data-rep onClick=${() => choisit(i)} className="min-h-14 rounded-2xl border-2 border-line p-2 text-left flex items-center gap-3 hover:bg-soft"><span aria-hidden="true" className="w-11 h-11 shrink-0 rounded-xl grid place-items-center text-2xl leading-none" style=${{ background: ['#FFE2C9', '#CDF1F4', '#E7DCFF', '#FFD6E4'][i] }}>${h[3]}</span><span className="min-w-0"><b className="block font-semibold leading-snug">${h[2]}</b><${J} s=${h[0]}/></span></button>`)}</div>`}<//>`; };
+    : html`<div className="grid gap-2.5">${HUMEUR.l.map((h, i) => html`<button type="button" key=${i} data-rep onClick=${() => choisit(i)} className="min-h-14 rounded-2xl border-2 border-line p-2 text-left flex items-center gap-3 hover:bg-soft"><span aria-hidden="true" className="w-12 h-12 shrink-0 rounded-xl grid place-items-center" style=${{ background: ['#FFE2C9', '#CDF1F4', '#E7DCFF', '#FFD6E4'][i] }}><${Dessin} n=${h[3]}/></span><span className="min-w-0"><b className="block font-semibold leading-snug">${h[2]}</b><${J} s=${h[0]}/></span></button>`)}</div>`}<//>`; };
 function Lesson() {
-  const s = useS(), foc = s.focus; const todo = LESSONS.findIndex(l => !s.done[l.id]); const [first] = useState(Math.max(0, todo)); const [li] = useUi('lesson', first); const [step] = useUi('step', 0); const [part0] = useUi('part', 0); const [run] = useUi('run', false);
+  const s = useS(), foc = s.focus; const todo = LESSONS.findIndex(l => !s.done[l.id]); const [first] = useState(Math.max(0, todo)); const [li0] = useUi('lesson', first), li = LESSONS[li0] ? li0 : first; const [step] = useUi('step', 0); const [part0] = useUi('part', 0); const [run] = useUi('run', false);
   const l = LESSONS[li], part = foc ? Math.min(part0, PARTS[step] - 1) : null, top = useRef(); const ui = o => set(p => ({ ui: { ...p.ui, lesson: li, ...o } }));
   const pick = i => { stop(); setFerme(false); ui({ lesson: i, step: 0, part: 0, run: false, mots: false }); if (foc) scrollTo(0, 0); };
   const go = (n, p = 0) => { stop(); active(); ui({ step: n, part: p, run: true, mots: false }); monte(top); ecoute(sonDe(l, n, foc ? p : null)); };
@@ -994,13 +1283,72 @@ l4: [
 ['食[た]べたいです','tabetai desu','J’ai envie de manger','Le même modèle : manger, puis l’envie.','Le début ressemble à « table ». On mange à table !','食[た]べ/tabe/manger | たい/tai/envie | です/desu/poli'],
 ['友達[ともだち]','tomodachi','Un ami, une amie','Un ami ou des amis : c’est le même mot.','Ça commence comme « Tom ». Imagine que Tom est ton ami.'],
 ['話[はな]したいです','hanashitai desu','J’ai envie de parler','Le même modèle : parler, puis l’envie.','Le nom de cette application vient de ce verbe. Il veut dire : parlons !','話[はな]し/hanashi/parler | たい/tai/envie | です/desu/poli']] };
-/* Petites images du lexique : [leçon, fond, un dessin par mot, dans l'ordre de MOTS] */
-const DESSIN = { l1: ['👋', '#FFD6E4', '🤝 📛 🎨 😮 🙋 🥐 💼 🍳'], l2: ['☀️', '#FFE2C9', '📅 🌅 🔁 👫 ☕ 🥤 🎵 👂 🗣️ 📚'], l3: ['💖', '#E7DCFF', '😍 🤔 🥇 😊 ❤️ 🎬 🐱 🌻'], l4: ['✈️', '#CDF1F4', '🎉 🔜 🚶 🤩 🌊 🗾 🧳 🍜 😋 🧑‍🤝‍🧑 💬'] };
-const Vignette = ({ id, i, c = 'w-14 h-14 text-3xl' }) => html`<span aria-hidden="true" data-dessin className=${'shrink-0 rounded-2xl grid place-items-center leading-none ' + c} style=${{ background: DESSIN[id][1] }}>${i == null ? DESSIN[id][0] : DESSIN[id][2].split(' ')[i]}</span>`;
+/* Petits dessins japonais, faits pour l'app. Ils remplacent les emojis. Grille de 48 sur 48. */
+const DES = (() => {
+  const K = '#2B2730', R = '#E0123C', B = '#00A9BD', D = '#2430A0', P = '#FF4F93', Y = '#FFD11A', C = '#FFFDF9', S = '#41D3E3', L = '#FFA6C9', G = '#4FAE5A', W = '#B5703C', T = '#F2C29A', O = '#F58A2C';
+  const p = (f, d, e = '') => `<path fill="${f}" d="${d}" ${e}/>`, n = (f, d) => p(f, d, 'stroke="none"'), l = (d, c = K, w = 2.2) => `<path fill="none" d="${d}" stroke="${c}" stroke-width="${w}"/>`, c = (f, x, y, r, e = '') => `<circle fill="${f}" cx="${x}" cy="${y}" r="${r}" ${e}/>`;
+  const t = (s, x, y, z, f = K) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="800" text-anchor="middle" fill="${f}" stroke="none">${s}</text>`, g = (s, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+  const oeil = (x, y) => c(K, x - 5, y, 1.7, 'stroke="none"') + c(K, x + 5, y, 1.7, 'stroke="none"'), joues = (x, y) => c(L, x - 9, y + 4, 2.3, 'stroke="none"') + c(L, x + 9, y + 4, 2.3, 'stroke="none"');
+  const vis = (h, x, y) => joues(x, y) + ({ joie: l(`M${x - 8} ${y + 1}q2.5-4 5 0M${x + 3} ${y + 1}q2.5-4 5 0`) + p(R, `M${x - 4} ${y + 4}h8q-.5 5-4 5t-4-5z`, 'stroke-width="1.6"'), calme: oeil(x, y) + l(`M${x - 3} ${y + 5}q3 2.5 6 0`), dodo: l(`M${x - 8} ${y}q2.5 3 5 0M${x + 3} ${y}q2.5 3 5 0`) + c(R, x, y + 6, 1.8, 'stroke-width="1.5"'), triste: oeil(x, y) + l(`M${x - 3.5} ${y + 7}q3.5-4 7 0`) + p(S, `M${x + 7} ${y + 3}q4 6 0 6.500t0-6.500z`, 'stroke-width="1.3"'), oh: oeil(x, y) + c(R, x, y + 6, 2.6, 'stroke-width="1.6"') })[h];
+  const daruma = h => p(R, 'M24 3C38 3 45 15 45 27C45 39 36 45 24 45S3 39 3 27C3 15 10 3 24 3Z') + p(C, 'M24 13C33 8 40 15 38 23S31 33 24 33S12 31 10 23S15 8 24 13Z') + vis(h, 24, 20) + l('M17 39q7 3 14 0M9 35q2 3 5 5M39 35q-2 3-5 5', Y, 2.4);
+  const onigiri = h => p(C, 'M24 4C30 4 44 30 44 36S41 44 36 44H12C7 44 4 41 4 36S18 4 24 4Z') + p(K, 'M16 35h16v9h-16z') + vis(h, 24, 23);
+  const teru = h => l('M24 5V1') + p(C, 'M17 25C15 32 11 37 7 42q5 3 9 0q4 3 8 0q4 3 8 0q4 3 9 0C37 37 33 32 31 25Z') + c(C, 24, 16, 12.5) + l('M15 28h18', R, 4) + vis(h, 24, 14);
+  const chat = h => p(C, 'M6 7l10 6q8-2.5 16 0l10-6v23c0 8-8 14-18 14S6 38 6 30Z') + n(O, 'M8 11l8 5q-3 7-8 6zM32 13l8-3v11q-7 0-8-8z') + l('M6 7l10 6q8-2.5 16 0l10-6v23c0 8-8 14-18 14S6 38 6 30Z') + vis(h, 24, 27) + l('M3 28l5 1M3 34l5-1M45 28l-5 1M45 34l-5-1', K, 1.6);
+  const zz = t('z', 41, 11, 13, D) + t('z', 34, 7, 8, D);
+  const koke = (x, f, o = Y) => p(f, `M${x - 7} 26h14l3 18h-20z`) + l(`M${x - 7.5} 33h15`, o, 3.5) + c(T, x, 17, 10) + p(K, `M${x - 10} 18q0-12 10-12t10 12q-3-5-10-5t-10 5z`) + c(K, x - 3.5, 19, 1.3, 'stroke="none"') + c(K, x + 3.5, 19, 1.3, 'stroke="none"') + l(`M${x - 1.5} 22.500q1.5 1.2 3 0`, R, 1.6);
+  const sceau = (s, f = R, z = 24) => p(f, 'M10 5h28q5 0 5 5v28q0 5-5 5H10q-5 0-5-5V10q0-5 5-5z', 'stroke="none"') + `<path d="M12 8.500h24q3.5 0 3.5 3.500v24q0 3.5-3.5 3.500H12q-3.5 0-3.5-3.500V12q0-3.5 3.5-3.500z" fill="none" stroke="${C}" stroke-width="1.6"/>` + t(s, 24, 24 + z * .37, z, C);
+  const cal = (s, f = R) => p(C, 'M7 9h34v34H7z') + p(f, 'M7 9h34v9H7z') + l('M15 5v8M33 5v8') + t(s, 24, 38, 19, K);
+  const heure = d => c(Y, 24, 24, 20) + c(C, 24, 24, 15) + l(d, R, 3) + l('M24 11v2M24 35v2M11 24h2M35 24h2', K, 1.8) + c(K, 24, 24, 1.5);
+  const poteau = d => p(W, 'M21 26h6v19h-6z') + d + l('M14 45h20');
+  const fleur = (x, y, k = 1, f = L) => g([0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" fill="${f}" d="M0-1C-6-5-6-11-2.5-14L0-12L2.5-14C6-11 6-5 0-1Z" stroke-width="1.6"/>`).join('') + c(Y, 0, 0, 2.4, 'stroke-width="1.2"'), x, y, k);
+  const bulle = (f, d) => p(f, d), bol = f => p(f, 'M4 23h40c0 11-6 17-13 19v2H17v-2C10 40 4 34 4 23z'), vapeur = (y = 4) => l(`M17 ${y}q-3 3 0 6t0 6M24 ${y - 1}q-3 3 0 6t0 6M31 ${y}q-3 3 0 6t0 6`, K, 1.8);
+  const fuji = p(D, 'M3 41L18 13h12l15 28z') + p(C, 'M18 13h12l5.5 10-5-2-4 5-4-5-4 4-3-3-3 1z'), coeur = f => p(f, 'M24 43C8 32 4 24 5 16C6 8 18 4 24 13C30 4 42 8 43 16C44 24 40 32 24 43Z');
+  const vagues = p(B, 'M3 34q5-7 10.5 0t10.5 0t10.5 0t10.5 0v10H3z') + l('M6 40q3-4 6 0t6 0t6 0t6 0t6 0t6 0', C, 1.8), torii = p(R, 'M11 17h5l-1 28h-5zM32 17h5l1 28h-5z') + p(R, 'M8 21h32v5H8z') + p(K, 'M3 7q21 6 42 0l-2 8q-19 4-38 0z');
+  const verre = p(C, 'M11 7h26l-4 37H15z') + n(S, 'M13.5 18h21l-2.7 24.500H16.200z') + l('M11 7h26l-4 37H15zM13 18q6-3 11 0t11 0'), sac = p(P, 'M7 17h34l3 27H4z') + l('M16 22v-8q0-8 8-8t8 8v8'), main = p(T, 'M14 44V29L6 22q-1-4 4-3l6 4V9q3-4 5 0v11V6q3-4 5 0v14V8q3-4 5 0v13V13q3-4 5 0v19q0 8-6 12z');
+  const batsu = l('M10 10L38 38M38 10L10 38', K, 11) + l('M10 10L38 38M38 10L10 38', R, 6.5), livre = p(R, 'M4 10q11-4 20 2q9-6 20-2v31q-11-4-20 2q-9-6-20-2z') + p(C, 'M8 9q9-2 16 4v26q-7-5-16-4zM40 9q-9-2-16 4v26q7-5 16-4z') + l('M12 16q4 0 8 2M12 22q4 0 8 2M36 16q-4 0-8 2M36 22q-4 0-8 2', K, 1.5);
+  return {
+    daruma: daruma('joie'), surprise: daruma('oh'), onigiri: onigiri('calme'), miam: onigiri('joie'), pluie: teru('triste'), meteo: teru('calme'), dodo: chat('dodo') + zz, chat: chat('calme'), chatjoie: chat('joie'),
+    /* saluer, se présenter */
+    noren: l('M3 9h42', W, 4.5) + [4, 14, 24, 34].map((x, i) => p(D, `M${x} 9h10v29q-5 3-10 0z`) + t('ようこそ'[i], x + 5, 27, 8.5, C)).join(''),
+    maneki: chat('joie').replace(/^/, p(T, 'M39 30V9q0-5 4-5t3 5v21z')) + l('M14 43q10 4 20 0', R, 4) + c(Y, 24, 43, 3.5), deux: koke(13, R) + koke(35, D, L), nom: p(W, 'M5 15L24 4l19 11v28H5z') + l('M24 4q-3-4 0-3t0 3', R) + t('名前', 24, 34, 15, K), grue: p(P, 'M23 30L45 10L34 34z') + p(R, 'M25 30L8 4L20 34z') + p(L, 'M10 24L24 32L38 34L26 43L16 36z') + p(L, 'M16 36L3 21l10 4z') + p(R, 'M38 34l7-6-4 8z'),
+    moi: koke(24, R), france: l('M24 34v12', W, 4.5) + c(C, 24, 19, 17) + n(D, 'M18 3.200A17 17 0 0018 34.800z') + n(R, 'M30 3.200A17 17 0 0130 34.800z') + c('none', 24, 19, 17), mallette: p(W, 'M4 15h40v27H4z') + l('M17 15v-5q0-3 3-3h8q3 0 3 3v5M4 26h40') + p(Y, 'M20 23h8v7h-8z'),
+    bento: p(R, 'M3 9h42v31H3z') + p(C, 'M7 13h17v23H7z') + c(R, 15.5, 24.5, 3.5, 'stroke-width="1.5"') + p(Y, 'M27 13h14v9H27z') + c(G, 31, 30, 3.5) + c(O, 38, 32, 3.5),
+    /* la journée */
+    lever: `<g stroke="${O}" stroke-width="3">` + l('M24 3v5M8 9l4 4M40 9l-4 4', O, 3) + '</g>' + c(R, 24, 27, 13) + vagues, jour: cal('日'), riz: p(C, 'M9 23q2-12 15-12t15 12z') + l('M16 17l2 1M23 15v2M30 18l2-1', K, 1.6) + bol(R) + l('M30 15L44 2M34 17L47 6', W, 3), yoyo: l('M24 12Q28 4 34 5', K, 1.8) + c('none', 36, 5, 3) + c(S, 24, 28, 17) + l('M9 22q15-8 30 0', P, 3.5) + l('M8 31q16 8 32 0', Y, 3.5) + fleur(24, 28, .45, C) + c('none', 24, 28, 17), koi: l('M7 2v44', W, 4) + p(D, 'M8 6h26l10-3-3 7 3 7-10-3H8z') + c(C, 15, 10, 2.2) + p(R, 'M8 24h26l10-3-3 7 3 7-10-3H8z') + c(C, 15, 28, 2.2) + l('M22 6v8M28 6v8M22 24v8M28 24v8', C, 1.8),
+    cafe: vapeur(3) + p(C, 'M8 20h28v12q0 11-10 11h-8q-10 0-10-11z') + l('M36 24h4q5 0 5 5t-5 5h-4') + n(W, 'M10 21.500h24v4H10z') + l('M14 35q8 4 16 0', B, 2.6), the: vapeur(2) + p(B, 'M9 19h30l-3 22q-.5 3-4 3H16q-3.5 0-4-3z') + n(G, 'M10.6 20.300h26.800l-.5 4H11.200z') + l('M12 32q4-5 8 0t8 0t8 0', C, 2.2), taiko: p(R, 'M8 13q-6 13 0 25h32q6-12 0-25z') + p(C, 'M8 13q16-9 32 0q-16 9-32 0z') + l('M9 34q15 7 30 0', Y, 3) + l('M12 6l12 7M36 4L26 13', W, 3.5), furin: l('M24 1v5M24 25v7') + p(S, 'M9 25q-1-19 15-19t15 19z') + fleur(24, 16, .42, P) + p(C, 'M19 32h10v14H19z') + l('M24 35v7', R, 2),
+    langue: bulle(C, 'M5 5h38v29H24l-9 10v-10H5z') + t('あ', 24, 29, 24, R), pinceau: p(C, 'M5 9h27v35H5z') + l('M4 9h29M4 44h29', R, 4.5) + t('学', 18, 33, 18) + p(W, 'M41 2l5 3-8 22-5-2z') + p(K, 'M33 25l5 2q-2 8-7 10q-1-6 2-12z'),
+    /* les goûts */
+    omamori: l('M24 11q-9-9 0-9t0 9', R) + p(P, 'M13 11h22l5 7v26H8V18z') + p(C, 'M24 38c-9-6-11-10-9-14s7-3 9 1c2-4 7-5 9-1s0 8-9 14z') , coeurjoie: coeur(P) + vis('joie', 24, 20), dango: l('M24 40v7', W, 3.5) + c(L, 24, 9, 8) + c(C, 24, 22, 8) + c(G, 24, 35, 8), premier: p(R, 'M13 3h9l4 16h-9zM35 3h-9l-4 16h9z') + c(Y, 24, 30, 15) + t('一', 24, 37, 19), coeur: coeur(R) + l('M12 16q1-4 5-4', C, 3), film: p(K, 'M4 18h40v26H4z') + n(C, 'M8 22h32v18H8z') + g(fuji, 14, 21, .43) + c(R, 34, 27, 2.5, 'stroke="none"') + p(C, 'M4 17L2 9L41 3l2 8z') + l('M10 8l5 7M19 7l5 7M28 5l5 7', K, 3), glace: p(R, 'M8 25q0-19 16-21q16 2 16 21z') + n(C, 'M10 24q0-5 3-8q4 5 7 0q4 6 8 0q3 5 7 0q3 4 3 8z') + l('M8 25q0-19 16-21q16 2 16 21z') + p(S, 'M6 25h36l-7 14h4v5H9v-5h4z'),
+    /* les envies */
+    torii, lanterne: l('M24 1v5') + p(K, 'M16 6h16v4H16zM16 38h16v4H16z') + p(R, 'M16 10h16q10 14 0 28H16q-10-14 0-28z') + l('M12 17h24M10 24h28M12 31h24', K, 1.3) + t('祭', 24, 30, 15, C) + l('M24 42v5', Y, 3), bientot: cal('', P) + fleur(24, 31, .72), geta: [5, 27].map(x => p(W, `M${x} 9q0-6 8-6t8 6v30q0 6-8 6t-8-6z`) + l(`M${x + 8} 12Q${x + 2} 17 ${x + 1} 25M${x + 8} 12Q${x + 14} 17 ${x + 15} 25`, R, 3.5)).join(''), hanabi: [[24, 20, 1, R], [38, 36, .5, B], [9, 37, .45, P]].map(([x, y, k, f]) => g([0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a})">` + l('M0-6V-13', f, 3.5) + c(Y, 0, -17.5, 2.3, 'stroke-width="1.3"') + '</g>').join('') + c(Y, 0, 0, 2.5), x, y, k)).join(''),
+    vague: p(D, 'M3 44C1 22 14 5 31 6C41 7 46 14 44 21C40 15 34 15 31 19C27 25 31 33 45 34V44Z') + l('M9 40C8 25 17 13 30 12M17 40C16 30 20 21 27 17', S, 2.8) + p(C, 'M31 6C41 7 46 14 44 21q-2-3-4-2q-1-4-4-3q-1-3-4-1q-3-4-1-9z'), fuji: c(R, 33, 13, 9) + fuji, train: p(C, 'M2 36V20q12-9 28-9q9 4 16 19q1 6-5 6z') + n(D, 'M3 29h43q1 6-5 6H3z') + p(S, 'M31 14q5 2 9 9h-9zM6 19h5v5H6zM15 17h5v5h-5zM23 16h4v5h-4z', 'stroke-width="1.6"') + l('M1 42h46'), ramen: l('M8 20q3-8 8-3t8-2t8 2t8 3', Y, 5) + c(C, 18, 16, 6) + c(O, 18, 16, 2.8, 'stroke="none"') + p(K, 'M31 5l8 2-3 15h-7z') + bol(R) + l('M8 29h6v-3M20 29h6v-3M32 29h6v-3', C, 1.8), causer: bulle(Y, 'M3 4h27v20H15l-7 7v-7H3z') + t('は', 16, 20, 15) + bulle(C, 'M18 22h27v18h-5v6l-7-6H18z') + t('な', 31, 37, 14, R),
+    /* commander */
+    yen: c(Y, 24, 24, 20) + p(C, 'M18 18h12v12H18z') + t('円', 24, 15.5, 9) + t('五', 24, 41, 9), carnet: p(W, 'M7 6h34v39H7z') + p(C, 'M11 11h26v30H11z') + p(Y, 'M17 3h14v8H17z') + l('M16 19h16M16 26h16M16 33h9', K, 2), note: p(C, 'M10 3h28v42l-5-4-4 4-5-4-5 4-4-4-5 4z') + l('M16 11h16M16 18h16', K, 1.9) + t('円', 24, 35, 14, R), eau: verre, menu: p(C, 'M12 7h24v34H12z') + l('M9 7h30M9 41h30', R, 5) + l('M30 14v20M24 14v14M18 14v17', K, 2), pointe: p(T, 'M4 22h15l3-6q5-2 4 4l-1 3h17q4 3 0 6H29q3 3-1 5q2 3-2 4q0 4-4 4H12q-6 0-8-5z') + p(D, 'M1 21h6v18H1z'), un: sceau('一'),
+    /* chemin */
+    droite: poteau(p(Y, 'M5 6h28l11 10-11 10H5z') + t('右', 20, 22, 16)), gauche: poteau(p(S, 'M43 6H15L4 16l11 10h28z') + t('左', 28, 22, 16)), droit: poteau(p(L, 'M24 2l14 12h-7v14H17V14h-7z')), pres: g(torii, 0, 10, .55) + c(R, 36, 13, 9) + p(R, 'M28.5 18L36 32l7.5-14z') + c(C, 36, 13, 3.5) + l('M4 42q20 5 40 0', G, 3), porte: p(W, 'M8 4h32v41H8z') + p(C, 'M12 8h24v37H12z') + l('M24 8v37M12 18h24M12 28h24', W, 2) + p(G, 'M14 1h20v11H14z') + t('出', 24, 10.5, 10, C), toilettes: p(C, 'M5 4h38v40H5z') + l('M24 8v32') + c(D, 14.5, 14, 4) + p(D, 'M9 21h11v18H9z') + c(R, 33.5, 14, 4) + p(R, 'M31 21h5l5 18H26z'), bus: p(Y, 'M3 10h42v28H3z') + p(S, 'M7 14h9v9H7zM19 14h9v9h-9zM31 14h10v9H31z') + n(R, 'M4 27h40v4H4z') + c(K, 13, 39, 5) + c(K, 35, 39, 5) + c(C, 13, 39, 1.5) + c(C, 35, 39, 1.5), ou: p(C, 'M3 12l13-5 16 5 13-5v31l-13 5-16-5-13 5z') + l('M16 7v31M32 12v31', K, 1.5) + p(R, 'M24 35Q12 20 14 14Q16 6 24 6t10 8Q36 20 24 35z') + t('?', 24, 22, 16, C),
+    /* il y a */
+    labas: p(G, 'M2 44Q24 16 46 44z') + g(torii, 13, 7, .47), plein: g(onigiri('calme'), 11, 0, .54) + g(onigiri('joie'), -1, 20, .54) + g(onigiri('calme'), 23, 20, .54), paquet: p(D, 'M5 22q19-7 38 0v18q0 5-5 5H10q-5 0-5-5z') + p(P, 'M24 20Q8 18 8 5q11 0 16 11Q29 5 40 5q0 13-16 15z') + t('?', 24, 41, 18, C), theiere: l('M12 15q0-13 12-13t12 13', W, 4) + p(K, 'M8 17h32q5 25-12 26h-8Q3 42 8 17z') + p(K, 'M41 24l6-5-3 13z') + l('M12 26q4-5 8 0t8 0t8 0', S, 2) + p(R, 'M20 12h8v5h-8z'), boutique: p(C, 'M5 18h38v26H5z') + p(S, 'M9 27h13v12H9z') + p(D, 'M27 26h11v18H27z') + p(R, 'M3 8h42v12q-5 5-10 0q-5 5-11 0q-5 5-11 0q-5 5-10 0z') + n(C, 'M13 9.200h11v11q-5.5 4.5-11 0zM35 9.200h9v11q-4.5 3.5-9 0z') + l('M3 8h42v12'), horloge: heure('M24 24V14M24 24l7 4'), arbre: p(W, 'M21 28h6l3 17H18z') + c(L, 13, 21, 9) + c(L, 35, 21, 9) + c(L, 24, 13, 11) + n(L, 'M14 14h20v14H14z') + fleur(17, 18, .35, C) + fleur(31, 21, .35, C) + fleur(25, 9, .3, C),
+    /* l'heure, le passé */
+    maintenant: sceau('今'), demain: cal('明', O), aujourdhui: cal('今', B), noeud: l('M24 24Q8 6 6 18t18 6Q40 6 42 18T24 24Q15 34 8 43M24 24q9 10 16 19', K, 8.5) + l('M24 24Q8 6 6 18t18 6Q40 6 42 18T24 24Q15 34 8 43M24 24q9 10 16 19', R, 4.5) + c(Y, 24, 24, 4), reveil: l('M12 41l-4 5M36 41l4 5') + c(R, 11, 9, 6) + c(R, 37, 9, 6) + g(heure('M24 24V15M24 24l-6 5'), 1.5, 2, .94), futon: p(C, 'M4 14h17v13H4z') + c(T, 14, 19, 7) + p(K, 'M7 18q1-8 8-7t6 6q-7-3-14 1z') + p(D, 'M3 26q18-6 42 0v15H3z') + fleur(16, 34, .42) + fleur(34, 34, .42) + g(zz, -2, 3, 1), trois: heure('M24 24V13M24 24h9'), quand: c(Y, 24, 24, 20) + c(C, 24, 24, 15) + t('?', 24, 33, 25, R),
+    lune: c(D, 24, 24, 21) + n(Y, 'M29 7A17 17 0 1041 30A14 14 0 0129 7z') + fleur(35, 15, .35), semaine: cal('週', G), fait: sceau('済', G), assiette: bol(D) + l('M8 29q4-5 8 0t8 0t8 0t8 0', C, 2) + l('M10 20L34 3M17 20L41 7', W, 3.5), oeil: p(C, 'M2 25Q24 2 46 25Q24 46 2 25z') + c(D, 24, 24, 9.5) + c(K, 24, 24, 4.5) + c(C, 27, 21, 2, 'stroke="none"') + l('M6 14L3 9M16 8l-2-6M32 8l2-6M42 14l3-5'), achat: sac + fleur(24, 32, .65, C), sushi: p(C, 'M7 25q17-6 34 0l2 11q-19 8-38 0z') + p(O, 'M3 26q3-16 21-16t21 16q-21-8-42 0z') + l('M13 16l-3 6M23 13l-3 7M33 15l-3 6', C, 2.3), livre, pagode: l('M24 1v7', Y, 3) + [[15, 8, 13], [17, 20, 17], [20, 32, 20]].map(([a, y, b]) => p(C, `M${24 - a + 6} ${y + 5}h${2 * a - 12}v8h-${2 * a - 12}z`) + p(R, `M${24 - b} ${y + 6}q${b - 6}-1 ${b - 5}-6h10q1 5 ${b - 5} 6z`)).join(''),
+    /* dire non */
+    non: batsu, hesite: teru('calme') + t('…', 40, 12, 17), zero: sceau('無', K), stop: main, viande: l('M6 42L40 8', W, 3.5) + c(O, 14, 34, 7.5) + p(G, 'M18 23l5-5 7 7-5 5z') + c(O, 33, 15, 7.5) + l('M11 31l3 3M30 12l3 3', C, 2), sake: p(C, 'M9 44Q2 27 12 18V8h-2V4h14v4h-2v10q10 9 3 26z') + l('M7 32h19', D, 2.5) + t('酒', 16.5, 29, 9, D) + p(R, 'M31 33h14q0 10-7 10t-7-10z'), sansviande: g(l('M6 42L40 8', W, 3.5) + c(O, 14, 34, 7.5) + c(O, 33, 15, 7.5), 0, 0, 1) + l('M9 9L39 39', K, 7.5) + l('M9 9L39 39', R, 4.5), sanssake: p(S, 'M12 6h24l-3 38H15z') + l('M13 15h22', C, 2) + l('M7 7L41 41', K, 7.5) + l('M7 7L41 41', R, 4.5), tele: l('M16 2l8 8 8-8') + p(R, 'M3 10h42v31H3z') + p(S, 'M8 15h25v21H8z') + g(fuji, 11, 19, .4) + c(Y, 39, 19, 2.5) + c(Y, 39, 28, 2.5) + l('M12 41v4M36 41v4'),
+    /* décrire */
+    eventail: p(P, 'M24 42L2 20Q24-6 46 20z') + p(C, 'M24 42L14 32q10-8 20 0z') + l('M24 42L12 11M24 42V6M24 42l12-31', K, 1.5) + fleur(17, 19, .38, C) + fleur(32, 18, .38, C), etoile: c(R, 24, 24, 21) + l('M24 8v7M24 33v7M8 24h7M33 24h7M13 13l4 4M31 31l4 4M35 13l-4 4M17 31l-4 4', Y, 3.5) + t('!', 24, 32, 23, C), grand: sceau('大', D), fleur: fleur(24, 26, 1.550), neige: p(C, 'M9 44Q2 34 12 28Q8 16 24 13Q40 16 36 28Q46 34 39 44z') + p(R, 'M13 27q11 6 22 0l1 5q-12 6-24 0z') + oeil(24, 21) + p(O, 'M22 23l5 2-5 1z', 'stroke-width="1.2"') + p(R, 'M14 13L16 3h16l2 10z'), chaud: l('M24 1v6M24 41v6M1 24h6M41 24h6M8 8l4 4M36 36l4 4M40 8l-4 4M12 36l-4 4', O, 3.5) + c(Y, 24, 24, 14) + vis('joie', 24, 21), voyage: p(R, 'M8 15h32v29H8z') + l('M17 15V6h14v9') + l('M15 16v27M33 16v27', Y, 3) + fleur(24, 30, .5), idee: l('M17 6L13 1M31 6l4-5M9 14l-6-3M39 14l6-3', O, 3) + p(Y, 'M15 34Q7 26 11 17Q15 8 24 8t13 9Q41 26 33 34z') + p(C, 'M17 34h14v7H17z') + vis('joie', 24, 20),
+    /* aider, savoir faire, penser */
+    aide: p(T, 'M2 17l13-3 12 8q4 4 1 7l-9-5-3 9-14-2z') + p('#D9A070', 'M46 17l-12-4-9 4-6 8q1 4 5 2l6-4 10 9 6-1z') + p(R, 'M1 14h5v20H1z') + p(D, 'M42 14h5v20h-5z'), perdu: chat('triste') + t('?', 41, 9, 14, R), tortue: p(G, 'M34 27q8-7 11 0t-7 9zM8 36l-4 7h7l3-6zM27 36l2 7h7l-3-8zM6 33l-5 2 5 2z') + p(B, 'M4 36Q6 12 21 12t17 24z') + l('M12 34l3-10h12l3 10M15 24l-4-5M27 24l5-5', C, 2) + c(K, 40, 28, 1.5), oui: c('none', 24, 24, 16, `stroke-width="11"`) + c('none', 24, 24, 16, `style="stroke:${R}" stroke-width="6.5"`), encore: l('M39 17A17 17 0 1041 28', K, 8.5) + l('M39 17A17 17 0 1041 28', B, 4.5) + p(B, 'M45 7v14H31z'), parler: koke(15, P) + bulle(C, 'M27 3h19v16H34l-6 6v-6h-1z') + t('あ', 36.5, 16, 13, R), dire: bulle(Y, 'M4 5h40v29H25l-9 10v-10H4z') + l('M12 14h24M12 20h24M12 26h13', K, 2.5), ecrire: p(C, 'M3 14h29v30H3z') + t('字', 17, 37, 21) + p(R, 'M39 2l6 4-10 21-6-3z') + p(K, 'M29 24l6 3q-3 7-8 8q-1-5 2-11z'), attendre: p(W, 'M8 3h32v5H8zM8 40h32v5H8z') + p(C, 'M12 8h24q0 10-9 16q9 6 9 16H12q0-10 9-16q-9-6-9-16z') + n(L, 'M16 14h16q-3 5-8 9q-5-4-8-9zM14 39q2-7 10-10q8 3 10 10z'),
+    pouce: p(T, 'M17 22q7-6 7-17q7-3 7 5v9h9q5 1 3 6q2 4-1 6q1 4-2 6q0 5-5 5H25l-8-4z') + p(R, 'M4 21h13v20H4z'), sourire: sceau('上'), bandeau: c(T, 24, 26, 18) + p(C, 'M6 20q18-8 36 0v7q-18-8-36 0z') + c(R, 24, 18.5, 3.5, 'stroke="none"') + p(C, 'M42 20l5-4v12l-5-1z') + l('M14 31q2.5-4 5 0M29 31q2.5-4 5 0') + p(R, 'M20 35h8q-.5 6-4 6t-4-6z'), entraine: p(W, 'M22 20h5l3 26H19z') + p(W, 'M10 17h28l-3 9H13z') + c(R, 24, 9, 7.5) + l('M31 11q12 8 6 26', K, 1.6), voiture: p(R, 'M2 26l7-3 6-11h17l8 11 6 3v11H2z') + p(S, 'M17 15h7v8H13zM27 15h4l6 8H27z') + c(K, 12, 37, 5.5) + c(K, 36, 37, 5.5) + c(C, 12, 37, 1.8) + c(C, 36, 37, 1.8), graine: p(W, 'M7 32h34l-5 13H12z') + l('M24 32V16', G, 4) + p(G, 'M24 20Q9 20 8 7q15 0 16 13zM24 17Q26 4 41 4q0 14-17 13z'), pourquoi: chat('oh') + t('?', 41, 9, 15, R), donc: sceau('故', B), peutetre: p(C, 'M14 3h20v42H14z') + n(R, 'M14 3h20v9H14z') + l('M14 3h20v42H14z') + t('?', 24, 35, 21, D), aussi: koke(13, B) + koke(35, B), pensee: p(C, 'M14 31Q2 30 5 20Q3 9 15 10Q22-1 32 7Q44 5 43 17Q48 29 35 31z') + c(C, 13, 38, 4) + c(C, 7, 44, 2.3) + vis('calme', 24, 17), montagne: g(fuji, 0, 1, 1) + l('M24 13V3') + p(R, 'M24 2l11 4-11 4z'), prix: p(Y, 'M4 24L20 6h24v36H20z') + c(C, 15, 24, 3) + t('安', 31, 31, 16, R)
+  };
+})();
+const Dessin = ({ n }) => html`<svg viewBox="0 0 48 48" className="jp w-[82%] h-[82%]" stroke="#2B2730" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" overflow="visible" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: DES[n] }}/>`;
+/* Images du lexique : [leçon, fond, un dessin par mot, dans l'ordre de MOTS] */
+const DESSIN = { l1: ['noren', '#FFD6E4', 'maneki nom grue surprise moi france mallette bento'], l2: ['lever', '#FFE2C9', 'jour riz yoyo koi cafe the taiko furin langue pinceau'], l3: ['omamori', '#E7DCFF', 'coeurjoie dango premier daruma coeur film chat glace'], l4: ['torii', '#CDF1F4', 'lanterne bientot geta hanabi vague fuji train ramen miam deux causer'] };
+LESSONS.slice(4).forEach(l => { MOTS[l.id] = l.mots; DESSIN[l.id] = l.dessin; });
+const Vignette = ({ id, i, d = DESSIN[id], c = 'w-14 h-14' }) => html`<span aria-hidden="true" data-dessin className=${'shrink-0 rounded-2xl grid place-items-center ' + c} style=${{ background: d[1] }}><${Dessin} n=${i == null ? d[0] : d[2].split(' ')[i]}/></span>`;
 /* Les fiches des mots : une à la fois en mode calme, sinon toutes */
 const Mots = ({ l, fin, debut = 0 }) => { const { focus } = useS(), L = MOTS[l.id], [i, setI] = useState(debut), haut = useRef(), va = n => { stop(); setI(n); monte(haut); ecoute(plain(L[n][0])); };
   useEffect(() => { monte(haut); if (focus) ecoute(plain(L[debut][0])); }, []);
-  const fiche = ([j, ro, fr, e, m, b]) => html`<li key=${j} data-fiche className=${CARD + 'space-y-5'}><${Vignette} id=${l.id} i=${L.findIndex(m => m[0] === j)} c="w-20 h-20 text-5xl"/><div><${J} s=${j} c="text-4xl sm:text-5xl font-bold"/><${Ro} c="text-lg mt-1">${ro}<//></div><${Listen} t=${plain(j)}/><${Fr} t=${fr} c="text-xl font-semibold"/>
+  const fiche = ([j, ro, fr, e, m, b]) => html`<li key=${j} data-fiche className=${CARD + 'space-y-5'}><${Vignette} id=${l.id} i=${L.findIndex(m => m[0] === j)} c="w-24 h-24"/><div><${J} s=${j} c="text-4xl sm:text-5xl font-bold"/><${Ro} c="text-lg mt-1">${ro}<//></div><${Listen} t=${plain(j)}/><${Fr} t=${fr} c="text-xl font-semibold"/>
     ${b && html`<div className="flex flex-wrap items-center gap-2" aria-label="Le mot découpé">${b.split(' | ').map((x, k) => { const [a, r, f] = x.split('/'); return html`<span key=${k} className="inline-flex items-center gap-2">${k > 0 && html`<span className="text-mute text-xl" aria-hidden="true">+</span>`}<span className="rounded-2xl border-2 border-line px-3 py-2 text-center"><${J} s=${a} c="text-2xl font-bold"/><${Ro}>${r}<//><span className="block font-medium">${f}</span></span></span>`; })}</div>`}
     <${Fr} t=${e}/>${m && html`<div className="rounded-2xl bg-soft p-4 space-y-2"><b className="font-semibold flex items-center gap-2"><${Ic} n="Lightbulb"/>Pour t’en souvenir</b><${Fr} t=${m}/></div>`}</li>`;
   return html`<div ref=${haut} className="space-y-5 scroll-mt-28"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">Les mots de la leçon</h2>${focus && html`<span className="text-mute">${i + 1} sur ${L.length}</span>`}</div>${focus && html`<${Bar} v=${(i + 1) / L.length}/>`}
@@ -1164,7 +1512,7 @@ const openSuivi = () => dispatchEvent(new Event('suivi'));
 const Lexique = ({ l, quit }) => { const [m, setM] = useState(null), haut = useRef(); useEffect(() => monte(haut), []);
   if (m !== null) return html`<${Mots} l=${l} debut=${m} fin=${() => { stop(); setM(null); monte(haut); }}/>`;
   return html`<div ref=${haut} className="space-y-5 scroll-mt-28"><button type="button" className=${SOFT} onClick=${() => { stop(); quit(); }}><${Ic} n="ArrowLeft"/>Mes progrès</button><div className="flex items-center gap-3"><${Vignette} id=${l.id}/><h2 className="text-2xl font-bold leading-tight">Lexique : ${l.name}</h2></div><${Fr} t="Touche un mot pour voir son explication."/>
-    <ul className="list-none p-0 grid sm:grid-cols-2 gap-3">${MOTS[l.id].map(([j, ro, fr], i) => html`<li key=${j} data-mot className="flex items-center gap-3"><button type="button" aria-label=${'Écouter : ' + reading(j)} onClick=${() => say(plain(j))} className="w-12 h-12 shrink-0 rounded-full border-2 border-ink bg-card text-ink grid place-items-center hover:bg-soft"><${Ic} n="Volume2"/></button><button type="button" data-ouvre onClick=${() => { stop(); setM(i); }} className="flex-1 min-w-0 rounded-2xl border-2 border-line bg-card px-3 py-3 text-left flex items-center gap-3 hover:bg-soft"><${Vignette} id=${l.id} i=${i} c="w-12 h-12 text-2xl"/><span className="min-w-0 flex-1"><${J} s=${j} c="text-xl sm:text-2xl font-bold"/><${Ro}>${ro}<//><span className="block text-lg">${fr}</span></span><${Ic} n="ChevronRight"/></button></li>`)}</ul></div>`; };
+    <ul className="list-none p-0 grid sm:grid-cols-2 gap-3">${MOTS[l.id].map(([j, ro, fr], i) => html`<li key=${j} data-mot className="flex items-center gap-3"><button type="button" aria-label=${'Écouter : ' + reading(j)} onClick=${() => say(plain(j))} className="w-12 h-12 shrink-0 rounded-full border-2 border-ink bg-card text-ink grid place-items-center hover:bg-soft"><${Ic} n="Volume2"/></button><button type="button" data-ouvre onClick=${() => { stop(); setM(i); }} className="flex-1 min-w-0 rounded-2xl border-2 border-line bg-card px-3 py-3 text-left flex items-center gap-3 hover:bg-soft"><${Vignette} id=${l.id} i=${i} c="w-14 h-14"/><span className="min-w-0 flex-1"><${J} s=${j} c="text-xl sm:text-2xl font-bold"/><${Ro}>${ro}<//><span className="block text-lg">${fr}</span></span><${Ic} n="ChevronRight"/></button></li>`)}</ul></div>`; };
 /* La semaine, une fleur par jour travaillé. « auj » compte déjà aujourd'hui. */
 const Semaine = ({ auj }) => { const faits = new Set(joursFaits(useS())), lun = -((new Date().getDay() + 6) % 7), sem = [...'LMMJVSD'].map((x, i) => [x, day(lun + i), ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][i]]); if (auj) faits.add(day());
   return html`<ol className="grid grid-cols-7 gap-1 list-none p-0">${sem.map(([x, d, nom]) => html`<li key=${d} aria-label=${nom + (faits.has(d) ? ' : travaillé' : '')} className="flex flex-col items-center gap-1"><${Sakura} n=${faits.has(d) ? 5 : 0} cls=${'w-full ' + (auj ? 'max-w-10' : 'max-w-14')}/><span aria-hidden="true" className=${'w-8 h-8 grid place-items-center rounded-full font-semibold ' + (d === day() ? 'bg-ink text-bg' : 'text-mute')}>${x}</span></li>`)}</ol>`; };
@@ -1178,7 +1526,9 @@ function Suivi() { const [lex, setLex] = useState(null); const s = useS(), n = s
       <p className="text-lg flex items-center gap-2"><${Ic} n="Flame" color="var(--v)" fill="var(--sun)"/><span><b>${n}</b> jour${n > 1 ? 's' : ''} d’affilée. Record : <b>${Math.max(s.best, n)}</b></span></p></section>
     <section className=${CARD + 'space-y-5'}><${Titre} t="Mes leçons" a=${nl} b=${LESSONS.length}/>
       <ul className="grid sm:grid-cols-2 gap-3 list-none p-0">${LESSONS.map(l => { const k = s.test[l.id]; return html`<li key=${l.id} className="flex items-center gap-3 rounded-2xl border-2 border-line p-3"><${Sakura} n=${k || 0} cls="w-16 h-16 shrink-0"/><span><b className="block font-semibold text-lg leading-snug">${l.name}</b><span className="text-mute">${k != null ? k + (k > 1 ? ' pétales' : ' pétale') + ' sur 5' : s.done[l.id] ? 'Terminée. Test à essayer' : 'Pas encore'}</span></span></li>`; })}</ul>
-      <div data-but className="rounded-2xl bg-soft p-4 flex items-center gap-4"><${Chibi} c=${{ ...(s.chibi || CH0), tenue: 'kimono' }} joy=${aKimono(s)} pose=${aKimono(s) ? 'bras' : 'poing'} cls="w-20 shrink-0"/>${aKimono(s) ? html`<div className="space-y-2"><b className="font-semibold text-lg block">Kimono gagné !</b><button type="button" className=${SOFT + '!bg-card'} onClick=${openChibi}><${Ic} n="Smile"/>Changer de tenue</button></div>` : html`<${Fr} t=${PRIX.but} c="font-medium"/>`}</div></section>
+      <div data-but className=${'rounded-2xl bg-soft p-4 flex items-center gap-4 ' + (aKimono(s) ? 'flex-wrap' : '')}><${Chibi} c=${{ ...(s.chibi || CH0), tenue: 'kimono' }} joy=${aKimono(s)} pose=${aKimono(s) ? 'bras' : 'poing'} cls="w-20 shrink-0"/>${aKimono(s) ? html`<div className="space-y-2"><b className="font-semibold text-lg block">Kimono gagné !</b><button type="button" className=${SOFT + '!bg-card'} onClick=${openChibi}><${Ic} n="Smile"/>Changer de tenue</button></div>` : html`<${Fr} t=${PRIX.but} c="font-medium"/>`}</div></section>
+    ${SUITE.length > OUVERTES - 4 && html`<section data-bientot className=${CARD + 'space-y-5'}><h2 className="text-2xl font-bold">Bientôt</h2><${Fr} t="De nouvelles leçons arrivent. Elles s’ouvriront plus tard."/>
+      <ul className="grid sm:grid-cols-2 gap-3 list-none p-0">${SUITE.slice(OUVERTES - 4).map(l => html`<li key=${l.id} className="min-h-16 rounded-2xl border-2 border-dashed border-line p-3 flex items-center gap-3 min-w-0"><${Vignette} d=${l.dessin}/><span className="flex-1 min-w-0"><b className="block font-semibold text-lg leading-snug">${l.name}</b><span className="text-mute flex items-start gap-1.5"><span className="pt-1 shrink-0"><${Ic} n="Lock" s=${18}/></span>${l.sub}</span></span></li>`)}</ul></section>`}
     <section id="lexique" className=${CARD + 'space-y-5 scroll-mt-28'}><div className="flex items-center gap-2"><h2 className="text-2xl font-bold">Mon lexique</h2><${Sakura} n=${5} cls="w-10 h-10"/><${Sakura} n=${5} cls="w-6 h-6 -ml-1 mt-4"/></div><${Fr} t="Tous les mots de tes leçons réussies, avec leurs explications."/>
       <ul className="grid sm:grid-cols-2 gap-3 list-none p-0">${LESSONS.map(l => { const o = s.done[l.id]; return html`<li key=${l.id}><button type="button" disabled=${!o} onClick=${() => { stop(); setLex(l); }} className=${'w-full min-h-16 rounded-2xl border-2 border-line p-3 text-left flex items-center gap-3 ' + (o ? 'bg-card hover:bg-soft' : 'text-mute')}><${Vignette} id=${l.id}/><span className="flex-1 min-w-0"><b className="block font-semibold text-lg leading-snug">${l.name}</b><span className="text-mute">${o ? MOTS[l.id].length + ' mots' : 'S’ouvre après le test'}</span></span><${Ic} n=${o ? 'ChevronRight' : 'Lock'}/></button></li>`; })}</ul></section>
     <section className=${CARD + 'space-y-5'}><${Titre} t="Ma mémoire" a=${w} b=${CARDS.length}/><p className="text-mute">Cartes acquises dans l’onglet Écouter.</p></section>
