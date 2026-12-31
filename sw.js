@@ -1,6 +1,6 @@
 /* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
-const V = 'hanaso-8642c08de1';
+const V = 'hanaso-b47acbfb98';
 const FILES = [
   "./",
   "ecoute/oreille.js",
@@ -42,9 +42,16 @@ self.addEventListener('fetch', e => {
 /* Les rappels (voir serveur/). L'iPhone exige d'afficher un message à chaque envoi reçu. */
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(m.titre || 'Hanasō', { body: m.texte || 'Ton chibi t’attend !', icon: 'icons/icon-192.png', lang: 'fr', tag: 'hanaso', renotify: true }));
+  e.waitUntil(self.registration.showNotification(m.titre || 'Hanasō', { body: m.texte || 'Ton chibi t’attend !', icon: 'icons/icon-192.png', lang: 'fr', tag: 'hanaso', renotify: true, data: { ouvre: m.ouvre || '' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./')));
+  /* « ouvre » : la fenêtre à montrer. On la note dans un petit cache, que l'app lit en s'ouvrant ou en revenant. */
+  const o = e.notification.data?.ouvre;
+  e.waitUntil((async () => {
+    if (o) await caches.open('ouvre').then(c => c.put('ouvre', new Response(JSON.stringify({ o, t: Date.now() })))).catch(() => {});
+    const l = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => !c.url.includes('/installer/'));
+    if (!l.length) return self.clients.openWindow(o ? './?ouvre=' + o : './');
+    l[0].postMessage({ ouvre: o || '' }); return l[0].focus();
+  })());
 });
