@@ -40,7 +40,7 @@ await m.click('text=Les jumeaux');await m.waitForTimeout(100);await over(m,'pair
 await m.click('[aria-label=Confort]');await m.click('text=Très grand');await m.click('text=Très aéré');await m.waitForTimeout(100);await over(m,'confort XL');await m.screenshot({path:out+'/m5.png'});
 }
 if(part=='4')for(const t of['Parcours','Parler','Écouter','Lire']){let q=globalThis.q||(globalThis.q=await mk(1000,760));await nav(q,t);await q.waitForTimeout(250);await q.screenshot({path:out+'/h'+t+'.png'});let z=globalThis.z||(globalThis.z=await mk(380,740));await nav(z,t);await z.waitForTimeout(250);await over(z,'H'+t);await z.screenshot({path:out+'/z'+t+'.png'})}
-if(part=='5'){p=await mk(1000,760);await p.click('[aria-label=Confort]');await p.click('text=Calme');for(const t of['Parler','Écouter','Lire','Parcours']){await nav(p,t);await p.waitForTimeout(100);console.log(t,await p.locator('main h1').innerText(),await over(p,t))}}
+if(part=='5'){p=await mk(1000,760);await p.click('[aria-label=Confort]');await p.click('text=Calme');await p.click('text="Revenir"');for(const t of['Parler','Écouter','Lire','Parcours']){await nav(p,t);await p.waitForTimeout(100);console.log(t,await p.locator('main h1').innerText(),await over(p,t))}}
 if(part=='6')for(const [w,h,n] of [[1000,800,'f'],[380,760,'g']]){p=await mk(w,h);const shot=x=>p.screenshot({path:out+'/'+n+x+'.png'});
  await p.click('main button:has-text("Commencer la leçon")');await p.waitForTimeout(150);await shot(1);await over(p,'f1');
  await p.locator('[aria-label="Écouter en français"]').first().click();await p.waitForTimeout(250);console.log('mixte:',await p.evaluate(()=>said.splice(0).join(' | ')));
