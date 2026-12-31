@@ -27,6 +27,9 @@ Le fichier `annonces.json`, à la racine du dépôt, est une liste. `build.sh` l
 
 L'adresse technique d'envoi et ses clés, l'heure, le décalage horaire, le rythme, le choix des annonces, le dernier jour d'activité et la série. Ni nom, ni e-mail. Tout est effacé quand la personne arrête les rappels.
 
+Pour « Ça m'intéresse » (vrais professeurs) : un numéro tiré au hasard, effacé si la personne change d'avis.
+Les totaux s'affichent à l'adresse du serveur : `abonnes` et `interesses`.
+
 ## Tester
 
 `npm install`, puis `npm test`.

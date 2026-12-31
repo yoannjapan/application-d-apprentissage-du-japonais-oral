@@ -25,7 +25,8 @@ export class Carnet extends DurableObject {
     super(ctx, env); this.sql = ctx.storage.sql; this.jetons = {};
     this.sql.exec(`CREATE TABLE IF NOT EXISTS abonnes (adresse TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, heure INTEGER NOT NULL, decal INTEGER NOT NULL, rythme TEXT NOT NULL,
       nouvelles INTEGER NOT NULL, dernier INTEGER NOT NULL, serie INTEGER NOT NULL, annonce TEXT NOT NULL DEFAULT '', suivant INTEGER NOT NULL, rates INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS par_heure ON abonnes (suivant)`);
+      CREATE INDEX IF NOT EXISTS par_heure ON abonnes (suivant);
+      CREATE TABLE IF NOT EXISTS interets (id TEXT PRIMARY KEY)`);
     ctx.blockConcurrencyWhile(async () => { this.cles = await ctx.storage.get('cles'); if (!this.cles) { this.cles = await nouvellesCles(); await ctx.storage.put('cles', this.cles); } });
   }
   cle() { return this.cles.publique; }
@@ -43,7 +44,9 @@ export class Carnet extends DurableObject {
     return 'ok';
   }
   arrete(adresse) { this.sql.exec('DELETE FROM abonnes WHERE adresse = ?', adresse); }
-  nombre() { return this.sql.exec('SELECT COUNT(*) n FROM abonnes').one().n; }
+  nombres() { const n = t => this.sql.exec(`SELECT COUNT(*) n FROM ${t}`).one().n; return { abonnes: n('abonnes'), interesses: n('interets') }; }
+  /* « Ça m'intéresse », pour les vrais professeurs : un numéro tiré au hasard par le téléphone, rien d'autre */
+  interet(id, oui) { if (!oui) this.sql.exec('DELETE FROM interets WHERE id = ?', id); else if (this.nombres().interesses < MAX) this.sql.exec('INSERT OR IGNORE INTO interets VALUES (?)', id); }
   /* annonces.json, dans l'app : [{ "id": "…", "titre": "…", "texte": "…", "debut": "2027-01-01", "fin": "2027-01-31", "maintenant": true }] */
   async annonces() {
     try { const r = await fetch(this.env.APP + 'annonces.json', { cf: { cacheTtl: 60 } }); if (!r.ok) return []; return [].concat(await r.json()).filter(a => a && typeof a.id === 'string' && !a.id.includes('|') && a.texte).map(a => ({ ...a, titre: a.titre || SIGNATURE })); } catch { return []; }
@@ -91,12 +94,13 @@ export default {
   async fetch(q, env) {
     const u = new URL(q.url), bon = q.headers.get('origin') === env.ORIGINE, h = { 'access-control-allow-origin': env.ORIGINE, vary: 'origin', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8' }, dit = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: h });
     if (q.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...h, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
-    if (q.method === 'GET' && u.pathname === '/') return dit({ hanaso: 'Le serveur des notifications marche !', abonnes: await carnet(env).nombre() });
+    if (q.method === 'GET' && u.pathname === '/') return dit({ hanaso: 'Le serveur des notifications marche !', ...await carnet(env).nombres() });
     if (q.method === 'GET' && u.pathname === '/cle') return dit({ cle: await carnet(env).cle() });
     if (q.method !== 'POST' || !bon) return dit({ erreur: 'introuvable' }, 404);
     const t = await q.text(); if (t.length > 4000) return dit({ erreur: 'trop long' }, 413); let x; try { x = JSON.parse(t); } catch { return dit({ erreur: 'illisible' }, 400); }
     if (u.pathname === '/abonne') { const a = verifie(x, env.ESSAI); if (!a) return dit({ erreur: 'invalide' }, 400); const r = await carnet(env).abonne(a); return dit({ [r]: true }, r === 'ok' ? 200 : 503); }
     if (u.pathname === '/arrete' && typeof x?.adresse === 'string') { await carnet(env).arrete(x.adresse); return dit({ ok: true }); }
+    if (u.pathname === '/interet') { if (!/^[0-9a-f]{32}$/.test(x?.id) || typeof x.oui !== 'boolean') return dit({ erreur: 'invalide' }, 400); await carnet(env).interet(x.id, x.oui); return dit({ ok: true }); }
     if (env.ESSAI && u.pathname === '/tour') return dit({ n: await carnet(env).tour(x.t) });
     return dit({ erreur: 'introuvable' }, 404);
   },
