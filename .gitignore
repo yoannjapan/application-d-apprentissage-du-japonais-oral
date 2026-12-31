@@ -14,5 +14,6 @@ android/build/
 android/app/build/
 android/local.properties
 *.apk
+!installer/Hanaso.apk
 *.keystore
 *.jks

@@ -93,3 +93,7 @@ Le dossier `android/` contient une petite application qui ouvre Hanasō depuis l
 `cd android && HANASO_CLE=<hanaso.keystore> HANASO_MDP=<mot de passe> gradle :app:testDebugUnitTest :app:assembleRelease`
 
 L’APK arrive dans `android/app/build/outputs/apk/release/`. La clé de signature ne doit jamais entrer dans ce dépôt, qui est public. Pour une nouvelle version, garder la même clé et augmenter `versionCode`.
+
+## Page d’installation
+
+`installer/index.html` : un seul lien à partager, `…/installer/`. Elle reconnaît l’iPhone, Android et les navigateurs d’Instagram ou TikTok. Test : `node tests/installer.cjs`. Après un nouvel APK signé, le copier dans `installer/Hanaso.apk`.

@@ -54,7 +54,8 @@ import shutil
 for p in (G/'voix').iterdir(): p.unlink()
 for p in [pathlib.Path('voix/voix.json'),pathlib.Path('voix/profs.json'),*pathlib.Path('voix').glob('*.mp3')]: shutil.copy(p,G/'voix')
 shutil.rmtree(G/'ecoute',ignore_errors=True); shutil.copytree('ecoute',G/'ecoute')
-files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest','.json','.mp3','.wasm') and p.name!='sw.js' and not p.name.startswith('prof-'))   # voix des professeurs : téléchargées au choix
+shutil.copytree('installer',G/'installer',dirs_exist_ok=True)   # page d'installation : jamais gardée hors ligne
+files=sorted(str(p.relative_to(G)) for p in G.rglob('*') if p.is_file() and p.suffix in('.html','.js','.woff2','.png','.webmanifest','.json','.mp3','.wasm') and p.name!='sw.js' and not p.name.startswith('prof-') and 'installer' not in p.parts)   # voix des professeurs : téléchargées au choix
 v=hashlib.sha256(b''.join((G/f).read_bytes() for f in files)).hexdigest()[:10]
 (G/'sw.js').write_text(f'''/* Garde l'application sur le téléphone, pour l'ouvrir sans internet.
    La version change à chaque mise à jour des fichiers. */
@@ -67,7 +68,7 @@ self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promi
 }}))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('hanaso-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {{
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin || e.request.url.includes('/installer/')) return;
   e.respondWith(caches.open(V).then(c => c.match(e.request.mode === 'navigate' ? './' : e.request, {{ ignoreSearch: true }})).then(r => r || fetch(e.request)));
 }});
 ''')
