@@ -1,0 +1,87 @@
+/* Hanasō : les notifications. Voir serveur/README.md.
+   Gardé pour chaque abonné : l'adresse technique d'envoi, l'heure, le décalage horaire, le rythme, le dernier jour d'activité et la série. Ni nom, ni e-mail. */
+import { DurableObject } from 'cloudflare:workers';
+import { message } from './messages.js';
+import { chiffre, jeton, nouvellesCles, oct } from './push.js';
+
+const JOUR = 864e5, PAR_TOUR = 20, MAX = 20000;
+/* Les seuls services d'envoi acceptés : Apple, Google, Mozilla, Microsoft */
+const SERVICES = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+const entier = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+/* Le jour, à l'heure de la personne. decal : minutes à ajouter à l'heure universelle. */
+const jourDe = (t, decal) => Math.floor((t + decal * 6e4) / JOUR);
+/* Prochain envoi : aujourd'hui à l'heure choisie, ou demain si elle est passée */
+export const prochain = (t, heure, decal) => { let d = jourDe(t, decal) * JOUR + heure * 36e5 - decal * 6e4; while (d <= t) d += JOUR; return d; };
+
+export class Carnet extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); this.sql = ctx.storage.sql; this.jetons = {};
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS abonnes (adresse TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, heure INTEGER NOT NULL, decal INTEGER NOT NULL, rythme TEXT NOT NULL,
+      nouvelles INTEGER NOT NULL, dernier INTEGER NOT NULL, serie INTEGER NOT NULL, annonce TEXT NOT NULL DEFAULT '', suivant INTEGER NOT NULL, rates INTEGER NOT NULL DEFAULT 0);
+      CREATE INDEX IF NOT EXISTS par_heure ON abonnes (suivant)`);
+    ctx.blockConcurrencyWhile(async () => { this.cles = await ctx.storage.get('cles'); if (!this.cles) { this.cles = await nouvellesCles(); await ctx.storage.put('cles', this.cles); } });
+  }
+  cle() { return this.cles.publique; }
+  async abonne(a, t = Date.now()) {
+    const deja = this.sql.exec('SELECT 1 FROM abonnes WHERE adresse = ?', a.adresse).toArray().length;
+    if (!deja && this.sql.exec('SELECT COUNT(*) n FROM abonnes').one().n >= MAX) return 'plein';
+    const J = jourDe(t, a.decal), dernier = Math.min(a.dernier, J), n = deja ? '' : (await this.annonce())?.id || '';
+    this.sql.exec(`INSERT INTO abonnes VALUES (?,?,?,?,?,?,?,?,?,?,?,0) ON CONFLICT (adresse) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, heure=excluded.heure, decal=excluded.decal,
+      rythme=excluded.rythme, nouvelles=excluded.nouvelles, dernier=excluded.dernier, serie=excluded.serie, suivant=excluded.suivant, rates=0`,
+      a.adresse, a.p256dh, a.auth, a.heure, a.decal, a.rythme, a.nouvelles ? 1 : 0, dernier, a.serie, n, prochain(t, a.heure, a.decal));
+    if (!deja) await this.pousse(a, { titre: 'C’est noté !', texte: 'Tes rappels Hanasō sont prêts. À bientôt !' });
+    return 'ok';
+  }
+  arrete(adresse) { this.sql.exec('DELETE FROM abonnes WHERE adresse = ?', adresse); }
+  /* annonces.json, dans l'app : { "id": "…", "titre": "…", "texte": "…", "fin": "2027-01-31" } */
+  async annonce() {
+    try { const r = await fetch(this.env.APP + 'annonces.json', { cf: { cacheTtl: 60 } }); if (!r.ok) return null; const a = await r.json(); return a.id && a.titre && a.texte && !(a.fin && Date.parse(a.fin) + JOUR < Date.now()) ? a : null; } catch { return null; }
+  }
+  async tour(t = Date.now()) {
+    const l = this.sql.exec('SELECT * FROM abonnes WHERE suivant <= ? ORDER BY suivant LIMIT ?', t, PAR_TOUR).toArray(); if (!l.length) return 0;
+    const a = await this.annonce(); let n = 0;
+    /* La date suivante est écrite avant l'envoi : en cas de panne, on perd un rappel, mais on n'en envoie jamais deux. */
+    for (const p of l) this.sql.exec('UPDATE abonnes SET suivant = ? WHERE adresse = ?', prochain(t, p.heure, p.decal), p.adresse);
+    await Promise.all(l.map(async p => {
+      if (t - p.suivant > 3 * 36e5) return;                       // trop en retard : on attend demain
+      const neuf = a && p.nouvelles && p.annonce !== a.id, m = neuf ? a : p.rythme === 'jamais' ? null : message(p, jourDe(t, p.decal)); if (!m) return;
+      if (neuf) this.sql.exec('UPDATE abonnes SET annonce = ? WHERE adresse = ?', a.id, p.adresse);
+      if (await this.pousse(p, m)) n++;
+    })); return n;
+  }
+  async pousse(p, m) {
+    try {
+      const aud = new URL(p.adresse).origin, j = this.jetons[aud]; if (!j || Date.now() - j[1] > 6 * 36e5) this.jetons[aud] = [await jeton(this.cles, aud, this.env.APP), Date.now()];
+      const r = await fetch(p.adresse, { method: 'POST', redirect: 'manual', headers: { authorization: `vapid t=${this.jetons[aud][0]}, k=${this.cles.publique}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '14400', urgency: 'normal' }, body: await chiffre(JSON.stringify({ titre: m.titre, texte: m.texte }), p.p256dh, p.auth) });
+      if (r.ok) { this.sql.exec('UPDATE abonnes SET rates = 0 WHERE adresse = ?', p.adresse); return true; }
+      if (r.status === 404 || r.status === 410) { this.arrete(p.adresse); return false; }   // désinstallé, ou refusé dans le téléphone
+      console.log('refus', aud, r.status, (await r.text()).slice(0, 200));
+    } catch (e) { console.log('panne', e.message); }
+    this.sql.exec('UPDATE abonnes SET rates = rates + 1 WHERE adresse = ?', p.adresse); this.sql.exec('DELETE FROM abonnes WHERE rates >= 20'); return false;
+  }
+}
+
+export function verifie(x, essai) {
+  try {
+    const s = x.sub, u = new URL(s.endpoint); if (s.endpoint.length > 1000 || !(u.protocol === 'https:' && !u.port && SERVICES.test(u.hostname) || essai && u.origin === essai)) return null;
+    if (oct(s.keys.p256dh).length !== 65 || oct(s.keys.auth).length !== 16 || !entier(x.heure, 0, 23) || !entier(x.decal, -720, 840) || !['jour', 'doux', 'jamais'].includes(x.rythme) || !entier(x.serie, 0, 99999)) return null;
+    const dernier = Date.parse(x.dernier + 'T00:00:00Z') / JOUR; if (!entier(dernier, 0, 1e5)) return null;
+    return { adresse: s.endpoint, p256dh: s.keys.p256dh, auth: s.keys.auth, heure: x.heure, decal: x.decal, rythme: x.rythme, nouvelles: x.nouvelles === true, serie: x.serie, dernier };
+  } catch { return null; }
+}
+const carnet = env => env.CARNET.get(env.CARNET.idFromName('hanaso'));
+export default {
+  async fetch(q, env) {
+    const u = new URL(q.url), bon = q.headers.get('origin') === env.ORIGINE, h = { 'access-control-allow-origin': env.ORIGINE, vary: 'origin', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8' }, dit = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: h });
+    if (q.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...h, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
+    if (q.method === 'GET' && u.pathname === '/') return dit({ hanaso: 'Le serveur des notifications marche !' });
+    if (q.method === 'GET' && u.pathname === '/cle') return dit({ cle: await carnet(env).cle() });
+    if (q.method !== 'POST' || !bon) return dit({ erreur: 'introuvable' }, 404);
+    const t = await q.text(); if (t.length > 4000) return dit({ erreur: 'trop long' }, 413); let x; try { x = JSON.parse(t); } catch { return dit({ erreur: 'illisible' }, 400); }
+    if (u.pathname === '/abonne') { const a = verifie(x, env.ESSAI); if (!a) return dit({ erreur: 'invalide' }, 400); const r = await carnet(env).abonne(a); return dit({ [r]: true }, r === 'ok' ? 200 : 503); }
+    if (u.pathname === '/arrete' && typeof x?.adresse === 'string') { await carnet(env).arrete(x.adresse); return dit({ ok: true }); }
+    if (env.ESSAI && u.pathname === '/tour') return dit({ n: await carnet(env).tour(x.t) });
+    return dit({ erreur: 'introuvable' }, 404);
+  },
+  async scheduled(e, env) { await carnet(env).tour(); }
+};

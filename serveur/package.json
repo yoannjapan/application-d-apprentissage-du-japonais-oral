@@ -1,0 +1,7 @@
+{
+  "name": "hanaso-notifications",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node tests/serveur.mjs" },
+  "devDependencies": { "http_ece": "1.2.0", "wrangler": "4.177.0" }
+}

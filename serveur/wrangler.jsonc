@@ -1,0 +1,11 @@
+{
+  "name": "hanaso-notifications",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "CARNET", "class_name": "Carnet" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Carnet"] }],
+  "vars": { "ORIGINE": "https://yoannjapan.github.io", "APP": "https://yoannjapan.github.io/application-d-apprentissage-du-japonais-oral/" }
+}
