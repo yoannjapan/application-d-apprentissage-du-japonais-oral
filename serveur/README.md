@@ -31,6 +31,12 @@ L'adresse technique d'envoi et ses clés, l'heure, le décalage horaire, le ryth
 Pour « Ça m'intéresse » (vrais professeurs) : un numéro tiré au hasard, effacé si la personne change d'avis.
 Les totaux s'affichent à l'adresse du serveur : `abonnes` et `interesses`.
 
+## Le compteur anonyme
+
+L'app envoie « une ouverture de plus », une fois par jour, et « une leçon terminée ». Elle dit elle-même si c'est sa première ouverture de la semaine, du mois, ou de toujours. Le serveur ne garde que des totaux par jour : aucun numéro, aucune adresse. On peut refuser dans les réglages de l'app.
+
+Les chiffres se lisent sur `/chiffres`, avec un code. Dans Cloudflare : Workers, le projet, Settings, Variables and Secrets, Add, type **Secret**, nom `CODE`, 8 caractères au moins. Ne jamais l'écrire dans ce dépôt.
+
 ## Tester
 
 `npm install`, puis `npm test`.

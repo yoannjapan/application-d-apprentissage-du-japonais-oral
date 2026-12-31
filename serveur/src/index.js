@@ -2,6 +2,7 @@
    Gardé pour chaque abonné : l'adresse technique d'envoi, l'heure, le décalage horaire, le rythme, le dernier jour d'activité et la série. Ni nom, ni e-mail. */
 import { DurableObject } from 'cloudflare:workers';
 import { message } from './messages.js';
+import { CSP, PAGE, SCRIPT } from './page.js';
 import { chiffre, jeton, nouvellesCles, oct } from './push.js';
 
 const JOUR = 864e5, PAR_TOUR = 20, MAX = 20000;
@@ -16,6 +17,9 @@ export const prochain = (t, heure, decal) => { let d = jourDe(t, decal) * JOUR +
 /* Une annonce part entre « debut » et « fin » compris, au jour de la personne */
 const jourTexte = d => d ? Date.parse(d + 'T00:00:00Z') / JOUR : null;
 export const active = (a, J) => !!a && !(a.debut && !(jourTexte(a.debut) <= J)) && !(a.fin && !(jourTexte(a.fin) >= J));
+const parisien = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+/* Compare deux codes sans que la durée ne donne d'indice */
+const pareil = async (a, b) => { const [x, y] = await Promise.all([a, b].map(async v => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))))); return x.reduce((d, v, i) => d | v ^ y[i], 0) === 0; };
 /* Les annonces sont toujours signées par le professeur. Les rappels du jour restent ceux du chibi. */
 const SIGNATURE = 'Yoann Sensei 🎌';
 /* Les annonces déjà reçues, dans une seule case : |id|id| (les 6 dernières) */
@@ -26,7 +30,9 @@ export class Carnet extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS abonnes (adresse TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, heure INTEGER NOT NULL, decal INTEGER NOT NULL, rythme TEXT NOT NULL,
       nouvelles INTEGER NOT NULL, dernier INTEGER NOT NULL, serie INTEGER NOT NULL, annonce TEXT NOT NULL DEFAULT '', suivant INTEGER NOT NULL, rates INTEGER NOT NULL DEFAULT 0);
       CREATE INDEX IF NOT EXISTS par_heure ON abonnes (suivant);
-      CREATE TABLE IF NOT EXISTS interets (id TEXT PRIMARY KEY)`);
+      CREATE TABLE IF NOT EXISTS interets (id TEXT PRIMARY KEY);
+      CREATE TABLE IF NOT EXISTS jours (jour TEXT PRIMARY KEY, ouvert INTEGER NOT NULL DEFAULT 0, semaine INTEGER NOT NULL DEFAULT 0, mois INTEGER NOT NULL DEFAULT 0, premier INTEGER NOT NULL DEFAULT 0, nouveau INTEGER NOT NULL DEFAULT 0, lecons INTEGER NOT NULL DEFAULT 0)`);
+    this.freins = new Map();
     ctx.blockConcurrencyWhile(async () => { this.cles = await ctx.storage.get('cles'); if (!this.cles) { this.cles = await nouvellesCles(); await ctx.storage.put('cles', this.cles); } });
   }
   cle() { return this.cles.publique; }
@@ -42,6 +48,22 @@ export class Carnet extends DurableObject {
       a.adresse, a.p256dh, a.auth, a.heure, a.decal, a.rythme, a.nouvelles ? 1 : 0, dernier, a.serie, n, prochain(t, a.heure, a.decal));
     if (!deja) await this.pousse(a, { titre: 'C’est noté !', texte: 'Tes rappels Hanasō sont prêts. À bientôt !' });
     return 'ok';
+  }
+  /* Trop de demandes depuis un même endroit ? Compté en mémoire seulement, jamais enregistré, oublié après « duree ». */
+  frein(cle, max, duree, plus = 1) { const t = Date.now(); if (this.freins.size > 5000) this.freins.clear(); let f = this.freins.get(cle); if (!f || f.fin < t) this.freins.set(cle, f = { n: 0, fin: t + duree }); f.n += plus; return f.n > max; }
+  /* Le compteur anonyme : seulement des totaux par jour (heure de Paris). Le téléphone dit lui-même si c'est sa première ouverture du jour, de la semaine, du mois. */
+  compte(x, ou, t = Date.now()) {
+    if (this.frein('c' + ou, 300, 36e5)) return false; const j = parisien(t);
+    this.sql.exec('INSERT OR IGNORE INTO jours (jour) VALUES (?)', j);
+    if (x.quoi === 'lecon') this.sql.exec('UPDATE jours SET lecons = lecons + 1 WHERE jour = ?', j);
+    else this.sql.exec('UPDATE jours SET ouvert = ouvert + 1, semaine = semaine + ?, mois = mois + ?, premier = premier + ?, nouveau = nouveau + ? WHERE jour = ?', ...['semaine', 'mois', 'premier', 'nouveau'].map(k => x[k] === true ? 1 : 0), j);
+    return true;
+  }
+  /* 'ok' et les chiffres, 'faux', ou 'attends' après 10 mauvais codes en 10 minutes */
+  async chiffres(code, vrai, ou, t = Date.now()) {
+    if (this.frein('m' + ou, 9, 6e5, 0)) return { etat: 'attends' }; if (!await pareil(code, vrai)) { this.frein('m' + ou, 9, 6e5); return { etat: 'faux' }; }
+    const j = parisien(t), avant = n => new Date(Date.parse(j) - n * JOUR).toISOString().slice(0, 10), lundi = avant((new Date(j).getUTCDay() + 6) % 7), som = (c, d) => this.sql.exec(`SELECT COALESCE(SUM(${c}), 0) n FROM jours WHERE jour >= ? AND jour <= ?`, d, j).one().n, m = j.slice(0, 8) + '01';
+    return { etat: 'ok', jour: som('ouvert', j), semaine: som('semaine', lundi), mois: som('mois', m), total: som('premier', ''), nouveaux: som('nouveau', m), lecons: som('lecons', m), jours: [...Array(7)].map((_, i) => [avant(i), this.sql.exec('SELECT ouvert n FROM jours WHERE jour = ?', avant(i)).toArray()[0]?.n || 0]), depuis: this.sql.exec('SELECT MIN(jour) j FROM jours').one().j || j, ...this.nombres() };
   }
   arrete(adresse) { this.sql.exec('DELETE FROM abonnes WHERE adresse = ?', adresse); }
   nombres() { const n = t => this.sql.exec(`SELECT COUNT(*) n FROM ${t}`).one().n; return { abonnes: n('abonnes'), interesses: n('interets') }; }
@@ -96,11 +118,20 @@ export default {
     if (q.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...h, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (q.method === 'GET' && u.pathname === '/') return dit({ hanaso: 'Le serveur des notifications marche !', ...await carnet(env).nombres() });
     if (q.method === 'GET' && u.pathname === '/cle') return dit({ cle: await carnet(env).cle() });
+    const page = (t, type) => new Response(t, { headers: { 'content-type': type + '; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': CSP } });
+    if (q.method === 'GET' && u.pathname === '/chiffres') return page(PAGE, 'text/html');
+    if (q.method === 'GET' && u.pathname === '/chiffres.js') return page(SCRIPT, 'text/javascript');
+    const ou = q.headers.get('cf-connecting-ip') || '';
+    if (q.method === 'POST' && u.pathname === '/chiffres' && q.headers.get('origin') === u.origin) {
+      const t = await q.text(); let code; try { code = t.length < 500 && JSON.parse(t).code; } catch {} if (!env.CODE || env.CODE.length < 8) return dit({ erreur: 'pas de code' }, 503); if (typeof code !== 'string') return dit({ erreur: 'invalide' }, 400);
+      const { etat, ...r } = await carnet(env).chiffres(code, env.CODE, ou); return etat === 'ok' ? dit(r) : dit({ erreur: etat }, etat === 'faux' ? 403 : 429);
+    }
     if (q.method !== 'POST' || !bon) return dit({ erreur: 'introuvable' }, 404);
     const t = await q.text(); if (t.length > 4000) return dit({ erreur: 'trop long' }, 413); let x; try { x = JSON.parse(t); } catch { return dit({ erreur: 'illisible' }, 400); }
     if (u.pathname === '/abonne') { const a = verifie(x, env.ESSAI); if (!a) return dit({ erreur: 'invalide' }, 400); const r = await carnet(env).abonne(a); return dit({ [r]: true }, r === 'ok' ? 200 : 503); }
     if (u.pathname === '/arrete' && typeof x?.adresse === 'string') { await carnet(env).arrete(x.adresse); return dit({ ok: true }); }
     if (u.pathname === '/interet') { if (!/^[0-9a-f]{32}$/.test(x?.id) || typeof x.oui !== 'boolean') return dit({ erreur: 'invalide' }, 400); await carnet(env).interet(x.id, x.oui); return dit({ ok: true }); }
+    if (u.pathname === '/compte') { if (x?.quoi !== 'ouvert' && x?.quoi !== 'lecon') return dit({ erreur: 'invalide' }, 400); return await carnet(env).compte(x, ou) ? dit({ ok: true }) : dit({ erreur: 'trop' }, 429); }
     if (env.ESSAI && u.pathname === '/tour') return dit({ n: await carnet(env).tour(x.t) });
     return dit({ erreur: 'introuvable' }, 404);
   },
