@@ -7,7 +7,8 @@ await p.route(/cdnjs|jsdelivr/,r=>{const k=Object.keys(map).find(k=>r.request().
 await p.addInitScript(f=>{window.said=[];const v=[{lang:'ja-JP',name:'Kyoko',voiceURI:'k'},{lang:'fr-FR',name:'Amélie',voiceURI:'f'}];Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>v,cancel(){},speak(u){said.push(u.lang.slice(0,2)+':'+u.text+'@'+u.rate);u.onstart&&u.onstart();setTimeout(()=>u.onend&&u.onend(),window.slow||20)},addEventListener(){}}});window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}}},+part<6);
 await p.goto('file://'+process.cwd()+'/index.html');await p.waitForSelector('main h1');await p.evaluate(()=>set({humeur:day(),prix:'kimono'}));if(+part<6)await p.evaluate(()=>set({focus:false}));await p.waitForTimeout(900);return p};
 const over=async(p,n)=>{const o=await p.evaluate(()=>document.documentElement.scrollWidth-Math.min(innerWidth,screen.width));if(o>0)console.log('OVERFLOW',n,o)};
-const nav=(p,t)=>p.click(`nav[aria-label=Onglets] >> text=${t}`);
+/* en plein écran, on quitte d'abord la leçon */
+const nav=async(p,t)=>{if(await p.locator('.plein').count())await p.locator('main button:has-text("Quitter")').first().click();return p.click(`nav[aria-label=Onglets] >> text=${t}`)};
 if(part=='1'){p=await mk(1000,900);await p.screenshot({path:out+'/d1.png',fullPage:true});
 // leçon complète
 for(const s of['Mots','Dialogue','À toi']){await p.click(`section button:has-text("${s}") >> nth=-1`);await p.waitForTimeout(80);if(s=='Dialogue')await p.screenshot({path:out+'/d2.png'})}
