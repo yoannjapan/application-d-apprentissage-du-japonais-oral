@@ -15,6 +15,7 @@ const map = { 'react.production': 'react/umd/react.production.min.js', 'react-do
     const walk = (x, k) => { if (!x) return; if (Array.isArray(x)) return x.forEach(v => walk(v, k)); if (typeof x === 'object') { if (x.t && x.fr !== undefined) { line(x, k); x.t.forEach(t => add(t.c === 'p' && SAYP[t.j] || plain(t.j), t.c === 'p' && SAYP[t.j] || reading(t.j))); return walk(x.fr); } return Object.values(x).forEach(v => walk(v, k)); }
       if (typeof x !== 'string') return; if (/[ぁ-ヶ一-龯]/.test(x)) { if (!/[a-zà-ÿ|]/i.test(x.replace(/\[[^\]]*\]/g, ''))) j(x); if (/[\[|]/.test(x)) return; frParts(x).concat(frParts(x, 1)).filter(y => y[1] === 'ja').forEach(y => add(y[0])); } };
     LESSONS.forEach(l => l.dia.forEach(d => line(d[1], d[0] === 'Yumi' ? 'Yumi' : 'Ken')));
+    for (const b of BASES) for (const x of b.p) { [x.bien, ...(x.t || [])].forEach(v => v && frParts(v, 1).filter(y => y[1] === 'ja').forEach(y => add(y[0]))); (x.mot || []).forEach(m => m[0].length > 1 && add(plain(m[0]), reading(m[0]))); if (x.l) line(x.l); if (x.blocs) line(x.blocs); }
     [LESSONS, SCENES, EXPR, REG, KANJI, CHEERS].forEach(x => walk(x)); src.forEach(x => walk(x));
     for (const r of [...HIRA, ...KATA].flat()) if (r) { const [c, , tip] = r.split('/'); add(toKata(c).replace('ヲ', 'オ')); frParts(tip || '').filter(y => y[1] === 'ja').forEach(y => add(y[0])); }
     PAIRS.forEach(q => { walk(q.tip); q.k.forEach(k => { add(toKata(k[0])); walk(k[3]); }); });

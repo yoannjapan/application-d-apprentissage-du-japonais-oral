@@ -37,6 +37,13 @@ node tests/pwa.cjs captures   # après ./build.sh
 
 - Tracer les kana au doigt.
 
+## Les bases
+
+`BASES` (`index.html`) contient dix étapes : premiers mots, sons, écritures, ordre des mots, particules, verbes, politesse. `UTILES` dit quelles bases chaque leçon fait utiliser, `BUTS` donne son but.
+La première réponse de `o` est la bonne ; l'app mélange. Test : `node tests/bases.cjs captures`, après `./build.sh`.
+
+La mention « Bêta » : chercher `data-beta` et `BETA`.
+
 ## Ouvrir de nouvelles leçons
 
 Les leçons 5 à 14 sont écrites dans `SUITE` (`index.html`), mais fermées. Dans « Mes progrès », on voit seulement leur nom, sous « Bientôt ».
