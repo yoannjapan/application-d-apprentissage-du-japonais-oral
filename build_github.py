@@ -17,7 +17,7 @@ s=re.sub(r'<link rel="stylesheet" href="https://fonts[^>]*>','''<link rel="manif
 <meta name="apple-mobile-web-app-title" content="Hanasō"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211F26" media="(prefers-color-scheme: dark)">''',s)
 r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,viewport-fit=cover"')
-r('<style>\n/* Couleurs','<style>\n'+faces+'/* Encoche et barre du bas de l’iPhone */\nbody{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}\n@media(max-width:767px){nav[aria-label=Onglets]{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}#root>div{padding-bottom:calc(4.6rem + env(safe-area-inset-bottom))!important}}\nbutton{-webkit-tap-highlight-color:transparent;touch-action:manipulation}\n/* Couleurs')
+r('<style>\n/* Couleurs','<style>\n'+faces+'/* Encoche et barre du bas de l’iPhone */\nbody{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}\n@media(max-width:767px){nav[aria-label=Onglets]{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}#root>div:not(.plein){padding-bottom:calc(4.6rem + env(safe-area-inset-bottom))!important}}\nbutton{-webkit-tap-highlight-color:transparent;touch-action:manipulation}\n/* Couleurs')
 s=re.sub(r'https://cdn[^"]*/([^/"]+\.js)',lambda m:'vendor/'+('tailwind.js' if m.group(1)=='index.global.js' else m.group(1)),s)
 r('</body>','''<script>
 /* Mises à jour : au démarrage, la nouvelle version s'affiche toute seule.

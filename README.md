@@ -44,6 +44,11 @@ La première réponse de `o` est la bonne ; l'app mélange. Test : `node tests/b
 
 La mention « Bêta » : chercher `data-beta` et `BETA`.
 
+## Les exercices compacts
+
+En plein écran (`.plein`), chaque exercice tient sur un écran de téléphone, sans défiler. Le bouton principal reste en bas (`.actions`), les explications s'ouvrent par-dessus (`.feuille`).
+Après un changement de texte ou d'exercice : `node tests/compact.cjs captures`, après `./build.sh`. Avec le texte agrandi, on défile encore, mais les boutons du bas restent visibles.
+
 ## Ouvrir de nouvelles leçons
 
 Les leçons 5 à 14 sont écrites dans `SUITE` (`index.html`), mais fermées. Dans « Mes progrès », on voit seulement leur nom, sous « Bientôt ».
