@@ -68,6 +68,10 @@ Un texte sans enregistrement est lu par la voix du téléphone. Après un change
 
 `voix/corrections.json` impose une lecture, `voix/accents.json` impose une mélodie. Test : `node tests/voix.cjs captures`, après `./build.sh`.
 
+### Le son de démarrage
+
+`python voix/depart.py <dossier VOICEVOX>` crée `voix/depart.mp3`, à remettre en base64 dans `DEPART` (`index.html`). Sur iPhone, un son n'est permis qu'après un toucher : d'où le bouton « C'est parti ! ».
+
 ### Les professeurs (voix françaises)
 
 Au premier lancement, on choisit **Siwis**, **Jessica**, **Pierre** ou la voix du téléphone. Seule la voix choisie est téléchargée.
