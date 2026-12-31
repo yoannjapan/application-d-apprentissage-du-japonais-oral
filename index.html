@@ -861,7 +861,7 @@ const day = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); r
 
 /* Petit magasin d'état partagé, sauvegardé dans localStorage */
 const KEY = 'hanaso-v1';
-const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, trad:true, son:'koto', faux:'ohoh', auto:true, vu:'', humeur:'', prix:'', cadeaux:null, bases:{}, depart:true, fond:'', news:'', voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, test:{}, jours:[], scenes:{}, ui:{} };
+const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, trad:true, son:'koto', faux:'ohoh', auto:true, vu:'', humeur:'', prix:'', cadeaux:null, bases:{}, depart:true, clic:true, fond:'', news:'', voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, test:{}, jours:[], scenes:{}, ui:{} };
 let S; try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = { ...DEF }; }
 S.son = { cloche: 'koto', etoile: 'furin' }[S.son] || S.son;   // anciens sons, remplacés
 const subs = new Set();
@@ -912,7 +912,8 @@ const SONS = { koto: ['Koto', [[0, 587, .5, .8, 'k'], [.14, 587, .5, .6, 'k'], [
 const FAUX = { ohoh: ['Oh oh', [[0, 392, .17, .9, 'o', 1], [.21, 311, .34, 1, 'o', .84]]],
   bois: ['Bois', [[0, 440, .2, 1, 'b'], [.17, 330, .26, 1, 'b']]],
   soupir: ['Soupir', [[0, 440, .55, 1, 'o', .6]]] };
-const sonne = k => { const N = (SONS[k] || FAUX[k])[1], hz = 44100, P2 = 2 * Math.PI, y = new Float32Array(hz * .03 + hz * Math.max(...N.map(n => n[0] + n[2] * 1.2)) | 0); let g = 7; const bruit = () => ((g = g * 16807 % 2147483647) / 1073741823.5) - 1;
+const CLIC = { suivant: ['Clac', [[0, 720, .1, .8, 'b'], [.065, 1080, .13, 1, 'b']]] };
+const sonne = k => { const N = (SONS[k] || FAUX[k] || CLIC[k])[1], hz = 44100, P2 = 2 * Math.PI, y = new Float32Array(hz * .03 + hz * Math.max(...N.map(n => n[0] + n[2] * 1.2)) | 0); let g = 7; const bruit = () => ((g = g * 16807 % 2147483647) / 1073741823.5) - 1;
   for (const [t, f, d, a, sorte, m = 1] of N) { const o = t * hz | 0, n = d * 1.2 * hz | 0, L = Math.round(hz / f), corde = sorte === 'k' && Array.from({ length: L }, bruit); let p = 0;
     if (corde) for (let q = 0; q < 2; q++) for (let i = 0; i < L; i++) corde[i] = (corde[i] + corde[(i + 1) % L]) / 2;
     for (let i = 0; i < n && o + i < y.length; i++) { const u = i / hz, x = u / d, fin = Math.min(1, (1.2 - x) * 6); let v;
@@ -921,12 +922,15 @@ const sonne = k => { const N = (SONS[k] || FAUX[k])[1], hz = 44100, P2 = 2 * Mat
         v = sorte === 't' ? (Math.sin(p) + .35 * Math.sin(1.6 * p)) * Math.exp(-4.5 * x) + bruit() * .35 * Math.exp(-u * 130) : sorte === 'b' ? (Math.sin(p) + .45 * Math.sin(2.7 * p) * Math.exp(-u * 60)) * Math.exp(-u * 26) : sorte === 'c' ? (Math.sin(p) + .3 * Math.sin(2.76 * p) * Math.exp(-5 * x)) * Math.exp(-4 * x)
           : sorte === 'o' ? (Math.sin(p) + .4 * Math.sin(2 * p) + .12 * Math.sin(3 * p)) * Math.sin(Math.PI * Math.min(1, x)) ** .6 : Math.sin(p) * Math.max(0, 1 - x) ** .7; }
       y[o + i] += a * v * Math.min(1, u / .003) * Math.max(0, fin); } }
-  return wav(y, hz, (FAUX[k] ? .26 : .45) / y.reduce((a, b) => Math.max(a, Math.abs(b)), 0)); };
+  return wav(y, hz, (FAUX[k] ? .26 : CLIC[k] ? .3 : .45) / y.reduce((a, b) => Math.max(a, Math.abs(b)), 0)); };
 /* Le petit son, puis la suite (souvent la phrase en japonais) */
 async function joueSon(k, suite) {
   if (!SONS[k] && !FAUX[k]) return suite?.(); stop(); const id = A.seq, b = sonne[k] ||= sonne(k);
   await playClip(b, 0, b.byteLength, id, null, 'audio/wav').catch(() => {}); if (id === A.seq) suite?.();
 }
+/* Le bouton « Suivant » : deux petits bois qui claquent. Un lecteur à part, pour ne pas couper la phrase qui part juste après. */
+let clac; const joueClac = () => { clac ||= new Audio(URL.createObjectURL(new Blob([sonne('suivant')], { type: 'audio/wav' }))); clac.currentTime = 0; clac.play().catch(() => {}); };
+addEventListener('click', e => { const b = e.target.closest?.('button'); if (b && S.clic && /^(Suivant|Terminer|Voir mon résultat|À moi de répondre|(?!Ajouter).* suivante?)$/.test(b.textContent.trim()) && !(b.textContent.trim() === 'Terminer' && b.closest('[data-bases]'))) joueClac(); }, true);
 const bravo = suite => joueSon(S.son, suite);
 /* Erreur : un son doux et le chibi triste, sauf si une bulle d'encouragement vient d'arriver */
 const oups = suite => { missed(); if (C.miss) dispatchEvent(new Event('triste')); return joueSon(S.faux, suite); };
@@ -1785,6 +1789,7 @@ function Comfort() { const s = useS(), a = useA();
     <div className="space-y-2"><b className="font-semibold">Mon chibi</b><div className="flex items-center gap-3"><${Chibi} c=${s.chibi || CH0} cls="w-16 shrink-0"/><button type="button" className=${SOFT} onClick=${openChibi}><${Ic} n="Smile"/>Modifier</button></div></div>
     <div className="space-y-2"><b className="font-semibold">Son de bonne réponse</b><${Seg} label="Son de bonne réponse" v=${s.son} on=${v => { set({ son: v }); joueSon(v); }} items=${[...Object.entries(SONS).map(([k, x]) => [k, x[0]]), ['', 'Aucun']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Son d’erreur</b><${Seg} label="Son d’erreur" v=${s.faux} on=${v => { set({ faux: v }); joueSon(v); }} items=${[...Object.entries(FAUX).map(([k, x]) => [k, x[0]]), ['', 'Aucun']]}/></div>
+    <div className="space-y-2"><b className="font-semibold">Son du bouton Suivant</b><${Seg} label="Son du bouton Suivant" v=${s.clic} on=${v => { set({ clic: v }); if (v) { stop(); joueClac(); } }} items=${[[true, 'Clac !'], [false, 'Aucun']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Son au démarrage</b><${Seg} label="Son au démarrage" v=${s.depart} on=${v => { set({ depart: v }); if (v) { stop(); joueDepart().catch(() => {}); } }} items=${[[true, 'Let’s go !'], [false, 'Aucun']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Écoute automatique</b><${Seg} label="Écoute automatique" v=${s.auto} on=${v => set({ auto: v })} items=${[[true, 'Oui'], [false, 'Non']]}/></div>
     <div className="space-y-2"><b className="font-semibold">Encouragements</b><${Seg} label="Encouragements" v=${s.cheer} on=${v => set({ cheer: v })} items=${[[true, 'De temps en temps'], [false, 'Jamais']]}/></div>
