@@ -17,8 +17,9 @@ Chaque envoi sur `main` le met à jour.
 ## Envoyer une annonce
 
 Mettre un fichier `annonces.json` à la racine de l'app en ligne :
-`{ "id": "2027-01-lecon5", "titre": "…", "texte": "…", "fin": "2027-01-31" }`.
-Chaque personne la reçoit une fois, à son heure.
+`{ "id": "2027-01-lecon5", "titre": "…", "texte": "…", "debut": "2027-01-05", "fin": "2027-01-31" }`.
+Chaque personne la reçoit une fois, à son heure, entre « debut » et « fin » compris (facultatifs).
+Le fichier `annonces.json` à la racine du dépôt est copié dans l'app par `build.sh`.
 
 ## Ce qui est gardé
 

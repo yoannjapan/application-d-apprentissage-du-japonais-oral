@@ -28,5 +28,10 @@ try {
   await poste('/arrete', { adresse: base + '/deux' }); annonce = { id: 'n4', titre: 'Quatre', texte: 'x' }; r = await tour(a18(10)); ok('arrêt', !recus.some(x => x.url === '/deux'));
   for (let i = 0; i < 25; i++) await poste('/abonne', mk('f' + i)); annonce = { id: 'n5', titre: 'Foule', texte: 'x' }; r = [(await tour(a18(0)))[0], (await tour(a18(0) + 3e5))[0]]; ok('25 personnes, en deux tours', r[0] + r[1] === 25, r);
   const L = [...Array(100)].map((_, i) => message({ dernier: 20000, serie: 1, rythme: 'jour' }, 20000 + i)), D = [...Array(8)].map((_, i) => message({ dernier: 20000, serie: 1, rythme: 'doux' }, 20000 + i)).filter(Boolean).length; ok('rythme : 7 jours, puis une fois par semaine, puis rien', L.slice(1, 8).every(Boolean) && L.slice(8, 61).filter(Boolean).length === 7 && !L.slice(61).some(Boolean), L.map(x => x ? 1 : 0).join('')); ok('doux : 3 par semaine', D === 3, D);
+  await poste('/arrete', { adresse: base + '/trois' }); for (let i = 0; i < 25; i++) await poste('/arrete', { adresse: base + '/f' + i });
+  { const j = n => new Date(Math.floor((a18(0) + 36e5) / J) * J + n * J).toISOString().slice(0, 10); annonce = { id: 'an', titre: 'Bonne année', texte: 'x', debut: j(1), fin: j(2) }; await poste('/abonne', mk('a', { rythme: 'jamais' })); await poste('/abonne', mk('b', { decal: -300, rythme: 'jamais' }));
+    r = await tour(a18(0)); ok('avant le début : rien', r[0] === 0, r); r = await tour(a18(1)); ok('le jour du début : reçue', recus.length === 1 && recus[0].url === '/a', r); r = await tour(a18(2)); ok('une seule fois', !recus.some(x => x.url === '/a'), r);
+    await poste('/abonne', mk('c', { rythme: 'jamais' })); r = await tour(a18(3)); ok('après la fin : rien', r[0] === 0, r); }
+  { annonce = JSON.parse(fs.readFileSync(new URL('../../annonces.json', import.meta.url))); ok('annonces.json valable', annonce.id && annonce.titre.length < 45 && annonce.texte.length < 140 && [annonce.debut, annonce.fin].every(d => /^\d{4}-\d\d-\d\d$/.test(d)) && annonce.debut <= annonce.fin); }
 } catch (e) { rate++; console.log('FAIL', e); }
 await w.stop(); faux.close(); faux.closeAllConnections(); process.exit(rate ? 1 : 0);

@@ -13,6 +13,9 @@ const jourDe = (t, decal) => Math.floor((t + decal * 6e4) / JOUR);
 /* Prochain envoi : aujourd'hui à l'heure choisie, ou demain si elle est passée */
 export const prochain = (t, heure, decal) => { let d = jourDe(t, decal) * JOUR + heure * 36e5 - decal * 6e4; while (d <= t) d += JOUR; return d; };
 
+/* Une annonce part entre « debut » et « fin » compris, au jour de la personne */
+const jourTexte = d => d ? Date.parse(d + 'T00:00:00Z') / JOUR : null;
+export const active = (a, J) => !!a && !(a.debut && !(jourTexte(a.debut) <= J)) && !(a.fin && !(jourTexte(a.fin) >= J));
 export class Carnet extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql; this.jetons = {};
@@ -25,7 +28,9 @@ export class Carnet extends DurableObject {
   async abonne(a, t = Date.now()) {
     const deja = this.sql.exec('SELECT 1 FROM abonnes WHERE adresse = ?', a.adresse).toArray().length;
     if (!deja && this.sql.exec('SELECT COUNT(*) n FROM abonnes').one().n >= MAX) return 'plein';
-    const J = jourDe(t, a.decal), dernier = Math.min(a.dernier, J), n = deja ? '' : (await this.annonce())?.id || '';
+    const J = jourDe(t, a.decal), dernier = Math.min(a.dernier, J), v = deja ? null : await this.annonce();
+    /* Un nouvel abonné ne reçoit pas une annonce déjà partie les jours d'avant */
+    const n = v && active(v, J) && !(v.debut && jourTexte(v.debut) === J) ? v.id : '';
     this.sql.exec(`INSERT INTO abonnes VALUES (?,?,?,?,?,?,?,?,?,?,?,0) ON CONFLICT (adresse) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, heure=excluded.heure, decal=excluded.decal,
       rythme=excluded.rythme, nouvelles=excluded.nouvelles, dernier=excluded.dernier, serie=excluded.serie, suivant=excluded.suivant, rates=0`,
       a.adresse, a.p256dh, a.auth, a.heure, a.decal, a.rythme, a.nouvelles ? 1 : 0, dernier, a.serie, n, prochain(t, a.heure, a.decal));
@@ -33,9 +38,9 @@ export class Carnet extends DurableObject {
     return 'ok';
   }
   arrete(adresse) { this.sql.exec('DELETE FROM abonnes WHERE adresse = ?', adresse); }
-  /* annonces.json, dans l'app : { "id": "…", "titre": "…", "texte": "…", "fin": "2027-01-31" } */
+  /* annonces.json, dans l'app : { "id": "…", "titre": "…", "texte": "…", "debut": "2027-01-01", "fin": "2027-01-31" } */
   async annonce() {
-    try { const r = await fetch(this.env.APP + 'annonces.json', { cf: { cacheTtl: 60 } }); if (!r.ok) return null; const a = await r.json(); return a.id && a.titre && a.texte && !(a.fin && Date.parse(a.fin) + JOUR < Date.now()) ? a : null; } catch { return null; }
+    try { const r = await fetch(this.env.APP + 'annonces.json', { cf: { cacheTtl: 60 } }); if (!r.ok) return null; const a = await r.json(); return a.id && a.titre && a.texte ? a : null; } catch { return null; }
   }
   async tour(t = Date.now()) {
     const l = this.sql.exec('SELECT * FROM abonnes WHERE suivant <= ? ORDER BY suivant LIMIT ?', t, PAR_TOUR).toArray(); if (!l.length) return 0;
@@ -44,7 +49,7 @@ export class Carnet extends DurableObject {
     for (const p of l) this.sql.exec('UPDATE abonnes SET suivant = ? WHERE adresse = ?', prochain(t, p.heure, p.decal), p.adresse);
     await Promise.all(l.map(async p => {
       if (t - p.suivant > 3 * 36e5) return;                       // trop en retard : on attend demain
-      const neuf = a && p.nouvelles && p.annonce !== a.id, m = neuf ? a : p.rythme === 'jamais' ? null : message(p, jourDe(t, p.decal)); if (!m) return;
+      const J = jourDe(t, p.decal), neuf = active(a, J) && p.nouvelles && p.annonce !== a.id, m = neuf ? a : p.rythme === 'jamais' ? null : message(p, J); if (!m) return;
       if (neuf) this.sql.exec('UPDATE abonnes SET annonce = ? WHERE adresse = ?', a.id, p.adresse);
       if (await this.pousse(p, m)) n++;
     })); return n;
