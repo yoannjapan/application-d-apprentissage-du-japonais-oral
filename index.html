@@ -876,7 +876,7 @@ const day = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); r
 
 /* Petit magasin d'état partagé, sauvegardé dans localStorage */
 const KEY = 'hanaso-v1';
-const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, trad:true, son:'koto', faux:'ohoh', auto:true, vu:'', humeur:'', prix:'', cadeaux:null, bases:{}, depart:true, clic:true, rappel:null, rappelNon:false, rappelVu:false, interet:'', voteVu:false, voteAnnonce:'', mesure:true, compte:null, fond:'', fondOk:false, news:'', voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, test:{}, jours:[], scenes:{}, ui:{} };
+const DEF = { furi:true, ro:true, size:1, wide:false, mode:'auto', deco:true, focus:true, cheer:true, chibi:null, cal:135, rec:true, prof:null, trad:true, son:'koto', faux:'ohoh', auto:true, vu:'', humeur:'', prix:'', cadeaux:null, bases:{}, depart:true, clic:true, rappel:null, rappelNon:false, rappelVu:false, interet:'', voteVu:false, voteAnnonce:'', horsVu:false, mesure:true, compte:null, fond:'', fondOk:false, news:'', voice:'', tab:'parcours', streak:0, best:0, last:'', cards:{}, done:{}, test:{}, jours:[], scenes:{}, ui:{} };
 let S; try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = { ...DEF }; }
 S.son = { cloche: 'koto', etoile: 'furin' }[S.son] || S.son;   // anciens sons, remplacés
 const subs = new Set();
@@ -1901,10 +1901,57 @@ function PropVote({ pret, tout }) { const { s, m, occ, vote } = useVote(), [v, s
     <h2 id="vote" className="text-2xl font-bold leading-tight">${fait ? 'Merci ! Ton intérêt est noté.' : 'Parler avec de vrais professeurs japonais ?'}</h2>
     ${fait ? html`<p>Tu peux changer d’avis dans l’onglet Parler.</p>` : html`<p>C’est un projet, pour plus tard. Ça te plairait ?</p><p className="text-mute">Ton avis est anonyme.</p>`}
     <p role="status" className="font-medium text-warn">${occ ? 'Un instant…' : m}</p><//>`; }
+/* Sans internet. L'app, les voix japonaises et le professeur choisi se gardent déjà tout seuls ; il reste surtout le micro.
+   « Tout télécharger » complète ce qui manque, puis vérifie que tout est bien sur le téléphone. */
+const HL = { etat: '', p: 0, reste: 0, subs: new Set() }, hlSet = o => { Object.assign(HL, o); HL.subs.forEach(f => f()); }, absolu = f => new URL(f, location.href).href;
+async function manqueHL() {
+  const L = [], a = async (c, f) => { try { return !!await (await caches.open(c)).match(absolu(f)); } catch { return false; } }, p = F.ix?.[S.prof];
+  const c = (await caches.keys()).filter(k => /^hanaso-/.test(k)), app = V.ix && (await Promise.all(c.map(async k => await a(k, './') && await a(k, 'voix/' + V.ix.f)))).some(Boolean); if (!app) L.push({ app: true });
+  if (p ? !await a('voix-profs', 'voix/' + p.f) : S.prof && S.prof !== 'tel') L.push(p ? { c: 'voix-profs', f: 'voix/' + p.f, t: p.n.reduce((x, y) => x + y, 0) } : { app: true });
+  if (!await a('oreille', OR.f)) L.push({ c: 'oreille', f: OR.f, t: OR.taille }); return L;
+}
+async function verifieHL() { if (HL.etat === 'charge') return; try { const L = await manqueHL(); if (HL.etat !== 'charge') hlSet({ etat: L.length ? 'reste' : 'pret', reste: L.reduce((n, x) => n + (x.t || 0), 0) }); } catch { hlSet({ etat: 'non' }); } }
+async function chargeHL() {
+  if (HL.etat === 'charge') return; hlSet({ etat: 'charge', p: 0 }); const pause = () => new Promise(z => setTimeout(z, 300));
+  try {
+    navigator.storage?.persist?.().catch(() => {});   // demande au téléphone de ne pas effacer ces fichiers
+    for (let i = 0; i < 200 && (A.prof === 'charge' || OR.etat === 'charge'); i++) await pause();   // déjà en route ailleurs : on ne télécharge pas deux fois
+    let L = await manqueHL(); for (let i = 0; i < 200 && L.some(x => x.app); i++) { await pause(); L = await manqueHL(); } if (L.some(x => x.app)) throw 'app';
+    const tout = L.reduce((n, x) => n + x.t, 0); let fait = 0;
+    for (const x of L) { const q = await fetch(absolu(x.f)); if (!q.ok) throw q.status; const l = q.body.getReader(), m = []; let n = 0;
+      for (;;) { const { done, value } = await l.read(); if (done) break; m.push(value); n += value.length; fait += value.length; const p = Math.min(99, Math.floor(fait / tout * 100)); if (p !== HL.p) hlSet({ p }); }
+      if (n !== x.t) throw 'taille'; await (await caches.open(x.c)).put(absolu(x.f), new Response(new Blob(m))); }
+    if ((await manqueHL()).length) throw 'reste'; if (A.prof === 'rate') loadProf(); hlSet({ etat: 'pret', p: 100 });
+  } catch (e) { console.warn(e); hlSet({ etat: e?.name === 'QuotaExceededError' ? 'plein' : 'rate' }); }
+}
+const useHL = () => { const [, f] = useState(0), { prof } = useS(), a = useA(); useEffect(() => { const g = () => f(x => x + 1); HL.subs.add(g); return () => { HL.subs.delete(g); }; }, []); useEffect(() => { verifieHL(); }, [prof, a.prof, a.rec]); return HL; };
+const HLDIT = { rate: 'Le téléchargement s’est arrêté. Vérifie ta connexion internet, puis réessaie.', plein: 'Il n’y a plus assez de place sur ton téléphone.', non: 'Ce navigateur ne sait pas garder l’application.' };
+const mo = n => Math.max(1, Math.round(n / 1e6)) + ' Mo';
+const EtatHL = ({ h }) => html`<div role="status" className="space-y-2">${h.etat === 'charge' ? html`<p className="font-medium">Je télécharge… ${h.p} %</p><${Bar} v=${h.p / 100}/><p className="text-mute">Garde l’application ouverte.</p>` : h.etat === 'pret' ? html`<p data-pret className="font-semibold text-good flex items-center gap-2"><${Ic} n="Check"/><span className="min-w-0">Prêt ! Tu peux apprendre sans internet.</span></p>` : HLDIT[h.etat] ? html`<p className="font-medium text-warn">${HLDIT[h.etat]}</p>` : null}</div>`;
+function HorsLigne() { const h = useHL(); if (!ENLIGNE) return null;
+  return html`<div id="horsligne" className="space-y-3 md:col-span-2 rounded-2xl bg-soft p-4"><b className="font-semibold text-lg flex items-center gap-2"><${Ic} n="Plane"/>Sans internet</b><p>Télécharge tout une fois. Ensuite, apprends partout : en avion, en train, en voyage.</p><${EtatHL} h=${h}/>
+    ${h.etat !== 'pret' && h.etat !== 'charge' && h.etat !== 'non' && html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${chargeHL}><${Ic} n="Download"/>${HLDIT[h.etat] ? 'Réessayer' : 'Tout télécharger'}</button>${h.reste > 0 && html`<p className="text-mute">Encore ${mo(h.reste)}. Le wifi est conseillé.</p>`}`}
+    ${h.etat === 'pret' && html`<p className="text-mute">Si tu changes de professeur, sa voix se télécharge aussi.</p>`}</div>`; }
+/* L'image : l'avion, et le chibi de la personne qui écoute, sans réseau. */
+const Avion = ({ c }) => html`<div className="relative rounded-2xl border-3 border-ink overflow-hidden h-[160px] sm:h-48 [@media(max-height:620px)]:h-[128px]" role="img" aria-label="Un avion dans le ciel, et ton chibi qui apprend sans internet"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
+  <rect width="400" height="200" fill="light-dark(#41D3E3,#15546B)"/><circle cx="215" cy="92" r="62" fill="#F01F48"/><g transform="translate(-14 84) scale(.62)"><${Cloud} x="0" y="0"/></g><g transform="translate(262 22) scale(.5)"><${Cloud} x="0" y="0"/></g>
+  <path d="M6 138Q70 128 112 104" fill="none" stroke="#FFFDF9" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 13"/>
+  <g transform="translate(182 82) rotate(-14)" stroke="#2B2730" strokeWidth="4" strokeLinejoin="round"><path d="M-62-6L-84-40H-64L-34-12Z" fill="#E0123C"/><path d="M-6-14L-26-46H-8L24-14Z" fill="#FFD11A"/><path d="M-70 0Q-66-18-30-18H42Q78-16 84 4Q80 18 46 18H-34Q-64 16-70 0Z" fill="#FFFDF9"/><path d="M54-15Q74-10 80 0H56Q50-6 54-15Z" fill="#9CEFF6"/>${[-32, -10, 12, 34].map(x => html`<circle key=${x} cx=${x} cy="-3" r="6" fill="#9CEFF6" strokeWidth="3"/>`)}<path d="M-6 8L-38 46H-16L32 10Z" fill="#FFD11A"/></g>
+  <g transform="translate(62 54)"><circle r="27" fill="#FFFDF9" stroke="#2B2730" strokeWidth="4"/><g fill="none" stroke="#2B2730" strokeWidth="4.500" strokeLinecap="round"><path d="M-15-5Q0-18 15-5M-8 3Q0-4 8 3"/></g><circle cy="11" r="3.500" fill="#2B2730"/><path d="M-16-16L16 16" stroke="#E0123C" strokeWidth="6" strokeLinecap="round"/></g></svg>
+  <div aria-hidden="true" className="absolute right-2 bottom-0"><${Chibi} c=${{ ...c, extra: 'casque' }} pose="bras" joy cls="h-[112px] sm:h-36 [@media(max-height:620px)]:h-[88px]"/></div></div>`;
+/* Présenté une seule fois, à l'ouverture. Jamais au tout premier démarrage, ni le même jour que le sondage. */
+const HORS = ENLIGNE && DEJA && S.prof !== null && !S.horsVu && !VOTE;
+function PropHors({ pret }) { const s = useS(), h = useHL(), [v, setV] = useState(false), faut = pret && HORS && !s.horsVu;
+  useEffect(() => { if (!faut || v) return; let t; const ouvre = () => { if (document.querySelector('[role=dialog],#accueil')) return t = setTimeout(ouvre, 500); setV(true); }; t = setTimeout(ouvre, 1100); return () => clearTimeout(t); }, [faut, v]);
+  if (!v) return null; const ferme = () => { setV(false); set({ horsVu: true }); }, fin = h.etat === 'pret' || h.etat === 'non', en = h.etat === 'charge';
+  return html`<${Fenetre} id="hors" ferme=${ferme} pied=${fin ? html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${ferme}>Continuer<${Ic} n="ArrowRight"/></button>` : en ? html`<button type="button" className=${SOFT + 'min-h-14'} onClick=${ferme}>Continuer pendant ce temps</button>` : html`<button type="button" className=${MAIN + 'min-h-14 text-lg'} onClick=${chargeHL}><${Ic} n="Download"/>${HLDIT[h.etat] ? 'Réessayer' : 'Tout télécharger'}</button><button type="button" className=${SOFT + 'min-h-14'} onClick=${ferme}>Plus tard</button>`}>
+    <${Avion} c=${s.chibi || CH0}/><h2 id="hors" className="text-2xl font-bold leading-tight">Apprends même sans internet !</h2>
+    ${!fin && !en && html`<p>En avion, en train, en voyage : les leçons, les voix et le micro marchent partout.</p><p className="text-mute">À télécharger une seule fois${h.reste > 0 ? ' : ' + mo(h.reste) : ''}. Le wifi est conseillé.</p>`}<${EtatHL} h=${h}/>
+    ${(fin || en) && html`<p className="text-mute">Tu le retrouves dans les réglages, en haut à droite.</p>`}<//>`; }
 /* Application installée : proposé dès la première ouverture, une seule fois, quand aucune autre fenêtre n'est ouverte.
    Le téléphone ne montre sa propre question qu'après un toucher sur « Activer ». */
 const INSTALLEE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-function PropRappel({ pret }) { const s = useS(), [v, setV] = useState(false), [h, setH] = useState(18), [m, setM] = useState(''), [occ, setOcc] = useState(false), faut = pret && INSTALLEE && !s.rappel && !s.rappelNon && !s.rappelVu && !VOTE && etatRappel() === 'ok';
+function PropRappel({ pret }) { const s = useS(), [v, setV] = useState(false), [h, setH] = useState(18), [m, setM] = useState(''), [occ, setOcc] = useState(false), faut = pret && INSTALLEE && !s.rappel && !s.rappelNon && !s.rappelVu && !VOTE && !HORS && etatRappel() === 'ok';
   useEffect(() => { if (!faut || v) return; let t; const ouvre = () => { if (document.querySelector('[role=dialog],#accueil')) return t = setTimeout(ouvre, 700); setV(true); }; t = setTimeout(ouvre, 900); return () => clearTimeout(t); }, [faut, v]);
   if (!v) return null; const ferme = () => { setV(false); set({ rappelVu: true }); }, fini = m === 'ok' || m === 'bloque' || m === 'non';
   const oui = async () => { setOcc(true); setM(''); const x = await metRappel({ heure: h, rythme: 'jour', nouvelles: true }); setOcc(false); setM(x || 'ok'); };
@@ -1919,6 +1966,7 @@ function Comfort() { const s = useS(), a = useA();
   return html`<section className=${CARD + 'grid md:grid-cols-2 gap-6 mb-8'} aria-label="Réglages de confort">
     <div data-aides className="space-y-3 md:col-span-2"><b className="font-semibold">Aides de lecture</b><div className="grid md:grid-cols-2 gap-4"><div className="space-y-1.5"><${Tog} k="furi" n="Furigana"/><p>Les petits caractères au-dessus des kanji. Ils disent comment les lire.</p></div><div className="space-y-1.5"><${Tog} k="ro" n="Romaji"/><p>Le japonais écrit avec notre alphabet, et comment le prononcer.</p></div></div></div>
     <div className="space-y-2"><b className="font-semibold">Mon chibi</b><div className="flex items-center gap-3"><${Chibi} c=${s.chibi || CH0} cls="w-16 shrink-0"/><button type="button" className=${SOFT} onClick=${openChibi}><${Ic} n="Smile"/>Modifier</button></div></div>
+    <${HorsLigne}/>
     <${Rappels}/>
     <${Mesure}/>
     <div className="space-y-2"><b className="font-semibold">Son de bonne réponse</b><${Seg} label="Son de bonne réponse" v=${s.son} on=${v => { set({ son: v }); joueSon(v); }} items=${[...Object.entries(SONS).map(([k, x]) => [k, x[0]]), ['', 'Aucun']]}/></div>
@@ -1957,7 +2005,7 @@ function App() {
   useEffect(() => { const R = document.documentElement, y = () => Math.max(0, Math.min(scrollY, R.scrollHeight - innerHeight)); let y0 = y(); const h = () => { const n = y(), d = n - y0; if (n < 40) R.classList.remove('descend'); else if (Math.abs(d) > 8) R.classList.toggle('descend', d > 0); else return; y0 = n; }; addEventListener('scroll', h, { passive: true }); return () => removeEventListener('scroll', h); }, []);
   const V = s.tab === 'progres' ? Suivi : (TABS.find(t => t[0] === s.tab) || TABS[0])[3]; const n = streakNow(s), w = acquired(s);
   return html`<div className=${seul ? 'plein' : 'pb-[4.6rem] md:pb-0'}>
-    <${PropVote} pret=${!ask && !seul && !mk && s.prof !== null} tout=${!ask && s.prof !== null}/><${PropRappel} pret=${!ask && !seul && !mk && s.prof !== null}/>
+    <${PropVote} pret=${!ask && !seul && !mk && s.prof !== null} tout=${!ask && s.prof !== null}/><${PropRappel} pret=${!ask && !seul && !mk && s.prof !== null}/><${PropHors} pret=${!ask && !seul && !mk && s.prof !== null}/>
     ${!seul && html`<${React.Fragment}><header className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2"><p className="text-xl font-bold flex items-center gap-2.5"><span lang="ja" className="jp bg-red text-[#FFFDF9] rounded-lg px-2.5 py-0.5 font-extrabold -rotate-3">話そう</span><span className="flex flex-col items-start leading-tight">Hanasō<span data-beta className="text-[.85rem] font-semibold rounded-full bg-sun text-sunink px-2 leading-snug">Bêta</span></span></p>
       <button type="button" onClick=${openChibi} aria-label="Personnaliser mon chibi" className="ml-auto min-h-12 pl-1.5 pr-3.5 rounded-2xl border-2 border-ink bg-card inline-flex items-center gap-1.5 font-medium hover:bg-soft"><${Chibi} c=${s.chibi || CH0} cls="h-10"/>Mon chibi</button>
       <button type="button" onClick=${openSuivi} aria-label=${`Mes progrès : ${n} jour${n > 1 ? 's' : ''}, ${w} acquis`} className="min-h-12 px-3 -ml-1 rounded-2xl border-2 border-line bg-card flex items-center gap-4 font-medium hover:bg-soft"><span className="inline-flex items-center gap-1.5"><${Ic} n="Flame" color="var(--v)" fill="var(--sun)"/>${n} jour${n > 1 ? 's' : ''}</span><span className="inline-flex items-center gap-1.5"><${Sakura} cls="w-7 h-7"/>${w} acquis</span><${Ic} n="ChevronRight" s=${20}/></button><button type="button" aria-label="Confort" title="Réglages" onClick=${() => dispatchEvent(new Event('confort'))} className="min-h-12 w-12 shrink-0 ml-auto md:ml-0 rounded-2xl grid place-items-center bg-soft hover:bg-line"><${Ic} n="Settings2"/></button></header>
