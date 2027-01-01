@@ -51,9 +51,9 @@ Après un changement de texte ou d'exercice : `node tests/compact.cjs captures`,
 
 ## Ouvrir de nouvelles leçons
 
-Les leçons 5 à 14 sont écrites dans `SUITE` (`index.html`), mais fermées. Dans « Mes progrès », on voit seulement leur nom, sous « Bientôt ».
+Les leçons 5 à 14 sont écrites dans `SUITE` (`index.html`). Les leçons 5 à 8 sont ouvertes, les autres fermées. Dans « Mes progrès », on voit seulement leur nom, sous « Bientôt ».
 
-1. Dans `index.html`, augmenter `OUVERTES` (4 = les quatre premières, 14 = toutes).
+1. Dans `index.html`, augmenter `OUVERTES` (aujourd’hui 8 ; 14 = toutes).
 2. Refaire les voix japonaises et françaises (voir plus bas).
 3. `./build.sh`, puis tous les tests. `node tests/suite.cjs captures` vérifie le contenu des 14 leçons, même fermées.
 
