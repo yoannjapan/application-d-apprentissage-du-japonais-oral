@@ -122,7 +122,7 @@ export default {
     if (q.method === 'GET' && u.pathname === '/chiffres') return page(PAGE, 'text/html');
     if (q.method === 'GET' && u.pathname === '/chiffres.js') return page(SCRIPT, 'text/javascript');
     const ou = q.headers.get('cf-connecting-ip') || '';
-    if (q.method === 'POST' && u.pathname === '/chiffres' && q.headers.get('origin') === u.origin) {
+    if (q.method === 'POST' && u.pathname === '/chiffres' && (bon || q.headers.get('origin') === u.origin)) {
       const t = await q.text(); let code; try { code = t.length < 500 && JSON.parse(t).code; } catch {} if (!env.CODE || env.CODE.length < 8) return dit({ erreur: 'pas de code' }, 503); if (typeof code !== 'string') return dit({ erreur: 'invalide' }, 400);
       const { etat, ...r } = await carnet(env).chiffres(code, env.CODE, ou); return etat === 'ok' ? dit(r) : dit({ erreur: etat }, etat === 'faux' ? 403 : 429);
     }
