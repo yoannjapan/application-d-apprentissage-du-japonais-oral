@@ -57,6 +57,13 @@ Les leçons 5 à 14 sont écrites dans `SUITE` (`index.html`). Les leçons 5 à 
 2. Refaire les voix japonaises et françaises (voir plus bas).
 3. `./build.sh`, puis tous les tests. `node tests/suite.cjs captures` vérifie le contenu des 14 leçons, même fermées.
 
+## Le jeu « Pluie de sakura »
+Sur le Parcours. Trois temps : découvrir quatre mots, attraper les bonnes fleurs, retrouver les mots.
+Une erreur ne coûte rien. Trois parties par jour donnent des sakura, ensuite on joue pour apprendre.
+Les sakura ouvrent quatre cadeaux : 30, 120, 250 et 500.
+Pour ajouter des mots : la liste `THEMES` dans `index.html`, puis refaire les voix (les listes `voix/liste*.cjs` les prennent toutes seules).
+Test : `node tests/jeu.cjs captures`.
+
 ## Sans internet
 
 L'app, les voix japonaises et la voix du professeur choisi se gardent seules sur le téléphone. « Tout télécharger » (réglages, et fenêtre montrée une fois) ajoute l'oreille du micro, puis vérifie que rien ne manque (`manqueHL`).
