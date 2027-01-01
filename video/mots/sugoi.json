@@ -1,0 +1,35 @@
+{
+ "nom": "sugoi",
+ "question": "Génial&nbsp;!",
+ "mot": "すごい",
+ "kana": [
+  "す",
+  "ご",
+  "い"
+ ],
+ "syll": [
+  "su",
+  "go",
+  "i"
+ ],
+ "romaji": "sugoi",
+ "sens": "Génial, incroyable",
+ "dessin": "hanabi",
+ "phrase": "この花火、すごい！",
+ "lignes": [
+  "この花火、",
+  "すごい！"
+ ],
+ "romajiPhrase": "kono hanabi, sugoi!",
+ "sensPhrase": "Ce feu d’artifice est génial&nbsp;!",
+ "melodie": {
+  "すごい": "スゴ'イ",
+  "この花火、すごい！": "コノハ'ナビ、スゴ'イ"
+ },
+ "lieu": "fete",
+ "tenue": {
+  "tenue": "kimono"
+ },
+ "fond": "#FFC517",
+ "ton": 2
+}

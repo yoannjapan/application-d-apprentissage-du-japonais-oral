@@ -1,0 +1,39 @@
+{
+ "nom": "daijoubu",
+ "question": "Ça va&nbsp;!",
+ "mot": "大丈夫",
+ "kana": [
+  "だ",
+  "い",
+  "じょ",
+  "う",
+  "ぶ"
+ ],
+ "syll": [
+  "da",
+  "i",
+  "jo",
+  "u",
+  "bu"
+ ],
+ "romaji": "daijōbu",
+ "sens": "Ça va, pas de souci",
+ "dessin": "pouce",
+ "phrase": "はい、大丈夫です！",
+ "lignes": [
+  "はい、",
+  "大丈夫です！"
+ ],
+ "romajiPhrase": "hai, daijōbu desu!",
+ "sensPhrase": "Oui, ça va&nbsp;!",
+ "melodie": {
+  "大丈夫": "ダイジョ'オブ",
+  "はい、大丈夫です！": "ハ'イ、ダイジョ'オブデ_ス"
+ },
+ "lieu": "mer",
+ "tenue": {
+  "extra": "renard"
+ },
+ "fond": "#B79CFF",
+ "ton": 5
+}

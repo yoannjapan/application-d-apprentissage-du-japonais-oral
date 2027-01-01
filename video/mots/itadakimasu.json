@@ -1,0 +1,41 @@
+{
+ "nom": "itadakimasu",
+ "question": "Bon appétit&nbsp;!",
+ "mot": "いただきます",
+ "kana": [
+  "い",
+  "た",
+  "だ",
+  "き",
+  "ま",
+  "す"
+ ],
+ "syll": [
+  "i",
+  "ta",
+  "da",
+  "ki",
+  "ma",
+  "su"
+ ],
+ "romaji": "itadakimasu",
+ "sens": "À dire avant de manger",
+ "dessin": "sushi",
+ "phrase": "お寿司だ！いただきます！",
+ "lignes": [
+  "おすしだ！",
+  "いただきます！"
+ ],
+ "romajiPhrase": "osushi da! itadakimasu!",
+ "sensPhrase": "Des sushis&nbsp;! Bon appétit&nbsp;!",
+ "melodie": {
+  "いただきます": "イタダキマ'_ス",
+  "お寿司だ！いただきます！": "オス'シダ、イタダキマ'_ス"
+ },
+ "lieu": "tokyo",
+ "tenue": {
+  "tenue": "happi"
+ },
+ "fond": "#FF9A5C",
+ "ton": -4
+}

@@ -1,0 +1,37 @@
+{
+ "nom": "ganbatte",
+ "question": "Courage&nbsp;!",
+ "mot": "がんばって",
+ "kana": [
+  "が",
+  "ん",
+  "ば",
+  "っ",
+  "て"
+ ],
+ "syll": [
+  "ga",
+  "n",
+  "ba",
+  "t",
+  "te"
+ ],
+ "romaji": "ganbatte",
+ "sens": "Courage&nbsp;!",
+ "dessin": "daruma",
+ "phrase": "テスト、がんばって！",
+ "lignes": [
+  "テスト、",
+  "がんばって！"
+ ],
+ "romajiPhrase": "tesuto, ganbatte!",
+ "sensPhrase": "Courage pour ton test&nbsp;!",
+ "melodie": {
+  "がんばって": "ガンバ'ッテ",
+  "テスト、がんばって！": "テ'_スト、ガンバ'ッテ"
+ },
+ "lieu": "dojo",
+ "tenue": {},
+ "fond": "#7CC74F",
+ "ton": -2
+}

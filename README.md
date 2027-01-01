@@ -115,7 +115,7 @@ Les outils et polices de tiers gardent leurs licences : voir `LICENCES-TIERCES.t
 
 `video/hanaso-teaser-15s.mp4` : 15 secondes, verticale, sans paroles. Musique trap japonaise entièrement calculée, sans extrait. Pour la refaire : `./build.sh`, `python video/teaser-musique.py`, `node video/teaser-captures.cjs <captures>`, puis `node video/teaser.cjs <captures> <travail>`. Avec `BIENTOT=1` devant : `video/hanaso-teaser-bientot.mp4`, qui finit par « Ça arrive bientôt ». Avec `SUIVRE=1` (et `python video/teaser-musique.py suivre`) : `video/hanaso-teaser-suivre.mp4`, 18 secondes, qui invite à suivre @yoannjapan. Avec `BETA=1` : `video/hanaso-beta.mp4`, 18 secondes, l'appel à rejoindre la bêta (même musique que `SUIVRE`).
 
-`video/mot-oishii.mp4` : « Le mot du jour », 17 secondes. Changer le mot dans `video/mot.json`, puis `python video/mot-son.py <dossier VOICEVOX> <travail>` et `node video/mot.cjs <travail>`. Les voix demandent la mention VOICEVOX, affichée à la fin.
+`video/mot-*.mp4` : « Le mot du jour », 17 secondes. Un mot = un fichier `video/mots/<mot>.json` ; puis `python video/mot-son.py <dossier VOICEVOX> <travail> <mot>` et `node video/mot.cjs <travail> <mot>`. Les voix demandent la mention VOICEVOX, affichée à la fin.
 
 ## Application Android (APK)
 
