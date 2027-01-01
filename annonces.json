@@ -1,5 +1,12 @@
 [
   {
+    "id": "2027-01-01-lecons",
+    "texte": "Bonne année 🐑 ! Pour l’occasion, tu as droit à 4 nouvelles leçons de japonais. Ouvre l’application !",
+    "debut": "2027-01-01",
+    "fin": "2027-01-01",
+    "maintenant": true
+  },
+  {
     "id": "2026-12-31-vote-2",
     "texte": "Vous aimeriez parler avec de vrais professeurs japonais ? Touchez ici pour voter !",
     "debut": "2026-12-31",
