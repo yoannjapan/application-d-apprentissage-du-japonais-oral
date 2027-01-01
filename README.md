@@ -57,6 +57,11 @@ Les leçons 5 à 14 sont écrites dans `SUITE` (`index.html`). Les leçons 5 à 
 2. Refaire les voix japonaises et françaises (voir plus bas).
 3. `./build.sh`, puis tous les tests. `node tests/suite.cjs captures` vérifie le contenu des 14 leçons, même fermées.
 
+## Sans internet
+
+L'app, les voix japonaises et la voix du professeur choisi se gardent seules sur le téléphone. « Tout télécharger » (réglages, et fenêtre montrée une fois) ajoute l'oreille du micro, puis vérifie que rien ne manque (`manqueHL`).
+Test, réseau coupé : `node tests/horsligne.cjs captures`, après `./build.sh`.
+
 ## Les voix
 
 Les phrases japonaises sont enregistrées : **VOICEVOX:冥鳴ひまり** (Yumi) et **VOICEVOX:玄野武宏** (Ken).

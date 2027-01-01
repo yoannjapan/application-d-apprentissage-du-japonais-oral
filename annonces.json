@@ -1,5 +1,12 @@
 [
   {
+    "id": "2027-01-01-sans-internet",
+    "texte": "Nouveau ✈️ Apprends le japonais même sans internet ! Ouvre l’application, puis touche « Tout télécharger ».",
+    "debut": "2027-01-01",
+    "fin": "2027-01-01",
+    "maintenant": true
+  },
+  {
     "id": "2027-01-01-lecons",
     "texte": "Bonne année 🐑 ! Pour l’occasion, tu as droit à 4 nouvelles leçons de japonais. Ouvre l’application !",
     "debut": "2027-01-01",
