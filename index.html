@@ -79,7 +79,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 @media(max-height:740px) and (max-width:767px){
 .plein :is(.space-y-3,.space-y-4,.space-y-5,.space-y-6,.space-y-7)>:not(:last-child){margin-block-end:.45rem}
 .plein .rounded-3xl:is(.p-5,.sm\:p-7){padding:.65rem .75rem}.plein .tok{padding:.15rem .6rem;line-height:1.25}.plein .tok .jp{font-size:1.35rem;line-height:1.25}.plein .tok .text-base{font-size:.9rem;margin-top:0}
-.plein [data-seul] .text-3xl{font-size:1.45rem}.plein [data-dialogue] button{padding-block:.2rem;line-height:1.3}.plein [data-dialogue] button>*{margin-block:0!important}.plein [data-choix]{padding:.2rem .5rem}.plein details{padding:0 1rem!important}.plein [data-gagne] .text-3xl{font-size:1.5rem}.plein [data-dialogue]>:not(:last-child){margin-block-end:.3rem!important}.plein [data-dialogue] .text-xl{font-size:1.05rem}.plein [data-dialogue]+button{min-height:2.75rem;padding-block:.2rem}.plein .vis svg{width:2.2rem!important;height:2.2rem!important}.plein [data-choix] button{line-height:1.25}.plein [data-choix] .text-xl{font-size:1.15rem}.plein .barre{height:.8rem}.plein .actions{padding-block:.35rem}.plein .py-2\.5{padding-block:.35rem}.plein .vis .w-16{width:3rem;height:3rem}.plein .bande{height:3.4rem}.plein .bande span{width:3.2rem;height:3.2rem}
+.plein [data-seul] .text-3xl{font-size:1.45rem}.plein [data-dialogue] button{padding-block:.2rem;line-height:1.3}.plein [data-dialogue] button>*{margin-block:0!important}.plein [data-choix]{padding:.2rem .5rem}.plein details{padding:0 1rem!important}.plein [data-gagne] .text-3xl{font-size:1.5rem}.plein [data-dialogue]>:not(:last-child){margin-block-end:.3rem!important}.plein [data-dialogue] .text-xl{font-size:1.05rem}.plein [data-dialogue]+button{min-height:2.75rem;padding-block:.2rem}@media(max-height:660px){.plein [data-dialogue] .opacity-80{font-size:.93rem}}.plein .vis svg{width:2.2rem!important;height:2.2rem!important}.plein [data-choix] button{line-height:1.25}.plein [data-choix] .text-xl{font-size:1.15rem}.plein .barre{height:.8rem}.plein .actions{padding-block:.35rem}.plein .py-2\.5{padding-block:.35rem}.plein .vis .w-16{width:3rem;height:3rem}.plein .bande{height:3.4rem}.plein .bande span{width:3.2rem;height:3.2rem}
 }
 @keyframes tourne{from{transform:perspective(900px) rotateY(80deg);opacity:.3}}.tourne{animation:tourne .4s ease-out}
 @keyframes pop{from{transform:translateY(24px);opacity:0}}.pop{animation:pop .3s ease-out}
@@ -269,21 +269,15 @@ const NOUVS = { avant: { id: '2026-12-31-bases', intro: 'L’application vient d
   ['torii', 'Les images sont maintenant de petits dessins japonais.'],
   ['bientot', 'Dix nouvelles leçons sont en préparation.']] },
   /* Du 1er au 31 janvier 2027 : la fenêtre « Bonne année », avec le décor en cadeau. Elle s'ouvre toute seule à la bonne date. */
-  fete: { id: '2027-01-01', fete: true, titre: 'Bonne année !', j: ['明[あ]けまして|おめでとうございます！', 'akemashite omedetō gozaimasu!'], intro: 'Bonne année ! Que 2027 t’apporte de belles conversations en japonais.', l: [
+  fete: { id: '2027-01-01-lecons', fete: true, titre: 'Bonne année !', j: ['明[あ]けまして|おめでとうございます！', 'akemashite omedetō gozaimasu!'], intro: 'Bonne année ! Pour l’occasion, tu as droit à quatre nouvelles leçons.', l: [
+    ['bento', 'Commander au restaurant, demander son chemin, dire ce qu’il y a, et prendre rendez-vous.'],
+    ['torii', 'Elles s’ouvrent une par une, après la leçon « Dire ses envies ».'],
     ['lever', 'Un cadeau pour toi : un décor du Nouvel An pour ton application.'],
-    ['mouton', 'Au Japon, c’est l’année du mouton.'],
+    ['mouton', 'Au Japon, c’est l’année du mouton.']] },
+  apres: { id: '2027-01-01-lecons', intro: 'L’application vient d’être mise à jour. Quatre nouvelles leçons t’attendent.', l: [
+    ['bento', 'Commander au restaurant, demander son chemin, dire ce qu’il y a, et prendre rendez-vous.'],
+    ['torii', 'Elles s’ouvrent une par une, après la leçon « Dire ses envies ».'],
     ['graine', 'Tu débutes ? « Les bases » t’expliquent les particules et les verbes, petit à petit.'],
-    ['coeurjoie', 'Les cartes ont de belles images, et un indice pour t’aider.'],
-    ['idee', BETA],
-    ['shuriken', 'Déguise ton chibi en héros d’animé : guerrier, pirate, sabreur ou ninja.'],
-    ['langue', 'Les dialogues montrent maintenant l’alphabet et la prononciation.'],
-    ['noeud', 'Reviens plusieurs jours d’affilée, et ton chibi gagne des cadeaux.']] },
-  apres: { id: '2027-01-01', intro: 'L’application vient d’être mise à jour. Ta progression est gardée.', l: [
-    ['graine', 'Tu débutes ? « Les bases » t’expliquent les particules et les verbes, petit à petit.'],
-    ['coeurjoie', 'Les cartes ont de belles images, et un indice pour t’aider.'],
-    ['idee', BETA],
-    ['shuriken', 'Déguise ton chibi en héros d’animé : guerrier, pirate, sabreur ou ninja.'],
-    ['langue', 'Les dialogues montrent maintenant l’alphabet et la prononciation.'],
     ['noeud', 'Reviens plusieurs jours d’affilée, et ton chibi gagne des cadeaux.']] } };
 const saison = (d = new Date()) => d < new Date(2027, 0, 1) ? 'avant' : d < new Date(2027, 1, 1) ? 'fete' : 'apres', NOUV = NOUVS[saison()];
 const NEWS = { id: '2026-12-30-merci',
@@ -357,10 +351,10 @@ const LESSONS = [
        ['Yumi',L('x:いいですね。/ii desu ne | x:一緒[いっしょ]に/issho ni | v:行[い]きましょう！/ikimashō','Bonne idée. Allons-y ensemble !')],
        ['Léo',L('x:はい！/hai | v:楽[たの]しみです。/tanoshimi desu','Oui ! J’ai hâte.')]] }
 ];
-/* Les leçons suivantes. Elles sont prêtes, mais fermées pour tout le monde.
+/* Les leçons suivantes. Ouvertes jusqu'à OUVERTES ; les autres sont prêtes, mais fermées pour tout le monde.
    Pour en ouvrir : augmenter OUVERTES (4 = seulement les premières), puis refaire les voix (voir README).
    Chaque leçon apporte aussi ses fiches (mots), ses explications (dico) et ses dessins. */
-const OUVERTES = 4;
+const OUVERTES = 8;
 const SUITE = [
 { id:'l5', name:'Commander', sign:'ください', ro:'kudasai', sub:'Au café, au restaurant',
   pattern:'o:Chose | p:を/o | v:ください/kudasai',
@@ -1264,7 +1258,7 @@ const Fenetre = ({ id, ferme, haut, pied, children }) => { const b = useRef(); u
   return html`<div className="fixed inset-0 z-50 bg-black/55 grid place-items-center px-3 py-[calc(.75rem+env(safe-area-inset-top))]" onClick=${e => e.target === e.currentTarget && ferme()}><section role="dialog" aria-modal="true" aria-labelledby=${id} data-fen=${id} tabIndex="-1" ref=${e => { b.current = e; if (haut) haut.current = e; }} className="pop outline-none bg-card text-ink border-3 border-ink rounded-3xl w-full max-w-lg max-h-full overflow-y-auto shadow-[6px_6px_0_var(--red)]">
     <div className="p-4 sm:p-5 space-y-4">${children}</div><div className="sticky bottom-0 bg-card border-t-2 border-line p-4 flex flex-wrap gap-3">${pied}</div></section></div>`; };
 /* La récompense des 4 leçons : un kimono pour le chibi. « prix » la garde pour toujours, même si d'autres leçons arrivent. */
-const PRIX = { j: ['おめでとうございます！', 'omedetō gozaimasu!'], t: 'Tu as terminé les quatre leçons. Quel beau travail !', k: 'Ton chibi gagne un kimono, aux couleurs de l’application. Tu le retrouveras dans « Mon chibi ».', but: 'Termine les quatre leçons pour gagner un kimono.' };
+const PRIX = { j: ['おめでとうございます！', 'omedetō gozaimasu!'], t: 'Tu as terminé les quatre premières leçons. Quel beau travail !', k: 'Ton chibi gagne un kimono, aux couleurs de l’application. Tu le retrouveras dans « Mon chibi ».', but: 'Termine les quatre premières leçons pour gagner un kimono.' };
 const aKimono = s => !!s.prix || ['l1', 'l2', 'l3', 'l4'].every(k => s.done[k]);
 /* Les cadeaux de régularité : gagnés d'après le record de jours d'affilée, et gardés pour toujours, même si la série s'arrête.
    « cadeaux » = ceux déjà annoncés, ou déjà portés avant que ces récompenses existent. */
@@ -1833,7 +1827,7 @@ function Suivi() { const [lex, setLex] = useState(null); const s = useS(), n = s
       <ul data-cadeaux className="grid sm:grid-cols-3 gap-3 list-none p-0">${CADEAUX.map(x => { const g = aCadeau(s, x); return html`<li key=${x.id} className=${'rounded-2xl border-2 p-3 flex items-center gap-3 min-w-0 ' + (g ? 'border-ink' : 'border-dashed border-line')}><span className="w-16 shrink-0 rounded-xl bg-[#41D3E3] flex justify-center pt-1 overflow-hidden"><${Chibi} c=${{ ...(s.chibi || CH0), [x.k]: x.id }} joy=${g} pose="bras" cls="h-16"/></span><span className="min-w-0"><b className="block font-semibold leading-snug">${x.nom}</b><span className=${'flex items-center gap-1.5 ' + (g ? 'font-medium' : 'text-mute')}><${Ic} n=${g ? 'Check' : 'Lock'} s=${18}/>${g ? 'Gagné !' : x.n + ' jours d’affilée'}</span></span></li>`; })}</ul></section>
     <section className=${CARD + 'space-y-5'}><${Titre} t="Mes leçons" a=${nl} b=${LESSONS.length}/>
       <ul className="grid sm:grid-cols-2 gap-3 list-none p-0">${LESSONS.map(l => { const k = s.test[l.id]; return html`<li key=${l.id} className="flex items-center gap-3 rounded-2xl border-2 border-line p-3"><${Sakura} n=${k || 0} cls="w-16 h-16 shrink-0"/><span><b className="block font-semibold text-lg leading-snug">${l.name}</b><span className="text-mute">${k != null ? k + (k > 1 ? ' pétales' : ' pétale') + ' sur 5' : s.done[l.id] ? 'Terminée. Test à essayer' : 'Pas encore'}</span></span></li>`; })}</ul>
-      <div data-but className=${'rounded-2xl bg-soft p-4 flex items-center gap-4 ' + (aKimono(s) ? 'flex-wrap' : '')}><${Chibi} c=${{ ...(s.chibi || CH0), tenue: 'kimono' }} joy=${aKimono(s)} pose=${aKimono(s) ? 'bras' : 'poing'} cls="w-20 shrink-0"/>${aKimono(s) ? html`<div className="space-y-2"><b className="font-semibold text-lg block">Kimono gagné !</b><button type="button" className=${SOFT + '!bg-card'} onClick=${() => openChibi('tenue')}><${Ic} n="Smile"/>Changer de tenue</button></div>` : html`<${Fr} t=${PRIX.but} c="font-medium"/>`}</div></section>
+      <div data-but className=${'rounded-2xl bg-soft p-4 flex items-center gap-4 ' + (aKimono(s) || s.size > 1.1 || s.wide ? 'flex-wrap' : '')}><${Chibi} c=${{ ...(s.chibi || CH0), tenue: 'kimono' }} joy=${aKimono(s)} pose=${aKimono(s) ? 'bras' : 'poing'} cls="w-20 shrink-0"/>${aKimono(s) ? html`<div className="space-y-2"><b className="font-semibold text-lg block">Kimono gagné !</b><button type="button" className=${SOFT + '!bg-card'} onClick=${() => openChibi('tenue')}><${Ic} n="Smile"/>Changer de tenue</button></div>` : html`<${Fr} t=${PRIX.but} c="font-medium"/>`}</div></section>
     ${SUITE.length > OUVERTES - 4 && html`<section data-bientot className=${CARD + 'space-y-5'}><h2 className="text-2xl font-bold">Bientôt</h2><${Fr} t="De nouvelles leçons arrivent. Elles s’ouvriront plus tard."/>
       <ul className="grid sm:grid-cols-2 gap-3 list-none p-0">${SUITE.slice(OUVERTES - 4).map(l => html`<li key=${l.id} className="min-h-16 rounded-2xl border-2 border-dashed border-line p-3 flex items-center gap-3 min-w-0"><${Vignette} d=${l.dessin}/><span className="flex-1 min-w-0"><b className="block font-semibold text-lg leading-snug">${l.name}</b><span className="text-mute flex items-start gap-1.5"><span className="pt-1 shrink-0"><${Ic} n="Lock" s=${18}/></span>${l.sub}</span></span></li>`)}</ul></section>`}
     <section id="lexique" className=${CARD + 'space-y-5 scroll-mt-28'}><div className="flex items-center gap-2"><h2 className="text-2xl font-bold">Mon lexique</h2><${Sakura} n=${5} cls="w-10 h-10"/><${Sakura} n=${5} cls="w-6 h-6 -ml-1 mt-4"/></div><${Fr} t="Tous les mots de tes leçons réussies, avec leurs explications."/>
