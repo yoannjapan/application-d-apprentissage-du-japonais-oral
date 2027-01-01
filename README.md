@@ -58,6 +58,7 @@ Les leçons 5 à 14 sont écrites dans `SUITE` (`index.html`). Les leçons 5 à 
 3. `./build.sh`, puis tous les tests. `node tests/suite.cjs captures` vérifie le contenu des 14 leçons, même fermées.
 
 ## Le jeu « Pluie de sakura »
+**Caché pour l’instant.** Pour l’ouvrir à tout le monde : `JEU_OUVERT = true` dans `index.html`. Pour y jouer en secret : toucher cinq fois le mot « Bêta », en haut de l’app.
 Sur le Parcours. Trois temps : découvrir quatre mots, attraper les bonnes fleurs, retrouver les mots.
 Une erreur ne coûte rien. Trois parties par jour donnent des sakura, ensuite on joue pour apprendre.
 Les sakura ouvrent quatre cadeaux : 30, 120, 250 et 500.
