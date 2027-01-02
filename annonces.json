@@ -1,5 +1,12 @@
 [
   {
+    "id": "2027-01-02-cinq-minutes",
+    "texte": "こんにちは。皆さん\nPrends cinq minutes",
+    "debut": "2027-01-02",
+    "fin": "2027-01-02",
+    "maintenant": true
+  },
+  {
     "id": "2027-01-01-sans-internet",
     "texte": "Nouveau ✈️ Apprends le japonais même sans internet ! Ouvre l’application, puis touche « Tout télécharger ».",
     "debut": "2027-01-01",
